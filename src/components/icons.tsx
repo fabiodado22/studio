@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-const logoUrl = "https://firebasestorage.googleapis.com/v0/b/studio-5337272166-17622.appspot.com/o/Progetto%20senza%20titolo.png?alt=media";
+const logoUrl = "/Progetto senza titolo.png";
 
 export const Logo = (props: Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt'>) => (
     <Image
