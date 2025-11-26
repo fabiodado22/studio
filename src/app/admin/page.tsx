@@ -15,7 +15,7 @@ import { Event, Recurrence } from '@/lib/types';
 import { CalendarIcon, LoaderCircle, PlusCircle, Upload } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
@@ -347,16 +347,6 @@ export default function AdminPage() {
       if (data.image && typeof data.image !== 'string' && data.image.length > 0) {
         const file = data.image[0];
         imageUrl = await uploadImage(file);
-        if (id && oldImageUrl && imageUrl !== oldImageUrl) {
-            try {
-                const oldImageRef = ref(storage, oldImageUrl);
-                await deleteObject(oldImageRef);
-            } catch (error: any) {
-                if (error.code !== 'storage/object-not-found') {
-                    console.warn("Could not delete old image:", error);
-                }
-            }
-        }
       } else if (typeof data.image === 'string') {
         imageUrl = data.image;
       }
@@ -377,6 +367,16 @@ export default function AdminPage() {
         const eventRef = doc(firestore, 'events', id);
         await updateDoc(eventRef, { ...eventData, updatedAt: serverTimestamp()});
         toast({ title: "Evento aggiornato con successo!" });
+        if (oldImageUrl && imageUrl !== oldImageUrl) {
+            try {
+                const oldImageRef = ref(storage, oldImageUrl);
+                await deleteObject(oldImageRef);
+            } catch (error: any) {
+                if (error.code !== 'storage/object-not-found') {
+                    console.warn("Could not delete old image:", error);
+                }
+            }
+        }
       } else {
         await addDoc(collection(firestore, 'events'), { ...eventData, createdAt: serverTimestamp()});
         toast({ title: "Evento creato con successo!" });
