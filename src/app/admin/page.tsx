@@ -25,6 +25,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { it } from 'date-fns/locale';
+import Image from 'next/image';
 
 
 const MAX_FILE_SIZE = 4.5 * 1024 * 1024; // 4.5MB
@@ -75,6 +76,24 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
       recurrence: 'none',
     },
   });
+
+  const [imagePreview, setImagePreview] = useState<string | null>(event?.image ?? null);
+  const imageField = form.watch('image');
+
+  useEffect(() => {
+    if (imageField && typeof imageField !== 'string' && imageField.length > 0) {
+      const file = imageField[0];
+      const previewUrl = URL.createObjectURL(file);
+      setImagePreview(previewUrl);
+
+      return () => {
+        URL.revokeObjectURL(previewUrl);
+      };
+    } else if (typeof imageField === 'string') {
+        setImagePreview(imageField);
+    }
+  }, [imageField]);
+
 
   const imageRef = form.register("image");
 
@@ -206,14 +225,23 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
                 <FormLabel>Locandina Evento (9:16)</FormLabel>
                 <FormControl>
                     <div className="relative">
-                        <Input type="file" accept="image/*" {...imageRef} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-                        <div className="flex items-center justify-center w-full h-32 px-4 py-2 text-center border-2 border-dashed rounded-md border-input">
-                           <div className="text-sm text-muted-foreground flex flex-col items-center gap-1">
-                                <Upload className="w-6 h-6" />
-                                <span>Trascina un'immagine o clicca per caricarla</span>
-                                <span className="text-xs">Rapporto 9:16 consigliato</span>
-                           </div>
-                        </div>
+                        <Input type="file" accept="image/*" {...imageRef} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
+                        {imagePreview ? (
+                            <div className="relative w-full aspect-[9/16] rounded-md overflow-hidden border border-input">
+                                <Image src={imagePreview} alt="Anteprima" fill className="object-cover" />
+                                <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                                    <span className="text-white text-sm font-semibold">Cambia immagine</span>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="flex items-center justify-center w-full aspect-[9/16] px-4 py-2 text-center border-2 border-dashed rounded-md border-input">
+                               <div className="text-sm text-muted-foreground flex flex-col items-center gap-1">
+                                    <Upload className="w-6 h-6" />
+                                    <span>Trascina un'immagine o clicca per caricarla</span>
+                                    <span className="text-xs">Rapporto 9:16 consigliato</span>
+                               </div>
+                            </div>
+                        )}
                     </div>
                 </FormControl>
                 <FormMessage />
@@ -320,8 +348,11 @@ export default function AdminPage() {
         // If updating and there was an old image, delete it
         if (id && editingEvent && editingEvent.image) {
             try {
-                const oldImageRef = ref(storage, editingEvent.image);
-                await deleteObject(oldImageRef);
+                // Do not delete if the image URL is the same
+                if(data.image !== editingEvent.image) {
+                    const oldImageRef = ref(storage, editingEvent.image);
+                    await deleteObject(oldImageRef);
+                }
             } catch (error: any) {
                 if (error.code !== 'storage/object-not-found') {
                     console.warn("Could not delete old image:", error);
@@ -329,6 +360,8 @@ export default function AdminPage() {
             }
         }
         imageUrl = await uploadImage(file);
+      } else if (typeof data.image === 'string') {
+        imageUrl = data.image;
       }
       
       const eventData = {
