@@ -28,7 +28,7 @@ import { format } from 'date-fns';
 import { it } from 'date-fns/locale';
 import Image from 'next/image';
 import LocationSearchInput from '@/components/location-search-input';
-import { Script } from 'next/script';
+import Script from 'next/script';
 
 
 const MAX_FILE_SIZE = 4.5 * 1024 * 1024; // 4.5MB
