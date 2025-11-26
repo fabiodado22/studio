@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, serverTimestamp } from "firebase/firestore";
 
 
 import { Button } from "@/components/ui/button";
@@ -27,8 +27,8 @@ import { cn } from "@/lib/utils";
 import type { Event } from "@/lib/types";
 import { checkDynamicFields } from "@/app/actions";
 import { CalendarIcon, Instagram, Phone, Users, Clock, LoaderCircle } from "lucide-react";
-import { useAuth, useFirebase, useUser, initiateAnonymousSignIn } from "@/firebase";
-import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { useAuth, useFirebase, useUser, initiateAnonymousSignIn, addDocumentNonBlocking } from "@/firebase";
+
 
 interface BookingFormProps {
   event: Event;
@@ -90,23 +90,33 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
 
   useEffect(() => {
     async function checkFields() {
-      try {
-        setIsLoading(true);
-        const result = await checkDynamicFields({
-          eventName: event.name,
-          eventDescription: event.description,
-        });
-        setRequiresDynamicFields(result.requiresDynamicFields);
-      } catch (e) {
-        console.error(e);
-        setError("Impossibile caricare le opzioni del modulo. Si prega di riprovare.");
-        toast({
-          variant: "destructive",
-          title: "Errore",
-          description: "Impossibile determinare i campi del modulo.",
-        });
-      } finally {
+      // The AI check might not be necessary if events have flags in the database.
+      // For now, we keep it. We'll also check for properties on the event object.
+      const requiresGuests = (event as any).requiresGuests ?? false;
+      const requiresTime = (event as any).requiresTime ?? false;
+      
+      if (requiresGuests || requiresTime) {
+        setRequiresDynamicFields(true);
         setIsLoading(false);
+      } else {
+        try {
+          setIsLoading(true);
+          const result = await checkDynamicFields({
+            eventName: event.name,
+            eventDescription: event.description,
+          });
+          setRequiresDynamicFields(result.requiresDynamicFields);
+        } catch (e) {
+          console.error(e);
+          setError("Impossibile caricare le opzioni del modulo. Si prega di riprovare.");
+          toast({
+            variant: "destructive",
+            title: "Errore",
+            description: "Impossibile determinare i campi del modulo.",
+          });
+        } finally {
+          setIsLoading(false);
+        }
       }
     }
     checkFields();
@@ -132,36 +142,27 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
       return;
     }
 
-    try {
-      const bookingData = {
+    const bookingData = {
         eventId: event.id,
         userId: user.uid,
         instagramUsername: data.instagram,
         phoneNumber: data.phone,
         dateOfBirth: format(data.dob, "yyyy-MM-dd"),
         ...(requiresDynamicFields && {
-          numberOfGuests: data.guests,
-          desiredTime: data.time,
+        numberOfGuests: data.guests,
+        desiredTime: data.time,
         }),
         createdAt: serverTimestamp(),
-      };
-      
-      const bookingsColRef = collection(firestore, `events/${event.id}/bookings`);
-      await addDocumentNonBlocking(bookingsColRef, bookingData);
+    };
+    
+    const bookingsColRef = collection(firestore, `events/${event.id}/bookings`);
+    addDocumentNonBlocking(bookingsColRef, bookingData);
 
-      toast({
+    toast({
         title: "Prenotazione ricevuta!",
         description: "Ti contatteremo a breve su WhatsApp o Instagram.",
-      });
-      onClose();
-    } catch (e: any) {
-      console.error("Error adding document: ", e);
-      toast({
-        variant: "destructive",
-        title: "Uh oh! Qualcosa è andato storto.",
-        description: "Impossibile salvare la prenotazione. Riprova.",
-      });
-    }
+    });
+    onClose();
   }
 
   if (isLoading || isUserLoading) {
@@ -265,7 +266,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
                    <div className="relative">
                     <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <FormControl>
-                      <Input type="number" min="1" placeholder="Es. 4" {...field} className="pl-9" />
+                      <Input type="number" min="1" placeholder="Es. 4" {...field} value={field.value ?? ''} className="pl-9" />
                     </FormControl>
                   </div>
                   <FormMessage />
@@ -281,7 +282,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
                   <div className="relative">
                     <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <FormControl>
-                      <Input type="time" {...field} className="pl-9" />
+                      <Input type="time" {...field} value={field.value ?? ''} className="pl-9" />
                     </FormControl>
                   </div>
                   <FormMessage />

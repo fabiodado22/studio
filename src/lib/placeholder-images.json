@@ -17,6 +17,12 @@
       "description": "A person holding a camera during a photography workshop.",
       "imageUrl": "https://images.unsplash.com/photo-1616006474578-04b6020c9c24?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2FtZXJhJTIwcGhvdG9ncmFwaHl8ZW58MHx8fHwxNzY0MDgyMTIwfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "camera photography"
+    },
+    {
+      "id": "default-event",
+      "description": "A generic placeholder for a new event.",
+      "imageUrl": "https://images.unsplash.com/photo-1763984266766-c4014a0dfa11?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxldmVudCUyMHBsYWNlaG9sZGVyfGVufDB8fHx8MTc2NDE3MzgxMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "event placeholder"
     }
   ]
 }

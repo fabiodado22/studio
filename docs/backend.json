@@ -16,8 +16,7 @@
         },
         "date": {
           "type": "string",
-          "description": "Date of the event.",
-          "format": "date-time"
+          "description": "Date of the event."
         },
         "location": {
           "type": "string",
@@ -27,13 +26,23 @@
           "type": "string",
           "description": "Short description of the event."
         },
-        "requiresGuests": {
-          "type": "boolean",
-          "description": "Indicates if the event requires the number of guests."
+        "image": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of an image for the event."
         },
-        "requiresTime": {
-          "type": "boolean",
-          "description": "Indicates if the event requires a desired time."
+        "imageHint": {
+          "type": "string",
+          "description": "AI hint for the event image."
+        },
+        "creatorId": {
+          "type": "string",
+          "description": "The ID of the user who created the event."
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the event was created."
         }
       },
       "required": [
@@ -42,8 +51,8 @@
         "date",
         "location",
         "description",
-        "requiresGuests",
-        "requiresTime"
+        "image",
+        "creatorId"
       ]
     },
     "Booking": {
@@ -104,8 +113,7 @@
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "password"
     ]
   },
   "firestore": {

@@ -1,3 +1,5 @@
+import { FieldValue } from "firebase/firestore";
+
 export type Event = {
   id: string;
   name: string;
@@ -5,7 +7,9 @@ export type Event = {
   location: string;
   description: string;
   image: string;
-  imageHint: string;
+  imageHint?: string;
+  creatorId?: string;
+  createdAt?: FieldValue;
 };
 
 export type Booking = {

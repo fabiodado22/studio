@@ -16,20 +16,16 @@
  * Key Security Decisions:
  * - Public Event Visibility: The /events collection is publicly readable to allow
  *   any user or client to browse available events.
- * - Secure by Default Writes: All write operations (create, update, delete) for
- *   events are disabled by default because the corresponding data
- *   models are missing a required ownership field (e.g., 'creatorId', 'userId').
- *   This is a critical security measure to prevent unauthorized data modification.
- *   Placeholder rules with TODO comments guide the developer on how to enable
- *   writes securely once the schema is updated.
+ * - Owner-only Writes for Events: Only the user who created an event (creatorId)
+ *   can modify or delete it. This ensures that event data is managed by its owner.
  * - Private Bookings: Users can only create bookings for themselves and can only
  *   read, update, or delete their own bookings. This ensures user privacy.
  *
  * Denormalization for Authorization:
  * The design intent is for authorization to be performant. The security rules
- * rely on an ownership field ('userId') denormalized directly onto each 'Booking'
- * document. This avoids slow and costly cross-document 'get()' calls, leading to
- * faster, more scalable security checks.
+ * rely on ownership fields ('creatorId' on Event, 'userId' on Booking)
+ * denormalized directly onto each document. This avoids slow and costly
+ * cross-document 'get()' calls, leading to faster, more scalable security checks.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -45,26 +41,27 @@ service cloud.firestore {
       return request.auth.uid == userId;
     }
 
+    // Checks for ownership on a new document being created.
+    function isCreatingOwner(userIdKey) {
+      return isSignedIn() && request.resource.data[userIdKey] == request.auth.uid;
+    }
+
     // Checks for ownership on an existing document. Used for update/delete.
-    function isExistingOwner(userId) {
-      return isOwner(resource.data.userId);
+    function isExistingOwner(userIdKey) {
+      return isSignedIn() && isOwner(resource.data[userIdKey]);
     }
 
     /**
-     * @description Allows public read access for all events but denies all writes.
+     * @description Allows public read access for all events but restricts writes to owners.
      * @path        /events/{eventId}
-     * @allow       Any user, including unauthenticated ones, can read an event. e.g., (get) /events/some-event-id
-     * @deny        An authenticated user cannot create a new event. e.g., (create) /events/new-event-id by user 'abc' fails.
-     * @principle   Secure by default. Writes are disabled until an ownership model is defined in the Event schema.
      */
     match /events/{eventId} {
       allow get: if true;
       allow list: if true;
 
-      // CRITICAL: Cannot implement owner-only writes. The 'Event' entity is missing a 'creatorId' or 'ownerId' field.
-      allow create: if false; // TODO: Add owner validation once the schema is updated with an ownership field. The rule should be: isSignedIn() && request.resource.data.creatorId == request.auth.uid;
-      allow update: if false; // TODO: Add owner validation once the schema is updated with an ownership field. The rule should be: isExistingOwner(resource.data.creatorId);
-      allow delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field. The rule should be: isExistingOwner(resource.data.creatorId);
+      allow create: if isCreatingOwner('creatorId');
+      allow update: if isExistingOwner('creatorId');
+      allow delete: if isExistingOwner('creatorId');
 
       /**
        * @description Allows users to manage their own bookings.
@@ -76,9 +73,9 @@ service cloud.firestore {
       match /events/{eventId}/bookings/{bookingId} {
         allow get: if isSignedIn() && isOwner(resource.data.userId);
         allow list: if false; // List operations should be handled by queries with 'where' clauses.
-        allow create: if isSignedIn() && isOwner(request.resource.data.userId);
-        allow update: if isSignedIn() && isExistingOwner(resource.data.userId);
-        allow delete: if isSignedIn() && isExistingOwner(resource.data.userId);
+        allow create: if isOwner(request.resource.data.userId); // Allow anonymous or logged-in user to create for themselves
+        allow update: if isExistingOwner('userId');
+        allow delete: if isExistingOwner('userId');
       }
     }
   }
