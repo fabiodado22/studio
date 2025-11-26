@@ -8,7 +8,7 @@ import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "fire
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Event, Recurrence } from '@/lib/types';
@@ -342,24 +342,22 @@ export default function AdminPage() {
     if (!firestore || !user) return;
     try {
       let imageUrl: string | undefined = id ? editingEvent?.image : undefined;
+      const oldImageUrl = editingEvent?.image;
       
       if (data.image && typeof data.image !== 'string' && data.image.length > 0) {
         const file = data.image[0];
-        // If updating and there was an old image, delete it
-        if (id && editingEvent && editingEvent.image) {
+        imageUrl = await uploadImage(file);
+         // If updating and there was an old image, delete it AFTER new one is uploaded
+        if (id && oldImageUrl && imageUrl !== oldImageUrl) {
             try {
-                // Do not delete if the image URL is the same
-                if(data.image !== editingEvent.image) {
-                    const oldImageRef = ref(storage, editingEvent.image);
-                    await deleteObject(oldImageRef);
-                }
+                const oldImageRef = ref(storage, oldImageUrl);
+                await deleteObject(oldImageRef);
             } catch (error: any) {
                 if (error.code !== 'storage/object-not-found') {
                     console.warn("Could not delete old image:", error);
                 }
             }
         }
-        imageUrl = await uploadImage(file);
       } else if (typeof data.image === 'string') {
         imageUrl = data.image;
       }
@@ -482,6 +480,9 @@ export default function AdminPage() {
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editingEvent ? "Modifica Evento" : "Aggiungi Nuovo Evento"}</DialogTitle>
+            <DialogDescription>
+                {editingEvent ? "Modifica i dettagli del tuo evento." : "Crea un nuovo evento da mostrare al pubblico."}
+            </DialogDescription>
           </DialogHeader>
           <EventForm 
             event={editingEvent} 
@@ -496,3 +497,5 @@ export default function AdminPage() {
     </div>
   );
 }
+
+    
