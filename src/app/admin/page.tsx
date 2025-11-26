@@ -13,7 +13,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Event, Recurrence } from '@/lib/types';
-import { CalendarIcon, LoaderCircle, PlusCircle, Upload } from 'lucide-react';
+import { CalendarIcon, LoaderCircle, PlusCircle, Upload, MapPin } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -27,6 +27,8 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { it } from 'date-fns/locale';
 import Image from 'next/image';
+import LocationSearchInput from '@/components/location-search-input';
+import { Script } from 'next/script';
 
 
 const MAX_FILE_SIZE = 4.5 * 1024 * 1024; // 4.5MB
@@ -100,6 +102,10 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
 
   const onSubmit = (data: EventFormData) => {
     onSave(data, event?.id);
+  };
+  
+  const handleLocationSelect = ({ address }: { address: string }) => {
+    form.setValue('location', address);
   };
 
   return (
@@ -193,18 +199,21 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
             )}
         />
         <FormField
-          control={form.control}
-          name="location"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Location</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+            control={form.control}
+            name="location"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Location</FormLabel>
+                <FormControl>
+                    <div className="relative">
+                       <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <LocationSearchInput onSelect={handleLocationSelect} defaultValue={field.value}/>
+                    </div>
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
         <FormField
           control={form.control}
           name="description"
@@ -308,6 +317,7 @@ export default function AdminPage() {
   
   const [isFormOpen, setFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | undefined>(undefined);
+  const [isMapsScriptLoaded, setMapsScriptLoaded] = useState(false);
 
   const eventsCollection = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -429,87 +439,91 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur">
-        <div className="w-4/5 mx-auto flex h-14 items-center justify-between">
-          <h1 className="text-xl font-bold text-primary">Admin</h1>
-          <Button onClick={handleLogout} variant="outline">Logout</Button>
-        </div>
-      </header>
-      <main className="w-4/5 mx-auto flex-1 py-8">
-        <div className="flex justify-between items-center mb-8">
-            <h2 className="text-2xl font-bold">Gestione Eventi</h2>
-            <Button onClick={openAddForm}>
-            <PlusCircle className="mr-2" />
-            Aggiungi Evento
-            </Button>
-        </div>
+    <>
+      <Script
+        src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
+        onLoad={() => setMapsScriptLoaded(true)}
+      />
+      <div className="flex min-h-screen flex-col bg-background">
+        <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur">
+          <div className="w-4/5 mx-auto flex h-14 items-center justify-between">
+            <h1 className="text-xl font-bold text-primary">Admin</h1>
+            <Button onClick={handleLogout} variant="outline">Logout</Button>
+          </div>
+        </header>
+        <main className="w-4/5 mx-auto flex-1 py-8">
+          <div className="flex justify-between items-center mb-8">
+              <h2 className="text-2xl font-bold">Gestione Eventi</h2>
+              <Button onClick={openAddForm} disabled={!isMapsScriptLoaded}>
+                {!isMapsScriptLoaded ? <LoaderCircle className="animate-spin mr-2" /> : <PlusCircle className="mr-2" />}
+                Aggiungi Evento
+              </Button>
+          </div>
 
-        {isLoadingEvents ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
-            <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
-            <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
-        </div>
-        ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {events?.map(event => (
-            <Card key={event.id}>
-                <CardHeader>
-                <CardTitle>{event.name}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                <p className="text-sm text-muted-foreground">{event.date}</p>
-                <p className="text-sm text-muted-foreground">{event.location}</p>
-                </CardContent>
-                <CardFooter className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => openEditForm(event as Event)}>Modifica</Button>
-                <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="destructive">Elimina</Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                        <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Questa azione non può essere annullata. Questo eliminerà permanentemente l'evento.
-                        </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                        <AlertDialogCancel>Annulla</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => handleDeleteEvent(event.id)}>
-                            Elimina
-                        </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                    </AlertDialog>
-                </CardFooter>
-            </Card>
-            ))}
-        </div>
-        )}
-      </main>
-      
-      <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{editingEvent ? "Modifica Evento" : "Aggiungi Nuovo Evento"}</DialogTitle>
-            <DialogDescription>
-                {editingEvent ? "Modifica i dettagli del tuo evento." : "Crea un nuovo evento da mostrare al pubblico."}
-            </DialogDescription>
-          </DialogHeader>
-          <EventForm 
-            event={editingEvent} 
-            onSave={handleSaveEvent}
-            onCancel={() => {
-              setFormOpen(false);
-              setEditingEvent(undefined);
-            }}
-          />
-        </DialogContent>
-      </Dialog>
-    </div>
+          {isLoadingEvents ? (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
+              <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
+              <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
+          </div>
+          ) : (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {events?.map(event => (
+              <Card key={event.id}>
+                  <CardHeader>
+                  <CardTitle>{event.name}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                  <p className="text-sm text-muted-foreground">{event.date}</p>
+                  <p className="text-sm text-muted-foreground">{event.location}</p>
+                  </CardContent>
+                  <CardFooter className="flex justify-end gap-2">
+                  <Button variant="outline" onClick={() => openEditForm(event as Event)} disabled={!isMapsScriptLoaded}>Modifica</Button>
+                  <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                          <Button variant="destructive">Elimina</Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                          <AlertDialogHeader>
+                          <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                              Questa azione non può essere annullata. Questo eliminerà permanentemente l'evento.
+                          </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                          <AlertDialogCancel>Annulla</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => handleDeleteEvent(event.id)}>
+                              Elimina
+                          </AlertDialogAction>
+                          </AlertDialogFooter>
+                      </AlertDialogContent>
+                      </AlertDialog>
+                  </CardFooter>
+              </Card>
+              ))}
+          </div>
+          )}
+        </main>
+        
+        <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
+          <DialogContent className="max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>{editingEvent ? "Modifica Evento" : "Aggiungi Nuovo Evento"}</DialogTitle>
+              <DialogDescription>
+                  {editingEvent ? "Modifica i dettagli del tuo evento." : "Crea un nuovo evento da mostrare al pubblico."}
+              </DialogDescription>
+            </DialogHeader>
+            <EventForm 
+              event={editingEvent} 
+              onSave={handleSaveEvent}
+              onCancel={() => {
+                setFormOpen(false);
+                setEditingEvent(undefined);
+              }}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+    </>
   );
 }
-
-    
