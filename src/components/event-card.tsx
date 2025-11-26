@@ -1,7 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { CalendarDays, MapPin } from "lucide-react";
+import { CalendarDays, MapPin, ArrowUpRight } from "lucide-react";
 import type { Event } from "@/lib/types";
 
 interface EventCardProps {
@@ -10,6 +11,9 @@ interface EventCardProps {
 }
 
 export function EventCard({ event, onBookNow }: EventCardProps) {
+    const mapsQuery = encodeURIComponent(event.location);
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
       <div className="relative w-full aspect-[9/16]">
@@ -28,14 +32,15 @@ export function EventCard({ event, onBookNow }: EventCardProps) {
           <CalendarDays className="h-4 w-4" />
           <span>{event.date}</span>
         </div>
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <MapPin className="h-4 w-4" />
-          <span>{event.location}</span>
-        </div>
+        <Link href={mapsUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+            <MapPin className="h-4 w-4" />
+            <span className="underline-offset-4 group-hover:underline">{event.location}</span>
+            <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+        </Link>
         <p className="text-foreground/80 line-clamp-3">{event.description}</p>
       </CardContent>
       <CardFooter>
-        <Button onClick={() => onBookNow(event)} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+        <Button onClick={() => onBookNow(event)} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
           Prenota ora
         </Button>
       </CardFooter>
