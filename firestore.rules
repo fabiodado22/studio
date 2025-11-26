@@ -73,7 +73,7 @@ service cloud.firestore {
       match /events/{eventId}/bookings/{bookingId} {
         allow get: if isSignedIn() && isOwner(resource.data.userId);
         allow list: if false; // List operations should be handled by queries with 'where' clauses.
-        allow create: if isOwner(request.resource.data.userId); // Allow anonymous or logged-in user to create for themselves
+        allow create: if request.resource.data.userId == request.auth.uid; // Allow anonymous or logged-in user to create for themselves
         allow update: if isExistingOwner('userId');
         allow delete: if isExistingOwner('userId');
       }
