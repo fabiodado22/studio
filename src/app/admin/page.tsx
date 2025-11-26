@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc, addDoc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -274,6 +275,7 @@ export default function AdminPage() {
   const auth = useAuth();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const storage = getStorage();
   
   const [isFormOpen, setFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | undefined>(undefined);
@@ -300,27 +302,37 @@ export default function AdminPage() {
       toast({ title: "Logout fallito", description: "Riprova.", variant: "destructive" });
     }
   };
-  
-  const toBase64 = (file: File) => new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = error => reject(error);
-  });
 
+  const uploadImage = async (file: File): Promise<string> => {
+    const storageRef = ref(storage, `events/${Date.now()}_${file.name}`);
+    await uploadBytes(storageRef, file);
+    const downloadURL = await getDownloadURL(storageRef);
+    return downloadURL;
+  };
+  
   const handleSaveEvent = async (data: EventFormData, id?: string) => {
     if (!firestore || !user) return;
     try {
-      let imageUrl = data.image; // It can be a string (URL) or FileList
+      let imageUrl = data.image as string | FileList;
 
       if (id && editingEvent) {
         imageUrl = editingEvent.image;
       }
       
-      // If a new image file is provided, convert it to base64
-      if (data.image && data.image.length > 0 && typeof data.image !== 'string') {
+      if (data.image && typeof data.image !== 'string' && data.image.length > 0) {
         const file = data.image[0];
-        imageUrl = await toBase64(file);
+        // If updating and there was an old image, delete it
+        if (id && editingEvent && editingEvent.image) {
+            try {
+                const oldImageRef = ref(storage, editingEvent.image);
+                await deleteObject(oldImageRef);
+            } catch (error: any) {
+                if (error.code !== 'storage/object-not-found') {
+                    console.warn("Could not delete old image:", error);
+                }
+            }
+        }
+        imageUrl = await uploadImage(file);
       }
       
       const eventData = {
@@ -333,17 +345,14 @@ export default function AdminPage() {
           requiresTime: data.requiresTime,
           recurrence: data.recurrence ?? 'none',
           creatorId: user.uid,
-          createdAt: serverTimestamp(),
       };
       
       if (id) {
         const eventRef = doc(firestore, 'events', id);
-        // Omit createdAt on update
-        const { createdAt, ...updateData } = eventData;
-        await updateDoc(eventRef, updateData);
+        await updateDoc(eventRef, { ...eventData, updatedAt: serverTimestamp()});
         toast({ title: "Evento aggiornato con successo!" });
       } else {
-        await addDoc(collection(firestore, 'events'), eventData);
+        await addDoc(collection(firestore, 'events'), { ...eventData, createdAt: serverTimestamp()});
         toast({ title: "Evento creato con successo!" });
       }
       setFormOpen(false);
@@ -356,10 +365,23 @@ export default function AdminPage() {
 
   const handleDeleteEvent = async (id: string) => {
     if (!firestore) return;
+    const eventToDelete = events?.find(e => e.id === id);
     if (confirm("Sei sicuro di voler eliminare questo evento?")) {
       try {
         const eventRef = doc(firestore, 'events', id);
         await deleteDoc(eventRef);
+
+        if (eventToDelete?.image) {
+            try {
+                const imageRef = ref(storage, eventToDelete.image);
+                await deleteObject(imageRef);
+            } catch (error: any) {
+                 if (error.code !== 'storage/object-not-found') {
+                    console.warn("Could not delete event image:", error);
+                }
+            }
+        }
+
         toast({ title: "Evento eliminato" });
       } catch (error) {
         console.error("Error deleting event:", error);
@@ -445,3 +467,5 @@ export default function AdminPage() {
     </div>
   );
 }
+
+    
