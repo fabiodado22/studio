@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Event } from '@/lib/types';
+import { Event, Recurrence } from '@/lib/types';
 import { LoaderCircle, PlusCircle, Upload } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
@@ -18,6 +18,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
 
 const MAX_FILE_SIZE = 4.5 * 1024 * 1024; // 4.5MB
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
@@ -40,6 +42,7 @@ const eventSchema = z.object({
   imageHint: z.string().optional(),
   requiresGuests: z.boolean().default(false),
   requiresTime: z.boolean().default(false),
+  recurrence: z.custom<Recurrence>().optional(),
 });
 
 type EventFormData = z.infer<typeof eventSchema>;
@@ -51,6 +54,7 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
         ...event,
         requiresGuests: event.requiresGuests ?? false,
         requiresTime: event.requiresTime ?? false,
+        recurrence: event.recurrence ?? 'none',
     } : {
       name: '',
       date: '',
@@ -60,6 +64,7 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
       imageHint: '',
       requiresGuests: false,
       requiresTime: false,
+      recurrence: 'none',
     },
   });
 
@@ -97,6 +102,27 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
               <FormMessage />
             </FormItem>
           )}
+        />
+        <FormField
+            control={form.control}
+            name="recurrence"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Ricorrenza</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Seleziona una ricorrenza" />
+                    </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                        <SelectItem value="none">Nessuna ricorrenza</SelectItem>
+                        <SelectItem value="weekly">Ogni settimana (stesso giorno)</SelectItem>
+                    </SelectContent>
+                </Select>
+                <FormMessage />
+                </FormItem>
+            )}
         />
         <FormField
           control={form.control}
@@ -251,8 +277,12 @@ export default function AdminPage() {
   const handleSaveEvent = async (data: EventFormData, id?: string) => {
     if (!firestore || !user) return;
     try {
-      let imageUrl = event?.image;
+      let imageUrl = data.image; // It can be a string (URL) or FileList
 
+      if (id && editingEvent) {
+        imageUrl = editingEvent.image;
+      }
+      
       // If a new image file is provided, convert it to base64
       if (data.image && data.image.length > 0 && typeof data.image !== 'string') {
         const file = data.image[0];
@@ -268,6 +298,7 @@ export default function AdminPage() {
           imageHint: data.imageHint,
           requiresGuests: data.requiresGuests,
           requiresTime: data.requiresTime,
+          recurrence: data.recurrence ?? 'none',
           creatorId: user.uid,
           createdAt: serverTimestamp(),
       };
@@ -381,5 +412,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
-    

@@ -1,5 +1,7 @@
 import { FieldValue } from "firebase/firestore";
 
+export type Recurrence = 'none' | 'weekly';
+
 export type Event = {
   id: string;
   name: string;
@@ -12,6 +14,7 @@ export type Event = {
   createdAt?: FieldValue;
   requiresGuests?: boolean;
   requiresTime?: boolean;
+  recurrence?: Recurrence;
 };
 
 export type Booking = {
@@ -25,5 +28,3 @@ export type Booking = {
   desiredTime?: string;
   createdAt: any; // Firestore server timestamp
 };
-
-    
