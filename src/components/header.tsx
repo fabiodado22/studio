@@ -27,7 +27,7 @@ export function Header() {
       <div className="container flex h-14 items-center">
         <Link href="/" className="flex items-center gap-2 text-xl font-bold font-headline text-primary">
           <Logo className="h-6 w-6" />
-          <span>Eventastic</span>
+          <span>FAN EVENTI</span>
         </Link>
         <div className="ml-auto flex items-center gap-2">
           {isUserLoading ? (

@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
-  title: 'Eventastic',
+  title: 'FAN EVENTI',
   description: 'Prenota il tuo evento',
 };
 
