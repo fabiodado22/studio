@@ -1,0 +1,255 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { format } from "date-fns";
+import { it } from "date-fns/locale";
+
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
+import type { Event } from "@/lib/types";
+import { checkDynamicFields } from "@/app/actions";
+import { CalendarIcon, Instagram, Phone, Users, Clock, LoaderCircle } from "lucide-react";
+
+interface BookingFormProps {
+  event: Event;
+  onClose: () => void;
+}
+
+const createFormSchema = (requiresDynamicFields: boolean) =>
+  z.object({
+    instagram: z.string({ required_error: "Il nome utente Instagram è obbligatorio." })
+      .min(2, "Il nome utente è troppo corto.")
+      .refine(value => value.startsWith('@'), "Il nome utente deve iniziare con '@'."),
+    phone: z.string({ required_error: "Il numero di telefono è obbligatorio." })
+      .min(9, "Inserisci un numero di telefono valido."),
+    dob: z.date({ required_error: "La data di nascita è obbligatoria." }),
+    guests: z.coerce.number().optional(),
+    time: z.string().optional(),
+  }).refine(data => !requiresDynamicFields || (data.guests !== undefined && data.guests > 0), {
+    message: "Specifica il numero di ospiti.",
+    path: ["guests"],
+  }).refine(data => !requiresDynamicFields || (data.time !== undefined && data.time.trim() !== ''), {
+    message: "Specifica un orario.",
+    path: ["time"],
+  });
+
+function FormSkeleton() {
+    return (
+        <div className="space-y-6">
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-10 w-full" />
+            </div>
+            <Skeleton className="h-10 w-full" />
+        </div>
+    );
+}
+
+export function BookingForm({ event, onClose }: BookingFormProps) {
+  const { toast } = useToast();
+  const [requiresDynamicFields, setRequiresDynamicFields] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function checkFields() {
+      try {
+        setIsLoading(true);
+        const result = await checkDynamicFields({
+          eventName: event.name,
+          eventDescription: event.description,
+        });
+        setRequiresDynamicFields(result.requiresDynamicFields);
+      } catch (e) {
+        console.error(e);
+        setError("Impossibile caricare le opzioni del modulo. Si prega di riprovare.");
+        toast({
+          variant: "destructive",
+          title: "Errore",
+          description: "Impossibile determinare i campi del modulo.",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    checkFields();
+  }, [event, toast]);
+  
+  const formSchema = useMemo(() => createFormSchema(requiresDynamicFields), [requiresDynamicFields]);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      instagram: "@",
+      phone: "",
+    },
+  });
+
+  async function onSubmit(data: z.infer<typeof formSchema>) {
+    console.log(data);
+    toast({
+      title: "Prenotazione ricevuta!",
+      description: "Ti contatteremo a breve su WhatsApp o Instagram.",
+    });
+    onClose();
+  }
+
+  if (isLoading) {
+    return <FormSkeleton />;
+  }
+
+  if (error) {
+      return <div className="text-destructive text-center p-4">{error}</div>;
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <FormField
+          control={form.control}
+          name="instagram"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Nome utente Instagram</FormLabel>
+              <div className="relative">
+                <Instagram className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <FormControl>
+                  <Input placeholder="@tuonome" {...field} className="pl-9" />
+                </FormControl>
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="phone"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Numero di telefono</FormLabel>
+              <div className="relative">
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <FormControl>
+                  <Input type="tel" placeholder="333 123 4567" {...field} className="pl-9" />
+                </FormControl>
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="dob"
+          render={({ field }) => (
+            <FormItem className="flex flex-col">
+              <FormLabel>Data di nascita</FormLabel>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <FormControl>
+                    <Button
+                      variant={"outline"}
+                      className={cn(
+                        "w-full pl-3 text-left font-normal",
+                        !field.value && "text-muted-foreground"
+                      )}
+                    >
+                      {field.value ? (
+                        format(field.value, "PPP", { locale: it })
+                      ) : (
+                        <span>Scegli una data</span>
+                      )}
+                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                    </Button>
+                  </FormControl>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={field.value}
+                    onSelect={field.onChange}
+                    disabled={(date) =>
+                      date > new Date() || date < new Date("1900-01-01")
+                    }
+                    initialFocus
+                    captionLayout="dropdown-buttons"
+                    fromYear={1950}
+                    toYear={new Date().getFullYear()}
+                  />
+                </PopoverContent>
+              </Popover>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {requiresDynamicFields && (
+          <>
+            <FormField
+              control={form.control}
+              name="guests"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>In quanti siete per il tavolo?</FormLabel>
+                   <div className="relative">
+                    <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <FormControl>
+                      <Input type="number" min="1" placeholder="Es. 4" {...field} className="pl-9" />
+                    </FormControl>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="time"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>A che ora?</FormLabel>
+                  <div className="relative">
+                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <FormControl>
+                      <Input type="time" {...field} className="pl-9" />
+                    </FormControl>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </>
+        )}
+
+        <Button type="submit" disabled={form.formState.isSubmitting} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+            {form.formState.isSubmitting && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
+          Conferma Prenotazione
+        </Button>
+      </form>
+    </Form>
+  );
+}

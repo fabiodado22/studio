@@ -1,0 +1,45 @@
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { CalendarDays, MapPin } from "lucide-react";
+import type { Event } from "@/lib/types";
+
+interface EventCardProps {
+  event: Event;
+  onBookNow: (event: Event) => void;
+}
+
+export function EventCard({ event, onBookNow }: EventCardProps) {
+  return (
+    <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+      <div className="relative w-full h-48">
+        <Image
+          src={event.image}
+          alt={event.name}
+          data-ai-hint={event.imageHint}
+          fill
+          className="object-cover"
+        />
+      </div>
+      <CardHeader>
+        <CardTitle className="font-headline text-2xl">{event.name}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex-grow space-y-4">
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <CalendarDays className="h-4 w-4" />
+          <span>{event.date}</span>
+        </div>
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <MapPin className="h-4 w-4" />
+          <span>{event.location}</span>
+        </div>
+        <p className="text-foreground/80 line-clamp-3">{event.description}</p>
+      </CardContent>
+      <CardFooter>
+        <Button onClick={() => onBookNow(event)} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+          Prenota ora
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}

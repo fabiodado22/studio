@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "aperitivo-night",
+      "description": "People enjoying cocktails at an aperitivo night.",
+      "imageUrl": "https://images.unsplash.com/photo-1647776109998-4b735bc160e3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjb2NrdGFpbHMlMjBiYXJ8ZW58MHx8fHwxNzY0MTcyNjM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cocktails bar"
+    },
+    {
+      "id": "acoustic-concert",
+      "description": "An artist playing guitar at an acoustic concert.",
+      "imageUrl": "https://images.unsplash.com/photo-1631061434620-db65394197e2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjb25jZXJ0JTIwbXVzaWN8ZW58MHx8fHwxNzY0MDYzMjI2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "concert music"
+    },
+    {
+      "id": "photo-workshop",
+      "description": "A person holding a camera during a photography workshop.",
+      "imageUrl": "https://images.unsplash.com/photo-1616006474578-04b6020c9c24?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2FtZXJhJTIwcGhvdG9ncmFwaHl8ZW58MHx8fHwxNzY0MDgyMTIwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "camera photography"
+    }
+  ]
 }
