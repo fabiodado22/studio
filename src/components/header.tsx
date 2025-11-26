@@ -32,7 +32,7 @@ export function Header() {
         <div className="ml-auto flex items-center gap-2">
           {isUserLoading ? (
             <LoaderCircle className="animate-spin" />
-          ) : user ? (
+          ) : user && !user.isAnonymous ? (
             <>
               <Button variant="ghost" asChild>
                 <Link href="/admin">

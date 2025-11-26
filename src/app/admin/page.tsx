@@ -430,66 +430,62 @@ export default function AdminPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur">
-        <div className="container flex h-14 items-center justify-between">
-          <h1 className="text-xl font-bold text-primary">Admin</h1>
-          <Button onClick={handleLogout} variant="outline">Logout</Button>
-        </div>
+      <header className="container sticky top-0 z-40 flex h-14 items-center justify-between border-b bg-background/95 backdrop-blur">
+        <h1 className="text-xl font-bold text-primary">Admin</h1>
+        <Button onClick={handleLogout} variant="outline">Logout</Button>
       </header>
-      <main className="flex-1">
-        <div className="container py-8">
-            <div className="flex justify-between items-center mb-8">
-                <h2 className="text-2xl font-bold">Gestione Eventi</h2>
-                <Button onClick={openAddForm}>
-                <PlusCircle className="mr-2" />
-                Aggiungi Evento
-                </Button>
-            </div>
-
-            {isLoadingEvents ? (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
-                <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
-                <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
-            </div>
-            ) : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {events?.map(event => (
-                <Card key={event.id}>
-                    <CardHeader>
-                    <CardTitle>{event.name}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                    <p className="text-sm text-muted-foreground">{event.date}</p>
-                    <p className="text-sm text-muted-foreground">{event.location}</p>
-                    </CardContent>
-                    <CardFooter className="flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => openEditForm(event as Event)}>Modifica</Button>
-                    <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button variant="destructive">Elimina</Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                            <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                Questa azione non può essere annullata. Questo eliminerà permanentemente l'evento.
-                            </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                            <AlertDialogCancel>Annulla</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDeleteEvent(event.id)}>
-                                Elimina
-                            </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                        </AlertDialog>
-                    </CardFooter>
-                </Card>
-                ))}
-            </div>
-            )}
+      <main className="container flex-1 py-8">
+        <div className="flex justify-between items-center mb-8">
+            <h2 className="text-2xl font-bold">Gestione Eventi</h2>
+            <Button onClick={openAddForm}>
+            <PlusCircle className="mr-2" />
+            Aggiungi Evento
+            </Button>
         </div>
+
+        {isLoadingEvents ? (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
+            <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
+            <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
+        </div>
+        ) : (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {events?.map(event => (
+            <Card key={event.id}>
+                <CardHeader>
+                <CardTitle>{event.name}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                <p className="text-sm text-muted-foreground">{event.date}</p>
+                <p className="text-sm text-muted-foreground">{event.location}</p>
+                </CardContent>
+                <CardFooter className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => openEditForm(event as Event)}>Modifica</Button>
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="destructive">Elimina</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                        <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Questa azione non può essere annullata. Questo eliminerà permanentemente l'evento.
+                        </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                        <AlertDialogCancel>Annulla</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleDeleteEvent(event.id)}>
+                            Elimina
+                        </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                    </AlertDialog>
+                </CardFooter>
+            </Card>
+            ))}
+        </div>
+        )}
       </main>
       
       <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
