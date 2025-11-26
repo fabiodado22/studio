@@ -12,7 +12,7 @@ interface EventCardProps {
 export function EventCard({ event, onBookNow }: EventCardProps) {
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-      <div className="relative w-full h-48">
+      <div className="relative w-full aspect-[9/16]">
         <Image
           src={event.image}
           alt={event.name}
@@ -43,3 +43,5 @@ export function EventCard({ event, onBookNow }: EventCardProps) {
     </Card>
   );
 }
+
+    

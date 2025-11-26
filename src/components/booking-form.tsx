@@ -25,7 +25,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import type { Event } from "@/lib/types";
-import { checkDynamicFields } from "@/app/actions";
 import { CalendarIcon, Instagram, Phone, Users, Clock, LoaderCircle } from "lucide-react";
 import { useAuth, useFirebase, useUser, initiateAnonymousSignIn, addDocumentNonBlocking } from "@/firebase";
 
@@ -35,7 +34,7 @@ interface BookingFormProps {
   onClose: () => void;
 }
 
-const createFormSchema = (requiresDynamicFields: boolean) =>
+const createFormSchema = (requiresGuests: boolean, requiresTime: boolean) =>
   z.object({
     instagram: z.string({ required_error: "Il nome utente Instagram è obbligatorio." })
       .min(2, "Il nome utente è troppo corto.")
@@ -45,10 +44,10 @@ const createFormSchema = (requiresDynamicFields: boolean) =>
     dob: z.date({ required_error: "La data di nascita è obbligatoria." }),
     guests: z.coerce.number().optional(),
     time: z.string().optional(),
-  }).refine(data => !requiresDynamicFields || (data.guests !== undefined && data.guests > 0), {
+  }).refine(data => !requiresGuests || (data.guests !== undefined && data.guests > 0), {
     message: "Specifica il numero di ospiti.",
     path: ["guests"],
-  }).refine(data => !requiresDynamicFields || (data.time !== undefined && data.time.trim() !== ''), {
+  }).refine(data => !requiresTime || (data.time !== undefined && data.time.trim() !== ''), {
     message: "Specifica un orario.",
     path: ["time"],
   });
@@ -75,54 +74,20 @@ function FormSkeleton() {
 
 export function BookingForm({ event, onClose }: BookingFormProps) {
   const { toast } = useToast();
-  const [requiresDynamicFields, setRequiresDynamicFields] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const { firestore } = useFirebase();
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
+
+  const requiresGuests = event.requiresGuests ?? false;
+  const requiresTime = event.requiresTime ?? false;
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       initiateAnonymousSignIn(auth);
     }
   }, [user, isUserLoading, auth]);
-
-  useEffect(() => {
-    async function checkFields() {
-      // The AI check might not be necessary if events have flags in the database.
-      // For now, we keep it. We'll also check for properties on the event object.
-      const requiresGuests = (event as any).requiresGuests ?? false;
-      const requiresTime = (event as any).requiresTime ?? false;
-      
-      if (requiresGuests || requiresTime) {
-        setRequiresDynamicFields(true);
-        setIsLoading(false);
-      } else {
-        try {
-          setIsLoading(true);
-          const result = await checkDynamicFields({
-            eventName: event.name,
-            eventDescription: event.description,
-          });
-          setRequiresDynamicFields(result.requiresDynamicFields);
-        } catch (e) {
-          console.error(e);
-          setError("Impossibile caricare le opzioni del modulo. Si prega di riprovare.");
-          toast({
-            variant: "destructive",
-            title: "Errore",
-            description: "Impossibile determinare i campi del modulo.",
-          });
-        } finally {
-          setIsLoading(false);
-        }
-      }
-    }
-    checkFields();
-  }, [event, toast]);
   
-  const formSchema = useMemo(() => createFormSchema(requiresDynamicFields), [requiresDynamicFields]);
+  const formSchema = useMemo(() => createFormSchema(requiresGuests, requiresTime), [requiresGuests, requiresTime]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -142,18 +107,21 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
       return;
     }
 
-    const bookingData = {
+    const bookingData: any = {
         eventId: event.id,
         userId: user.uid,
         instagramUsername: data.instagram,
         phoneNumber: data.phone,
         dateOfBirth: format(data.dob, "yyyy-MM-dd"),
-        ...(requiresDynamicFields && {
-        numberOfGuests: data.guests,
-        desiredTime: data.time,
-        }),
         createdAt: serverTimestamp(),
     };
+
+    if (requiresGuests) {
+        bookingData.numberOfGuests = data.guests;
+    }
+    if (requiresTime) {
+        bookingData.desiredTime = data.time;
+    }
     
     const bookingsColRef = collection(firestore, `events/${event.id}/bookings`);
     addDocumentNonBlocking(bookingsColRef, bookingData);
@@ -165,12 +133,8 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
     onClose();
   }
 
-  if (isLoading || isUserLoading) {
+  if (isUserLoading) {
     return <FormSkeleton />;
-  }
-
-  if (error) {
-      return <div className="text-destructive text-center p-4">{error}</div>;
   }
 
   return (
@@ -255,41 +219,42 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
           )}
         />
 
-        {requiresDynamicFields && (
-          <>
-            <FormField
-              control={form.control}
-              name="guests"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>In quanti siete per il tavolo?</FormLabel>
-                   <div className="relative">
-                    <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <FormControl>
-                      <Input type="number" min="1" placeholder="Es. 4" {...field} value={field.value ?? ''} className="pl-9" />
-                    </FormControl>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="time"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>A che ora?</FormLabel>
-                  <div className="relative">
-                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <FormControl>
-                      <Input type="time" {...field} value={field.value ?? ''} className="pl-9" />
-                    </FormControl>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </>
+        {requiresGuests && (
+          <FormField
+            control={form.control}
+            name="guests"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>In quanti siete per il tavolo?</FormLabel>
+                 <div className="relative">
+                  <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <FormControl>
+                    <Input type="number" min="1" placeholder="Es. 4" {...field} value={field.value ?? ''} className="pl-9" />
+                  </FormControl>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
+        
+        {requiresTime && (
+          <FormField
+            control={form.control}
+            name="time"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>A che ora?</FormLabel>
+                <div className="relative">
+                  <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <FormControl>
+                    <Input type="time" {...field} value={field.value ?? ''} className="pl-9" />
+                  </FormControl>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         )}
 
         <Button type="submit" disabled={form.formState.isSubmitting || isUserLoading} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
@@ -300,3 +265,5 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
     </Form>
   );
 }
+
+    

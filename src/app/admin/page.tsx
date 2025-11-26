@@ -7,25 +7,39 @@ import { collection, doc, addDoc, updateDoc, deleteDoc, serverTimestamp } from '
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import { Event } from '@/lib/types';
-import { LoaderCircle, PlusCircle } from 'lucide-react';
+import { LoaderCircle, PlusCircle, Upload } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
+import { Switch } from '@/components/ui/switch';
+
+const MAX_FILE_SIZE = 4.5 * 1024 * 1024; // 4.5MB
+const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
 const eventSchema = z.object({
   name: z.string().min(1, "Il nome è obbligatorio"),
   date: z.string().min(1, "La data è obbligatoria"),
   location: z.string().min(1, "La location è obbligatoria"),
   description: z.string().min(1, "La descrizione è obbligatoria"),
-  image: z.string().url("L'URL dell'immagine non è valido"),
+  image: z.any()
+    .refine((files) => files?.length === 1 || typeof files === 'string', "L'immagine è obbligatoria.")
+    .refine((files) => {
+        if (typeof files === 'string') return true;
+        return files?.[0]?.size <= MAX_FILE_SIZE;
+    }, `La dimensione massima è 5MB.`)
+    .refine((files) => {
+        if (typeof files === 'string') return true;
+        return ACCEPTED_IMAGE_TYPES.includes(files?.[0]?.type);
+    }, "Sono accettati solo i formati .jpg, .jpeg, .png e .webp."),
   imageHint: z.string().optional(),
+  requiresGuests: z.boolean().default(false),
+  requiresTime: z.boolean().default(false),
 });
 
 type EventFormData = z.infer<typeof eventSchema>;
@@ -33,15 +47,23 @@ type EventFormData = z.infer<typeof eventSchema>;
 function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: EventFormData, id?: string) => void, onCancel: () => void }) {
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventSchema),
-    defaultValues: event || {
+    defaultValues: event ? {
+        ...event,
+        requiresGuests: event.requiresGuests ?? false,
+        requiresTime: event.requiresTime ?? false,
+    } : {
       name: '',
       date: '',
       location: '',
       description: '',
-      image: '',
+      image: undefined,
       imageHint: '',
+      requiresGuests: false,
+      requiresTime: false,
     },
   });
+
+  const imageRef = form.register("image");
 
   const onSubmit = (data: EventFormData) => {
     onSave(data, event?.id);
@@ -103,17 +125,26 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
           )}
         />
         <FormField
-          control={form.control}
-          name="image"
-          render={({ field }) => (
+            control={form.control}
+            name="image"
+            render={({ field }) => (
             <FormItem>
-              <FormLabel>URL Immagine</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
+                <FormLabel>Locandina Evento (9:16)</FormLabel>
+                <FormControl>
+                    <div className="relative">
+                        <Input type="file" accept="image/*" {...imageRef} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                        <div className="flex items-center justify-center w-full h-32 px-4 py-2 text-center border-2 border-dashed rounded-md border-input">
+                           <div className="text-sm text-muted-foreground flex flex-col items-center gap-1">
+                                <Upload className="w-6 h-6" />
+                                <span>Trascina un'immagine o clicca per caricarla</span>
+                                <span className="text-xs">Rapporto 9:16 consigliato</span>
+                           </div>
+                        </div>
+                    </div>
+                </FormControl>
+                <FormMessage />
             </FormItem>
-          )}
+            )}
         />
         <FormField
             control={form.control}
@@ -128,7 +159,43 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
                 </FormItem>
             )}
         />
-        <div className="flex justify-end gap-2">
+        <div className="space-y-4">
+            <FormField
+                control={form.control}
+                name="requiresGuests"
+                render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <div className="space-y-0.5">
+                            <FormLabel>Richiedi numero ospiti</FormLabel>
+                        </div>
+                        <FormControl>
+                            <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            />
+                        </FormControl>
+                    </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="requiresTime"
+                render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <div className="space-y-0.5">
+                            <FormLabel>Richiedi orario</FormLabel>
+                        </div>
+                        <FormControl>
+                            <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            />
+                        </FormControl>
+                    </FormItem>
+                )}
+            />
+        </div>
+        <div className="flex justify-end gap-2 pt-4">
           <Button type="button" variant="ghost" onClick={onCancel}>Annulla</Button>
           <Button type="submit" disabled={form.formState.isSubmitting}>
             {form.formState.isSubmitting && <LoaderCircle className="animate-spin mr-2" />}
@@ -173,18 +240,46 @@ export default function AdminPage() {
       toast({ title: "Logout fallito", description: "Riprova.", variant: "destructive" });
     }
   };
+  
+  const toBase64 = (file: File) => new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = error => reject(error);
+  });
 
   const handleSaveEvent = async (data: EventFormData, id?: string) => {
     if (!firestore || !user) return;
     try {
+      let imageUrl = event?.image;
+
+      // If a new image file is provided, convert it to base64
+      if (data.image && data.image.length > 0 && typeof data.image !== 'string') {
+        const file = data.image[0];
+        imageUrl = await toBase64(file);
+      }
+      
+      const eventData = {
+          name: data.name,
+          date: data.date,
+          location: data.location,
+          description: data.description,
+          image: imageUrl,
+          imageHint: data.imageHint,
+          requiresGuests: data.requiresGuests,
+          requiresTime: data.requiresTime,
+          creatorId: user.uid,
+          createdAt: serverTimestamp(),
+      };
+      
       if (id) {
-        // Update
         const eventRef = doc(firestore, 'events', id);
-        await updateDoc(eventRef, data);
+        // Omit createdAt on update
+        const { createdAt, ...updateData } = eventData;
+        await updateDoc(eventRef, updateData);
         toast({ title: "Evento aggiornato con successo!" });
       } else {
-        // Create
-        await addDoc(collection(firestore, 'events'), { ...data, creatorId: user.uid, createdAt: serverTimestamp() });
+        await addDoc(collection(firestore, 'events'), eventData);
         toast({ title: "Evento creato con successo!" });
       }
       setFormOpen(false);
@@ -242,13 +337,13 @@ export default function AdminPage() {
         </div>
 
         {isLoadingEvents ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
             <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
             <Card><CardHeader><CardTitle>Caricamento...</CardTitle></CardHeader></Card>
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {events?.map(event => (
               <Card key={event.id}>
                 <CardHeader>
@@ -269,7 +364,7 @@ export default function AdminPage() {
       </main>
       
       <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editingEvent ? "Modifica Evento" : "Aggiungi Nuovo Evento"}</DialogTitle>
           </DialogHeader>
@@ -286,3 +381,5 @@ export default function AdminPage() {
     </div>
   );
 }
+
+    

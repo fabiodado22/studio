@@ -10,6 +10,8 @@ export type Event = {
   imageHint?: string;
   creatorId?: string;
   createdAt?: FieldValue;
+  requiresGuests?: boolean;
+  requiresTime?: boolean;
 };
 
 export type Booking = {
@@ -23,3 +25,5 @@ export type Booking = {
   desiredTime?: string;
   createdAt: any; // Firestore server timestamp
 };
+
+    

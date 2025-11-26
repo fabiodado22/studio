@@ -29,7 +29,7 @@
         "image": {
           "type": "string",
           "format": "uri",
-          "description": "URL of an image for the event."
+          "description": "URL or Base64 data URI of an image for the event."
         },
         "imageHint": {
           "type": "string",
@@ -43,6 +43,14 @@
             "type": "string",
             "format": "date-time",
             "description": "Timestamp when the event was created."
+        },
+        "requiresGuests": {
+            "type": "boolean",
+            "description": "Indicates if the number of guests is required for booking."
+        },
+        "requiresTime": {
+            "type": "boolean",
+            "description": "Indicates if a desired time is required for booking."
         }
       },
       "required": [
@@ -158,3 +166,5 @@
     "reasoning": "The Firestore structure is designed to support the Eventastic application's requirements for managing events and bookings. It emphasizes authorization independence and clear data segregation. Events are stored in a top-level `/events` collection, allowing for easy listing and querying. Bookings are stored in a subcollection `/events/{eventId}/bookings`, which establishes a clear relationship between events and their respective bookings.  Each booking document denormalizes event metadata for authorization independence, enabling secure rules without `get()` calls. This design prioritizes simplicity, scalability, and debuggability, aligning with the core design principles. The structure supports listing events, creating bookings under specific events, and securing access based on event ownership."
   }
 }
+
+    
