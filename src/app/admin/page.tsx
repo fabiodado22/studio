@@ -8,7 +8,8 @@ import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "fire
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Event, Recurrence } from '@/lib/types';
@@ -392,26 +393,24 @@ export default function AdminPage() {
   const handleDeleteEvent = async (id: string) => {
     if (!firestore) return;
     const eventToDelete = events?.find(e => e.id === id);
-    if (confirm("Sei sicuro di voler eliminare questo evento?")) {
-      try {
-        const eventRef = doc(firestore, 'events', id);
-        
-        if (eventToDelete?.image) {
-            try {
-                const imageRef = ref(storage, eventToDelete.image);
-                await deleteObject(imageRef);
-            } catch (error: any) {
-                 if (error.code !== 'storage/object-not-found') {
-                    console.warn("Could not delete event image:", error);
-                }
-            }
-        }
-        await deleteDoc(eventRef);
-        toast({ title: "Evento eliminato" });
-      } catch (error) {
-        console.error("Error deleting event:", error);
-        toast({ title: "Errore nell'eliminazione", description: "Riprova.", variant: "destructive" });
+    try {
+      const eventRef = doc(firestore, 'events', id);
+      
+      if (eventToDelete?.image) {
+          try {
+              const imageRef = ref(storage, eventToDelete.image);
+              await deleteObject(imageRef);
+          } catch (error: any) {
+               if (error.code !== 'storage/object-not-found') {
+                  console.warn("Could not delete event image:", error);
+              }
+          }
       }
+      await deleteDoc(eventRef);
+      toast({ title: "Evento eliminato" });
+    } catch (error) {
+      console.error("Error deleting event:", error);
+      toast({ title: "Errore nell'eliminazione", description: "Riprova.", variant: "destructive" });
     }
   };
   
@@ -466,7 +465,25 @@ export default function AdminPage() {
                 </CardContent>
                 <CardFooter className="flex justify-end gap-2">
                   <Button variant="outline" onClick={() => openEditForm(event as Event)}>Modifica</Button>
-                  <Button variant="destructive" onClick={() => handleDeleteEvent(event.id)}>Elimina</Button>
+                   <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="destructive">Elimina</Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Questa azione non può essere annullata. Questo eliminerà permanentemente l'evento.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Annulla</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => handleDeleteEvent(event.id)}>
+                            Elimina
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                 </CardFooter>
               </Card>
             ))}
