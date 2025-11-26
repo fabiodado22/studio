@@ -8,7 +8,7 @@ export function Hero() {
               Prenotati nei nostri eventi
             </h1>
             <p className="mx-auto max-w-[700px] text-foreground/80 md:text-xl">
-              Scopri serate, concerti e workshop. Prenota ora e assicurati un posto in prima fila per un'esperienza indimenticabile.
+              Prenota ora e assicurati un posto in prima fila per un'esperienza indimenticabile.
             </p>
           </div>
         </div>
