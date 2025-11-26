@@ -71,9 +71,6 @@ export default function LoginPage() {
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="text-sm text-center block">
-          Non hai un account? <Link href="/signup" className="underline">Registrati</Link>
-        </CardFooter>
       </Card>
     </div>
   );

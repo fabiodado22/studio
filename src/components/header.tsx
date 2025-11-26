@@ -48,7 +48,7 @@ export function Header() {
             <Button asChild>
               <Link href="/login">
                 <LogIn className="mr-2" />
-                Login / Registrati
+                Login
               </Link>
             </Button>
           )}
