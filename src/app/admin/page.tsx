@@ -430,11 +430,13 @@ export default function AdminPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <header className="container sticky top-0 z-40 flex h-14 items-center justify-between border-b bg-background/95 backdrop-blur">
-        <h1 className="text-xl font-bold text-primary">Admin</h1>
-        <Button onClick={handleLogout} variant="outline">Logout</Button>
+      <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur">
+        <div className="w-4/5 mx-auto flex h-14 items-center justify-between">
+          <h1 className="text-xl font-bold text-primary">Admin</h1>
+          <Button onClick={handleLogout} variant="outline">Logout</Button>
+        </div>
       </header>
-      <main className="container flex-1 py-8">
+      <main className="w-4/5 mx-auto flex-1 py-8">
         <div className="flex justify-between items-center mb-8">
             <h2 className="text-2xl font-bold">Gestione Eventi</h2>
             <Button onClick={openAddForm}>
@@ -509,3 +511,5 @@ export default function AdminPage() {
     </div>
   );
 }
+
+    
