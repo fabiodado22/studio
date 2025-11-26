@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Event, Recurrence } from '@/lib/types';
-import { LoaderCircle, PlusCircle, Upload } from 'lucide-react';
+import { CalendarIcon, LoaderCircle, PlusCircle, Upload } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -19,6 +19,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+import { it } from 'date-fns/locale';
 
 
 const MAX_FILE_SIZE = 4.5 * 1024 * 1024; // 4.5MB
@@ -26,7 +31,8 @@ const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/web
 
 const eventSchema = z.object({
   name: z.string().min(1, "Il nome è obbligatorio"),
-  date: z.string().min(1, "La data è obbligatoria"),
+  date: z.date({ required_error: "La data è obbligatoria." }),
+  time: z.string().min(1, "L'orario è obbligatorio"),
   location: z.string().min(1, "La location è obbligatoria"),
   description: z.string().min(1, "La descrizione è obbligatoria"),
   image: z.any()
@@ -52,12 +58,15 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
     resolver: zodResolver(eventSchema),
     defaultValues: event ? {
         ...event,
+        date: new Date(event.date.split(',')[0]),
+        time: event.date.split(',')[1]?.trim() || '',
         requiresGuests: event.requiresGuests ?? false,
         requiresTime: event.requiresTime ?? false,
         recurrence: event.recurrence ?? 'none',
     } : {
       name: '',
-      date: '',
+      date: new Date(),
+      time: '19:00',
       location: '',
       description: '',
       image: undefined,
@@ -90,19 +99,59 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
-          name="date"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Data e Ora</FormLabel>
-              <FormControl>
-                <Input {...field} placeholder="Es. 25 Ottobre 2024, 19:00" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="grid grid-cols-2 gap-4">
+            <FormField
+            control={form.control}
+            name="date"
+            render={({ field }) => (
+                <FormItem className="flex flex-col">
+                <FormLabel>Data</FormLabel>
+                <Popover>
+                    <PopoverTrigger asChild>
+                    <FormControl>
+                        <Button
+                        variant={"outline"}
+                        className={cn(
+                            "w-full pl-3 text-left font-normal",
+                            !field.value && "text-muted-foreground"
+                        )}
+                        >
+                        {field.value ? (
+                            format(field.value, "PPP", { locale: it })
+                        ) : (
+                            <span>Scegli una data</span>
+                        )}
+                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                    </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        initialFocus
+                    />
+                    </PopoverContent>
+                </Popover>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+            <FormField
+                control={form.control}
+                name="time"
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Orario</FormLabel>
+                        <FormControl>
+                            <Input type="time" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+        </div>
         <FormField
             control={form.control}
             name="recurrence"
@@ -291,7 +340,7 @@ export default function AdminPage() {
       
       const eventData = {
           name: data.name,
-          date: data.date,
+          date: `${format(data.date, "PPP", { locale: it })}, ${data.time}`,
           location: data.location,
           description: data.description,
           image: imageUrl,
