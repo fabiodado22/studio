@@ -26,7 +26,7 @@ export function Header() {
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center">
         <Link href="/" className="flex items-center gap-2 text-xl font-bold font-headline text-primary">
-          <Logo className="h-6 w-6" />
+          <Logo />
           <span>FAN EVENTI</span>
         </Link>
         <div className="ml-auto flex items-center gap-2">

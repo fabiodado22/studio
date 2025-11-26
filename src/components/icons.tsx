@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { cn } from "@/lib/utils";
 
 const logoUrl = "/logo.png";
 
@@ -6,9 +7,9 @@ export const Logo = (props: Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src
     <Image
       src={logoUrl}
       alt="FAN EVENTI Logo"
-      width={40}
-      height={40}
+      width={32}
+      height={32}
       {...props}
-      className="h-10 w-10"
+      className={cn("h-8 w-8", props.className)}
     />
 );
