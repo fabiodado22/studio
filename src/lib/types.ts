@@ -9,7 +9,6 @@ export type Event = {
   location: string;
   description: string;
   image: string;
-  imageHint?: string;
   creatorId?: string;
   createdAt?: FieldValue;
   requiresGuests?: boolean;

@@ -45,7 +45,6 @@ const eventSchema = z.object({
         if (typeof files === 'string') return true;
         return ACCEPTED_IMAGE_TYPES.includes(files?.[0]?.type);
     }, "Sono accettati solo i formati .jpg, .jpeg, .png e .webp."),
-  imageHint: z.string().optional(),
   requiresGuests: z.boolean().default(false),
   requiresTime: z.boolean().default(false),
   recurrence: z.custom<Recurrence>().optional(),
@@ -70,7 +69,6 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
       location: '',
       description: '',
       image: undefined,
-      imageHint: '',
       requiresGuests: false,
       requiresTime: false,
       recurrence: 'none',
@@ -221,19 +219,6 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
             </FormItem>
             )}
         />
-        <FormField
-            control={form.control}
-            name="imageHint"
-            render={({ field }) => (
-                <FormItem>
-                <FormLabel>Suggerimento AI per Immagine (max 2 parole)</FormLabel>
-                <FormControl>
-                    <Input {...field} placeholder="es. cocktail bar" />
-                </FormControl>
-                <FormMessage />
-                </FormItem>
-            )}
-        />
         <div className="space-y-4">
             <FormField
                 control={form.control}
@@ -344,7 +329,6 @@ export default function AdminPage() {
           location: data.location,
           description: data.description,
           image: imageUrl,
-          imageHint: data.imageHint,
           requiresGuests: data.requiresGuests,
           requiresTime: data.requiresTime,
           recurrence: data.recurrence ?? 'none',

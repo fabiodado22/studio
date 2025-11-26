@@ -16,7 +16,6 @@ export function EventCard({ event, onBookNow }: EventCardProps) {
         <Image
           src={event.image}
           alt={event.name}
-          data-ai-hint={event.imageHint}
           fill
           className="object-cover"
         />
@@ -43,5 +42,3 @@ export function EventCard({ event, onBookNow }: EventCardProps) {
     </Card>
   );
 }
-
-    
