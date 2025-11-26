@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-const logoUrl = "/Progetto senza titolo.png";
+const logoUrl = "/logo.png";
 
 export const Logo = (props: Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt'>) => (
     <Image
