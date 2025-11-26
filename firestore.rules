@@ -69,10 +69,10 @@ service cloud.firestore {
        * @allow       An authenticated user (including anonymous) can create a booking for themselves.
        * @allow       A user can get, update, or delete their own booking.
        * @deny        A user cannot access or modify another user's booking.
+       * @deny        Listing all bookings for an event is not allowed for clients.
        */
       match /events/{eventId}/bookings/{bookingId} {
-        allow get: if isSignedIn() && isOwner(resource.data.userId);
-        allow list: if false; // List operations should be handled by queries with 'where' clauses.
+        allow get: if isExistingOwner('userId');
         allow create: if isCreatingOwner('userId');
         allow update: if isExistingOwner('userId');
         allow delete: if isExistingOwner('userId');
