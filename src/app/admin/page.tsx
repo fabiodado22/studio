@@ -313,11 +313,7 @@ export default function AdminPage() {
   const handleSaveEvent = async (data: EventFormData, id?: string) => {
     if (!firestore || !user) return;
     try {
-      let imageUrl = data.image as string | FileList;
-
-      if (id && editingEvent) {
-        imageUrl = editingEvent.image;
-      }
+      let imageUrl: string | undefined = id ? editingEvent?.image : undefined;
       
       if (data.image && typeof data.image !== 'string' && data.image.length > 0) {
         const file = data.image[0];
@@ -467,5 +463,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
-    
