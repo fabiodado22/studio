@@ -7,3 +7,15 @@ export type Event = {
   image: string;
   imageHint: string;
 };
+
+export type Booking = {
+  id: string;
+  eventId: string;
+  userId: string;
+  instagramUsername: string;
+  phoneNumber: string;
+  dateOfBirth: string;
+  numberOfGuests?: number;
+  desiredTime?: string;
+  createdAt: any; // Firestore server timestamp
+};

@@ -17,23 +17,19 @@
  * - Public Event Visibility: The /events collection is publicly readable to allow
  *   any user or client to browse available events.
  * - Secure by Default Writes: All write operations (create, update, delete) for
- *   both events and bookings are disabled by default because the corresponding data
+ *   events are disabled by default because the corresponding data
  *   models are missing a required ownership field (e.g., 'creatorId', 'userId').
  *   This is a critical security measure to prevent unauthorized data modification.
  *   Placeholder rules with TODO comments guide the developer on how to enable
  *   writes securely once the schema is updated.
- * - Private Bookings: All access to the bookings subcollection is denied by default
- *   to ensure user booking information remains private. Once an ownership field is
- *   added, the rules should be updated to ensure users can only access their own
- *   bookings.
+ * - Private Bookings: Users can only create bookings for themselves and can only
+ *   read, update, or delete their own bookings. This ensures user privacy.
  *
  * Denormalization for Authorization:
- * The design intent is for authorization to be performant. Once implemented, the
- * security rules will rely on an ownership field (e.g., 'creatorId') denormalized
- * directly onto each 'Event' and 'Booking' document. This avoids slow and costly
- * cross-document 'get()' calls, leading to faster, more scalable security checks.
- * For example, an 'Event' document should have a 'creatorId' field, and a 'Booking'
- * document should have a 'userId' field.
+ * The design intent is for authorization to be performant. The security rules
+ * rely on an ownership field ('userId') denormalized directly onto each 'Booking'
+ * document. This avoids slow and costly cross-document 'get()' calls, leading to
+ * faster, more scalable security checks.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -51,7 +47,7 @@ service cloud.firestore {
 
     // Checks for ownership on an existing document. Used for update/delete.
     function isExistingOwner(userId) {
-      return isOwner(userId);
+      return isOwner(resource.data.userId);
     }
 
     /**
@@ -66,24 +62,23 @@ service cloud.firestore {
       allow list: if true;
 
       // CRITICAL: Cannot implement owner-only writes. The 'Event' entity is missing a 'creatorId' or 'ownerId' field.
-      allow create: if request.auth != null; // TODO: Add owner validation once the schema is updated with an ownership field. The rule should be: isSignedIn() && request.resource.data.creatorId == request.auth.uid;
-      allow update: if request.auth != null; // TODO: Add owner validation once the schema is updated with an ownership field. The rule should be: isExistingOwner(resource.data.creatorId);
-      allow delete: if request.auth != null; // TODO: Add owner validation once the schema is updated with an ownership field. The rule should be: isExistingOwner(resource.data.creatorId);
+      allow create: if false; // TODO: Add owner validation once the schema is updated with an ownership field. The rule should be: isSignedIn() && request.resource.data.creatorId == request.auth.uid;
+      allow update: if false; // TODO: Add owner validation once the schema is updated with an ownership field. The rule should be: isExistingOwner(resource.data.creatorId);
+      allow delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field. The rule should be: isExistingOwner(resource.data.creatorId);
 
       /**
-       * @description Blocks all access to bookings until an ownership model is implemented.
+       * @description Allows users to manage their own bookings.
        * @path        /events/{eventId}/bookings/{bookingId}
-       * @allow       No operations are currently allowed.
-       * @deny        An authenticated user cannot create a booking for an event. e.g., (create) /events/some-event/bookings/my-booking fails.
-       * @principle   Secure by default. Private user data cannot be read or written without a clear ownership link.
+       * @allow       An authenticated user can create a booking for themselves.
+       * @allow       A user can get, update, or delete their own booking.
+       * @deny        A user cannot access or modify another user's booking.
        */
       match /events/{eventId}/bookings/{bookingId} {
-        // CRITICAL: Cannot implement owner-only rules. The 'Booking' entity is missing a 'userId' or 'creatorId' field.
-        allow get: if false; // TODO: Add owner validation once schema has a userId. The rule should be: isOwner(resource.data.userId);
-        allow list: if false; // TODO: Add owner validation once schema has a userId. Listing should be restricted to the owner via query constraints.
-        allow create: if request.auth != null; // TODO: Add owner validation once schema has a userId. The rule should be: isSignedIn() && request.resource.data.userId == request.auth.uid;
-        allow update: if request.auth != null; // TODO: Add owner validation once schema has a userId. The rule should be: isExistingOwner(resource.data.userId);
-        allow delete: if request.auth != null; // TODO: Add owner validation once schema has a userId. The rule should be: isExistingOwner(resource.data.userId);
+        allow get: if isSignedIn() && isOwner(resource.data.userId);
+        allow list: if false; // List operations should be handled by queries with 'where' clauses.
+        allow create: if isSignedIn() && isOwner(request.resource.data.userId);
+        allow update: if isSignedIn() && isExistingOwner(resource.data.userId);
+        allow delete: if isSignedIn() && isExistingOwner(resource.data.userId);
       }
     }
   }

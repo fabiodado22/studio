@@ -6,6 +6,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -25,6 +27,8 @@ import { cn } from "@/lib/utils";
 import type { Event } from "@/lib/types";
 import { checkDynamicFields } from "@/app/actions";
 import { CalendarIcon, Instagram, Phone, Users, Clock, LoaderCircle } from "lucide-react";
+import { useAuth, useFirebase, useUser, initiateAnonymousSignIn } from "@/firebase";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 interface BookingFormProps {
   event: Event;
@@ -74,6 +78,15 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
   const [requiresDynamicFields, setRequiresDynamicFields] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { firestore } = useFirebase();
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [user, isUserLoading, auth]);
 
   useEffect(() => {
     async function checkFields() {
@@ -110,15 +123,48 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
   });
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
-    console.log(data);
-    toast({
-      title: "Prenotazione ricevuta!",
-      description: "Ti contatteremo a breve su WhatsApp o Instagram.",
-    });
-    onClose();
+    if (!firestore || !user) {
+      toast({
+        variant: "destructive",
+        title: "Errore",
+        description: "Impossibile connettersi a Firebase. Riprova.",
+      });
+      return;
+    }
+
+    try {
+      const bookingData = {
+        eventId: event.id,
+        userId: user.uid,
+        instagramUsername: data.instagram,
+        phoneNumber: data.phone,
+        dateOfBirth: format(data.dob, "yyyy-MM-dd"),
+        ...(requiresDynamicFields && {
+          numberOfGuests: data.guests,
+          desiredTime: data.time,
+        }),
+        createdAt: serverTimestamp(),
+      };
+      
+      const bookingsColRef = collection(firestore, `events/${event.id}/bookings`);
+      await addDocumentNonBlocking(bookingsColRef, bookingData);
+
+      toast({
+        title: "Prenotazione ricevuta!",
+        description: "Ti contatteremo a breve su WhatsApp o Instagram.",
+      });
+      onClose();
+    } catch (e: any) {
+      console.error("Error adding document: ", e);
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Qualcosa è andato storto.",
+        description: "Impossibile salvare la prenotazione. Riprova.",
+      });
+    }
   }
 
-  if (isLoading) {
+  if (isLoading || isUserLoading) {
     return <FormSkeleton />;
   }
 
@@ -245,8 +291,8 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
           </>
         )}
 
-        <Button type="submit" disabled={form.formState.isSubmitting} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-            {form.formState.isSubmitting && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
+        <Button type="submit" disabled={form.formState.isSubmitting || isUserLoading} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+            {(form.formState.isSubmitting || isUserLoading) && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
           Conferma Prenotazione
         </Button>
       </form>

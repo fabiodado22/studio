@@ -60,6 +60,10 @@
           "type": "string",
           "description": "Reference to Event. (Relationship: Event 1:N Booking)"
         },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who made the booking."
+        },
         "instagramUsername": {
           "type": "string",
           "description": "Instagram username of the user making the booking."
@@ -71,7 +75,7 @@
         "dateOfBirth": {
           "type": "string",
           "description": "Date of birth of the user making the booking.",
-          "format": "date-time"
+          "format": "date"
         },
         "numberOfGuests": {
           "type": "number",
@@ -80,14 +84,21 @@
         "desiredTime": {
           "type": "string",
           "description": "Desired time for the booking (if applicable)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the booking was created."
         }
       },
       "required": [
         "id",
         "eventId",
+        "userId",
         "instagramUsername",
         "phoneNumber",
-        "dateOfBirth"
+        "dateOfBirth",
+        "createdAt"
       ]
     }
   },
