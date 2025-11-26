@@ -396,7 +396,6 @@ export default function AdminPage() {
       try {
         const eventRef = doc(firestore, 'events', id);
         
-
         if (eventToDelete?.image) {
             try {
                 const imageRef = ref(storage, eventToDelete.image);
@@ -496,3 +495,5 @@ export default function AdminPage() {
     </div>
   );
 }
+
+    
