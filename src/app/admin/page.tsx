@@ -15,7 +15,7 @@ import { Event, Recurrence } from '@/lib/types';
 import { CalendarIcon, LoaderCircle, PlusCircle, Upload } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { zodResolver } from '@hookform/resolvers';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Switch } from '@/components/ui/switch';
@@ -347,7 +347,6 @@ export default function AdminPage() {
       if (data.image && typeof data.image !== 'string' && data.image.length > 0) {
         const file = data.image[0];
         imageUrl = await uploadImage(file);
-         // If updating and there was an old image, delete it AFTER new one is uploaded
         if (id && oldImageUrl && imageUrl !== oldImageUrl) {
             try {
                 const oldImageRef = ref(storage, oldImageUrl);
@@ -497,5 +496,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
-    
