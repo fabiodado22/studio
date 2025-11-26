@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "Event": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Event",
+      "type": "object",
+      "description": "Represents an event that users can book.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Event entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the event."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the event.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the event."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short description of the event."
+        },
+        "requiresGuests": {
+          "type": "boolean",
+          "description": "Indicates if the event requires the number of guests."
+        },
+        "requiresTime": {
+          "type": "boolean",
+          "description": "Indicates if the event requires a desired time."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "date",
+        "location",
+        "description",
+        "requiresGuests",
+        "requiresTime"
+      ]
+    },
+    "Booking": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Booking",
+      "type": "object",
+      "description": "Represents a booking made by a user for an event.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Booking entity."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "Reference to Event. (Relationship: Event 1:N Booking)"
+        },
+        "instagramUsername": {
+          "type": "string",
+          "description": "Instagram username of the user making the booking."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the user making the booking."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "Date of birth of the user making the booking.",
+          "format": "date-time"
+        },
+        "numberOfGuests": {
+          "type": "number",
+          "description": "Number of guests for the booking (if applicable)."
+        },
+        "desiredTime": {
+          "type": "string",
+          "description": "Desired time for the booking (if applicable)."
+        }
+      },
+      "required": [
+        "id",
+        "eventId",
+        "instagramUsername",
+        "phoneNumber",
+        "dateOfBirth"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/events/{eventId}",
+        "definition": {
+          "entityName": "Event",
+          "schema": {
+            "$ref": "#/backend/entities/Event"
+          },
+          "description": "Stores event details. Each document represents a specific event. The eventId is used to uniquely identify each event.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "The unique identifier for the event."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/events/{eventId}/bookings/{bookingId}",
+        "definition": {
+          "entityName": "Booking",
+          "schema": {
+            "$ref": "#/backend/entities/Booking"
+          },
+          "description": "Stores bookings for a specific event. Includes denormalized event metadata for authorization independence. The bookingId is used to uniquely identify each booking.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "The unique identifier for the event."
+            },
+            {
+              "name": "bookingId",
+              "description": "The unique identifier for the booking."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the Eventastic application's requirements for managing events and bookings. It emphasizes authorization independence and clear data segregation. Events are stored in a top-level `/events` collection, allowing for easy listing and querying. Bookings are stored in a subcollection `/events/{eventId}/bookings`, which establishes a clear relationship between events and their respective bookings.  Each booking document denormalizes event metadata for authorization independence, enabling secure rules without `get()` calls. This design prioritizes simplicity, scalability, and debuggability, aligning with the core design principles. The structure supports listing events, creating bookings under specific events, and securing access based on event ownership."
+  }
+}
