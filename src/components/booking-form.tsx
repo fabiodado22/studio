@@ -265,5 +265,3 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
     </Form>
   );
 }
-
-    
