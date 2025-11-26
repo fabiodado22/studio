@@ -54,7 +54,7 @@ const eventSchema = z.object({
 
 type EventFormData = z.infer<typeof eventSchema>;
 
-function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: EventFormData, id?: string) => void, onCancel: () => void }) {
+function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: EventFormData, id?: string) => Promise<void>, onCancel: () => void }) {
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventSchema),
     defaultValues: event ? {
@@ -395,7 +395,7 @@ export default function AdminPage() {
     if (confirm("Sei sicuro di voler eliminare questo evento?")) {
       try {
         const eventRef = doc(firestore, 'events', id);
-        await deleteDoc(eventRef);
+        
 
         if (eventToDelete?.image) {
             try {
@@ -407,7 +407,7 @@ export default function AdminPage() {
                 }
             }
         }
-
+        await deleteDoc(eventRef);
         toast({ title: "Evento eliminato" });
       } catch (error) {
         console.error("Error deleting event:", error);
