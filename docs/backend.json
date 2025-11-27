@@ -122,6 +122,33 @@
         "dateOfBirth",
         "createdAt"
       ]
+    },
+    "NewsletterSubscription": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Newsletter Subscription",
+      "type": "object",
+      "description": "Represents a user's subscription to the newsletter.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the subscription."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The email address of the subscriber."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the subscription was created."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "createdAt"
+      ]
     }
   },
   "auth": {
@@ -166,8 +193,24 @@
             }
           ]
         }
+      },
+      {
+        "path": "/newsletterSubscriptions/{subscriptionId}",
+        "definition": {
+          "entityName": "NewsletterSubscription",
+          "schema": {
+            "$ref": "#/backend/entities/NewsletterSubscription"
+          },
+          "description": "Stores email addresses for newsletter subscriptions. Anyone can create a new subscription.",
+          "params": [
+            {
+              "name": "subscriptionId",
+              "description": "The unique identifier for the newsletter subscription."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the Eventastic application's requirements for managing events and bookings. It emphasizes authorization independence and clear data segregation. Events are stored in a top-level `/events` collection, allowing for easy listing and querying. Bookings are stored in a subcollection `/events/{eventId}/bookings`, which establishes a clear relationship between events and their respective bookings.  Each booking document denormalizes event metadata for authorization independence, enabling secure rules without `get()` calls. This design prioritizes simplicity, scalability, and debuggability, aligning with the core design principles. The structure supports listing events, creating bookings under specific events, and securing access based on event ownership."
+    "reasoning": "The Firestore structure is designed to support the Eventastic application's requirements for managing events and bookings. It emphasizes authorization independence and clear data segregation. Events are stored in a top-level `/events` collection, allowing for easy listing and querying. Bookings are stored in a subcollection `/events/{eventId}/bookings`, which establishes a clear relationship between events and their respective bookings.  Each booking document denormalizes event metadata for authorization independence, enabling secure rules without `get()` calls. The `newsletterSubscriptions` collection is added to store emails, with open write access for easy public sign-ups. This design prioritizes simplicity, scalability, and debuggability."
   }
 }

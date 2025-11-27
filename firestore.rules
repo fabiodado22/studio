@@ -78,5 +78,14 @@ service cloud.firestore {
         allow delete: if isExistingOwner('userId');
       }
     }
+    
+    /**
+     * @description Allows anyone to submit their email for the newsletter.
+     * @path        /newsletterSubscriptions/{subscriptionId}
+     */
+    match /newsletterSubscriptions/{subscriptionId} {
+      allow create: if true;
+      allow read, update, delete: if false; // Only backend processes should manage this data.
+    }
   }
 }
