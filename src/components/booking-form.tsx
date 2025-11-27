@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format } from "date-fns";
+import { format, parse, addMinutes, isBefore } from "date-fns";
 import { it } from "date-fns/locale";
 import { collection, serverTimestamp } from "firebase/firestore";
 
@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import type { Event } from "@/lib/types";
 import { CalendarIcon, Instagram, Phone, Users, Clock, LoaderCircle } from "lucide-react";
 import { useAuth, useFirebase, useUser, initiateAnonymousSignIn, addDocumentNonBlocking } from "@/firebase";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 interface BookingFormProps {
@@ -72,6 +73,25 @@ function FormSkeleton() {
     );
 }
 
+// Funzione per generare gli orari
+const generateTimeSlots = (start: string, end: string) => {
+    const slots = [];
+    const today = new Date();
+    let currentTime = parse(start, 'HH:mm', today);
+    const endTime = parse(end, 'HH:mm', today);
+    
+    // Se l'orario di fine è prima dell'orario di inizio, significa che finisce il giorno dopo
+    const isOvernight = isBefore(endTime, currentTime);
+    const finalEndTime = isOvernight ? addMinutes(endTime, 24 * 60) : endTime;
+    
+    while (isBefore(currentTime, finalEndTime) || currentTime.getTime() === finalEndTime.getTime()) {
+        slots.push(format(currentTime, 'HH:mm'));
+        currentTime = addMinutes(currentTime, 15);
+    }
+    
+    return slots;
+};
+
 export function BookingForm({ event, onClose }: BookingFormProps) {
   const { toast } = useToast();
   const { firestore } = useFirebase();
@@ -97,6 +117,12 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
       time: event.startTime, // Imposta l'orario di inizio come predefinito
     },
   });
+
+  const timeSlots = useMemo(() => {
+      if (!requiresTime) return [];
+      return generateTimeSlots(event.startTime, event.endTime);
+  }, [requiresTime, event.startTime, event.endTime]);
+
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
     if (!firestore || !user) {
@@ -136,11 +162,6 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
   
   const sixteenYearsAgo = new Date();
   sixteenYearsAgo.setFullYear(sixteenYearsAgo.getFullYear() - 16);
-
-  // Se l'orario di fine è "minore" di quello di inizio, significa che l'evento finisce il giorno dopo.
-  // In questo caso, non mettiamo un limite massimo all'orario di prenotazione.
-  const isOvernightEvent = event.endTime < event.startTime;
-
 
   if (isUserLoading) {
     return <FormSkeleton />;
@@ -248,24 +269,28 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
         )}
         
         {requiresTime && (
-          <FormField
+           <FormField
             control={form.control}
             name="time"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>A che ora?</FormLabel>
                 <div className="relative">
-                  <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <FormControl>
-                    <Input 
-                      type="time" 
-                      min={event.startTime}
-                      max={isOvernightEvent ? undefined : event.endTime}
-                      {...field} 
-                      value={field.value ?? ''} 
-                      className="pl-9" 
-                    />
-                  </FormControl>
+                 <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger className="pl-9">
+                        <SelectValue placeholder="Seleziona un orario" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {timeSlots.map(slot => (
+                        <SelectItem key={slot} value={slot}>
+                          {slot}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <FormMessage />
               </FormItem>
@@ -281,3 +306,5 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
     </Form>
   );
 }
+
+    
