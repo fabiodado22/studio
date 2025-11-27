@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
@@ -6,6 +6,16 @@ import { FirebaseClientProvider } from '@/firebase';
 export const metadata: Metadata = {
   title: 'FAN EVENTI',
   description: 'Prenota il tuo evento',
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "FAN EVENTI",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#000004",
 };
 
 export default function RootLayout({
