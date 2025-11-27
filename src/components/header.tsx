@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/icons";
 import { LoaderCircle, LogIn, UserCog } from "lucide-react";
+import { InstallPwaButton } from "./install-pwa-button";
 
 export function Header() {
   const { user, isUserLoading } = useUser();
@@ -30,6 +31,7 @@ export function Header() {
           <span>FAN EVENTI</span>
         </Link>
         <div className="ml-auto flex items-center gap-2">
+           <InstallPwaButton />
           {isUserLoading ? (
             <LoaderCircle className="animate-spin" />
           ) : user && !user.isAnonymous ? (
