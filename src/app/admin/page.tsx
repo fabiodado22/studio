@@ -499,10 +499,6 @@ export default function AdminPage() {
     setFormOpen(true);
   }
 
-  if (isUserLoading || !user) {
-    return <div className="flex h-screen w-full items-center justify-center"><LoaderCircle className="animate-spin text-primary" size={48} /></div>;
-  }
-
   const formattedEvents = useMemo(() => {
     if (!events) return [];
     return events.map(event => ({
@@ -510,6 +506,10 @@ export default function AdminPage() {
       displayDate: format(new Date(event.date), "PPP, HH:mm", { locale: it })
     }));
   }, [events]);
+
+  if (isUserLoading || !user) {
+    return <div className="flex h-screen w-full items-center justify-center"><LoaderCircle className="animate-spin text-primary" size={48} /></div>;
+  }
 
   return (
     <>
