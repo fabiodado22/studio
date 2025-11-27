@@ -23,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
 import Image from 'next/image';
 import LocationSearchInput from '@/components/location-search-input';
@@ -40,7 +40,8 @@ const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/web
 const eventSchema = z.object({
   name: z.string().min(1, "Il nome è obbligatorio"),
   date: z.date({ required_error: "La data è obbligatoria." }),
-  time: z.string().min(1, "L'orario è obbligatorio"),
+  startTime: z.string().min(1, "L'orario di inizio è obbligatorio"),
+  endTime: z.string().min(1, "L'orario di fine è obbligatorio"),
   location: z.string().min(1, "La location è obbligatoria"),
   description: z.string().min(1, "La descrizione è obbligatoria"),
   image: z.any()
@@ -65,15 +66,17 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
     resolver: zodResolver(eventSchema),
     defaultValues: event ? {
         ...event,
-        date: new Date(event.date),
-        time: format(new Date(event.date), 'HH:mm'),
+        date: parseISO(event.date),
+        startTime: event.startTime,
+        endTime: event.endTime,
         requiresGuests: event.requiresGuests ?? false,
         requiresTime: event.requiresTime ?? false,
         recurrence: event.recurrence ?? 'none',
     } : {
       name: '',
       date: new Date(),
-      time: '19:00',
+      startTime: '21:00',
+      endTime: '03:00',
       location: '',
       description: '',
       image: undefined,
@@ -127,51 +130,64 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
             </FormItem>
           )}
         />
+        <FormField
+        control={form.control}
+        name="date"
+        render={({ field }) => (
+            <FormItem className="flex flex-col">
+            <FormLabel>Data</FormLabel>
+            <Popover>
+                <PopoverTrigger asChild>
+                <FormControl>
+                    <Button
+                    variant={"outline"}
+                    className={cn(
+                        "w-full pl-3 text-left font-normal",
+                        !field.value && "text-muted-foreground"
+                    )}
+                    >
+                    {field.value ? (
+                        format(field.value, "PPP", { locale: it })
+                    ) : (
+                        <span>Scegli una data</span>
+                    )}
+                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                    </Button>
+                </FormControl>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                    mode="single"
+                    selected={field.value}
+                    onSelect={field.onChange}
+                    initialFocus
+                />
+                </PopoverContent>
+            </Popover>
+            <FormMessage />
+            </FormItem>
+        )}
+        />
         <div className="grid grid-cols-2 gap-4">
             <FormField
-            control={form.control}
-            name="date"
-            render={({ field }) => (
-                <FormItem className="flex flex-col">
-                <FormLabel>Data</FormLabel>
-                <Popover>
-                    <PopoverTrigger asChild>
-                    <FormControl>
-                        <Button
-                        variant={"outline"}
-                        className={cn(
-                            "w-full pl-3 text-left font-normal",
-                            !field.value && "text-muted-foreground"
-                        )}
-                        >
-                        {field.value ? (
-                            format(field.value, "PPP", { locale: it })
-                        ) : (
-                            <span>Scegli una data</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                    </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        initialFocus
-                    />
-                    </PopoverContent>
-                </Popover>
-                <FormMessage />
-                </FormItem>
-            )}
+                control={form.control}
+                name="startTime"
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Orario di Inizio</FormLabel>
+                        <FormControl>
+                            <Input type="time" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
             />
             <FormField
                 control={form.control}
-                name="time"
+                name="endTime"
                 render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Orario</FormLabel>
+                        <FormLabel>Orario di Fine</FormLabel>
                         <FormControl>
                             <Input type="time" {...field} />
                         </FormControl>
@@ -413,13 +429,11 @@ export default function AdminPage() {
         imageUrl = data.image;
       }
 
-      const [hours, minutes] = data.time.split(':').map(Number);
-      const combinedDate = new Date(data.date);
-      combinedDate.setHours(hours, minutes, 0, 0);
-      
-      const eventData: Partial<Event> & { creatorId: string } = {
+      const eventData: Partial<Omit<Event, 'id'>> & { creatorId: string } = {
           name: data.name,
-          date: combinedDate.toISOString(),
+          date: data.date.toISOString(),
+          startTime: data.startTime,
+          endTime: data.endTime,
           location: data.location,
           description: data.description,
           image: imageUrl,
@@ -493,7 +507,7 @@ export default function AdminPage() {
     if (!events) return [];
     return events.map(event => ({
       ...event,
-      displayDate: format(new Date(event.date), "PPP, HH:mm", { locale: it })
+      displayDate: `${format(parseISO(event.date), "PPP", { locale: it })}, ${event.startTime} - ${event.endTime}`
     }));
   }, [events]);
 
@@ -596,5 +610,3 @@ export default function AdminPage() {
     </>
   );
 }
-
-    

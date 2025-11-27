@@ -5,7 +5,9 @@ export type Recurrence = 'none' | 'weekly';
 export type Event = {
   id: string;
   name: string;
-  date: string;
+  date: string; // The date of the event, without time
+  startTime: string; // The start time, e.g., "21:00"
+  endTime: string;   // The end time, e.g., "03:00"
   location: string;
   description: string;
   image: string;

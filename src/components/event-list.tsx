@@ -6,6 +6,7 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { EventCard } from "./event-card";
 import type { Event } from "@/lib/types";
 import { Skeleton } from '@/components/ui/skeleton';
+import { parseISO } from 'date-fns';
 
 interface EventListProps {
   onBookNow: (event: Event) => void;
@@ -24,11 +25,12 @@ export function EventList({ onBookNow }: EventListProps) {
   const sortedEvents = useMemo(() => {
     if (!events) return [];
     
-    const now = new Date().getTime();
-    
+    const now = new Date();
+    now.setHours(0, 0, 0, 0); // Consider events from the start of today
+
     return [...events]
-      .map(event => ({ ...event, dateObj: new Date(event.date) }))
-      .filter(event => event.dateObj.getTime() >= now) // Filtra eventi passati
+      .map(event => ({ ...event, dateObj: parseISO(event.date) }))
+      .filter(event => event.dateObj.getTime() >= now.getTime()) // Filtra eventi passati
       .sort((a, b) => {
         // Ordina dal più vicino al più lontano (ordine cronologico crescente)
         return a.dateObj.getTime() - b.dateObj.getTime();

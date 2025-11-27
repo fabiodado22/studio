@@ -16,7 +16,18 @@
         },
         "date": {
           "type": "string",
+          "format": "date",
           "description": "Date of the event."
+        },
+        "startTime": {
+          "type": "string",
+          "format": "time",
+          "description": "Start time of the event."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "time",
+          "description": "End time of the event."
         },
         "location": {
           "type": "string",
@@ -62,6 +73,8 @@
         "id",
         "name",
         "date",
+        "startTime",
+        "endTime",
         "location",
         "description",
         "image",
