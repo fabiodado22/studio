@@ -31,7 +31,7 @@ export default function Home() {
       </main>
       <Footer />
       <Dialog open={!!selectedEvent} onOpenChange={(open) => !open && handleCloseForm()}>
-        <DialogContent className="overflow-y-auto max-h-[90vh]">
+        <DialogContent className="overflow-y-auto max-h-[90vh] max-w-[80vw]">
           {selectedEvent && (
             <>
               <DialogHeader>
