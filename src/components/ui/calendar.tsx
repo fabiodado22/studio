@@ -6,6 +6,13 @@ import { DayPicker } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>
 
@@ -15,6 +22,18 @@ function Calendar({
   showOutsideDays = true,
   ...props
 }: CalendarProps) {
+  const handleCalendarChange = (
+    _month: Date,
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const { onMonthChange } = props
+    if (onMonthChange) {
+      const newMonth = new Date(_month)
+      newMonth.setMonth(parseInt(e.target.value, 10))
+      onMonthChange(newMonth)
+    }
+  }
+
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
@@ -23,7 +42,8 @@ function Calendar({
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
         month: "space-y-4",
         caption: "flex justify-center pt-1 relative items-center",
-        caption_label: "text-sm font-medium",
+        caption_label: "text-sm font-medium hidden",
+        caption_dropdowns: "flex gap-1",
         nav: "space-x-1 flex items-center",
         nav_button: cn(
           buttonVariants({ variant: "outline" }),
@@ -46,7 +66,7 @@ function Calendar({
           "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
         day_today: "bg-accent text-accent-foreground",
         day_outside:
-          "day-outside text-muted-foreground aria-selected:bg-accent/50 aria-selected:text-muted-foreground",
+          "day-outside text-muted-foreground opacity-50 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30",
         day_disabled: "text-muted-foreground opacity-50",
         day_range_middle:
           "aria-selected:bg-accent aria-selected:text-accent-foreground",
@@ -54,12 +74,41 @@ function Calendar({
         ...classNames,
       }}
       components={{
-        IconLeft: ({ className, ...props }) => (
-          <ChevronLeft className={cn("h-4 w-4", className)} {...props} />
-        ),
-        IconRight: ({ className, ...props }) => (
-          <ChevronRight className={cn("h-4 w-4", className)} {...props} />
-        ),
+        IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
+        IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
+        Dropdown: (dropdownProps) => {
+          const { fromDate, toDate, fromMonth, toMonth, fromYear, toYear } = props;
+          const { name, value } = dropdownProps;
+      
+          const selectValues =
+            name === 'months'
+              ? Array.from({ length: 12 }, (_, i) => ({ value: i, label: new Date(0, i).toLocaleString(props.locale, { month: 'long' }) }))
+              : Array.from({ length: (toYear || new Date().getFullYear()) - (fromYear || 1900) + 1 }, (_, i) => ({ value: (fromYear || 1900) + i, label: ((fromYear || 1900) + i).toString() }));
+
+          return (
+            <Select
+              onValueChange={(newValue) => {
+                const newDate = new Date(props.month || new Date());
+                if (name === 'months') {
+                  newDate.setMonth(parseInt(newValue));
+                } else {
+                  newDate.setFullYear(parseInt(newValue));
+                }
+                props.onMonthChange?.(newDate);
+              }}
+              value={value?.toString()}
+            >
+              <SelectTrigger>{value ? selectValues.find(v => v.value == value)?.label : ""}</SelectTrigger>
+              <SelectContent>
+                {selectValues.map((option) => (
+                  <SelectItem key={option.value} value={option.value.toString()}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          );
+        },
       }}
       {...props}
     />
