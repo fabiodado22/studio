@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useAuth, useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc, addDoc, updateDoc, deleteDoc, serverTimestamp, Query } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
-import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -31,6 +30,8 @@ import LocationSearchInput from '@/components/location-search-input';
 import Script from 'next/script';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
 
 
 const MAX_FILE_SIZE = 4.5 * 1024 * 1024; // 4.5MB
@@ -370,7 +371,6 @@ function BookingsModal({ event, onClose }: { event: Event, onClose: () => void }
 export default function AdminPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const auth = useAuth();
   const firestore = useFirestore();
   const { toast } = useToast();
   const storage = getStorage();
@@ -392,16 +392,6 @@ export default function AdminPage() {
       router.push('/login');
     }
   }, [user, isUserLoading, router]);
-
-  const handleLogout = async () => {
-    try {
-      await signOut(auth);
-      router.push('/login');
-    } catch (error) {
-      console.error("Logout failed", error);
-      toast({ title: "Logout fallito", description: "Riprova.", variant: "destructive" });
-    }
-  };
 
   const uploadImage = async (file: File): Promise<string> => {
     const storageRef = ref(storage, `events/${Date.now()}_${file.name}`);
@@ -518,12 +508,7 @@ export default function AdminPage() {
         onLoad={() => setMapsScriptLoaded(true)}
       />
       <div className="flex min-h-screen flex-col bg-background">
-        <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur">
-          <div className="w-4/5 mx-auto flex h-14 items-center justify-between">
-            <h1 className="text-xl font-bold text-primary">Admin</h1>
-            <Button onClick={handleLogout} variant="outline">Logout</Button>
-          </div>
-        </header>
+        <Header />
         <main className="w-4/5 mx-auto flex-1 py-8">
           <div className="flex justify-between items-center mb-8">
               <h2 className="text-2xl font-bold">Gestione Eventi</h2>
@@ -606,7 +591,10 @@ export default function AdminPage() {
                 onClose={() => setViewingBookingsEvent(undefined)}
             />
         )}
+        <Footer />
       </div>
     </>
   );
 }
+
+    
