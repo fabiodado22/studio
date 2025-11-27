@@ -94,6 +94,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
     defaultValues: {
       instagram: "@",
       phone: "",
+      time: event.startTime, // Imposta l'orario di inizio come predefinito
     },
   });
 
@@ -135,6 +136,10 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
   
   const sixteenYearsAgo = new Date();
   sixteenYearsAgo.setFullYear(sixteenYearsAgo.getFullYear() - 16);
+
+  // Se l'orario di fine è "minore" di quello di inizio, significa che l'evento finisce il giorno dopo.
+  // In questo caso, non mettiamo un limite massimo all'orario di prenotazione.
+  const isOvernightEvent = event.endTime < event.startTime;
 
 
   if (isUserLoading) {
@@ -252,7 +257,14 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
                 <div className="relative">
                   <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <FormControl>
-                    <Input type="time" {...field} value={field.value ?? ''} className="pl-9" />
+                    <Input 
+                      type="time" 
+                      min={event.startTime}
+                      max={isOvernightEvent ? undefined : event.endTime}
+                      {...field} 
+                      value={field.value ?? ''} 
+                      className="pl-9" 
+                    />
                   </FormControl>
                 </div>
                 <FormMessage />
