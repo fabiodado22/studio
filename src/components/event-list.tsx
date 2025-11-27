@@ -59,11 +59,12 @@ export function EventList({ onBookNow }: EventListProps) {
         const dateB = parseDate(b.date);
 
         if (dateA && dateB) {
+            // Sorts from nearest to farthest date
             return dateA.getTime() - dateB.getTime();
         }
-        if (dateA) return -1; // Keep a if b is invalid
-        if (dateB) return 1;  // Keep b if a is invalid
-        return 0; // Both invalid, keep original order
+        if (dateA) return -1; // a is valid, b is not, so a comes first
+        if (dateB) return 1;  // b is valid, a is not, so b comes first
+        return 0; // Both invalid, original order is preserved
     });
   }, [events]);
 
