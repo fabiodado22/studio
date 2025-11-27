@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'FAN EVENTI',
   description: 'Prenota il tuo evento',
   icons: {
-    icon: '/logo.png',
+    icon: `/logo.png?v=${new Date().getTime()}`,
   },
 };
 
