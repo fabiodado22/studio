@@ -5,7 +5,7 @@ import { Header } from "@/components/header";
 import { Hero } from "@/components/hero";
 import { EventList } from "@/components/event-list";
 import { Footer } from "@/components/footer";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { BookingForm } from "@/components/booking-form";
 import type { Event } from "@/lib/types";
 
@@ -30,23 +30,23 @@ export default function Home() {
         </div>
       </main>
       <Footer />
-      <Sheet open={!!selectedEvent} onOpenChange={(open) => !open && handleCloseForm()}>
-        <SheetContent className="overflow-y-auto">
+      <Dialog open={!!selectedEvent} onOpenChange={(open) => !open && handleCloseForm()}>
+        <DialogContent className="overflow-y-auto max-h-[90vh]">
           {selectedEvent && (
             <>
-              <SheetHeader>
-                <SheetTitle className="font-headline text-2xl">Prenota: {selectedEvent.name}</SheetTitle>
-                <SheetDescription>
+              <DialogHeader>
+                <DialogTitle className="font-headline text-2xl">Prenota: {selectedEvent.name}</DialogTitle>
+                <DialogDescription>
                   Completa il modulo per riservare il tuo posto.
-                </SheetDescription>
-              </SheetHeader>
+                </DialogDescription>
+              </DialogHeader>
               <div className="py-4">
                 <BookingForm event={selectedEvent} onClose={handleCloseForm} />
               </div>
             </>
           )}
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
