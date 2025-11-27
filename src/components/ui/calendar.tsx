@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { DayPicker } from "react-day-picker"
+import { DayPicker, DropdownProps } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
@@ -64,44 +64,60 @@ function Calendar({
       components={{
         IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
         IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
-        Dropdown: (dropdownProps) => {
-          const { fromDate, toDate, fromMonth, toMonth, fromYear, toYear, captionLayout } = props;
-          const { name, value } = dropdownProps;
-          
-          const handleValueChange = (newValue: string) => {
-            const newDate = new Date(props.month || new Date());
-            if (name === "months") {
-              newDate.setMonth(parseInt(newValue));
-            } else if (name === "years") {
-              newDate.setFullYear(parseInt(newValue));
-            }
-            props.onMonthChange?.(newDate);
+        Dropdown: ({ value, onChange, children, ...otherProps }: DropdownProps) => {
+          const { fromYear, toYear } = props;
+          const options = React.Children.toArray(children) as React.ReactElement<React.HTMLProps<HTMLOptionElement>>[];
+          const selected = options.find((child) => child.props.value === value);
+          const handleChange = (newValue: string) => {
+            const changeEvent = {
+              target: { value: newValue },
+            } as React.ChangeEvent<HTMLSelectElement>;
+            onChange?.(changeEvent);
           };
-
-          if (captionLayout !== "dropdown-buttons") {
-            return <></>;
+          if (otherProps.name === 'months') {
+            return (
+              <Select
+                value={value?.toString()}
+                onValueChange={(newValue) => {
+                  handleChange(newValue)
+                }}
+              >
+                <SelectTrigger>{selected?.props?.children}</SelectTrigger>
+                <SelectContent>
+                  {options.map((option, id: number) => (
+                    <SelectItem
+                      key={`${option.props.value}-${id}`}
+                      value={option.props.value?.toString() ?? ''}
+                    >
+                      {option.props.children}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            );
+          } else if (otherProps.name === 'years') {
+            const earliestYear = fromYear || new Date().getFullYear() - 100;
+            const latestYear = toYear || new Date().getFullYear();
+            const yearOptions = Array.from({ length: latestYear - earliestYear + 1 }, (_, i) => earliestYear + i);
+            return (
+              <Select
+                value={value?.toString()}
+                onValueChange={(newValue) => {
+                  handleChange(newValue)
+                }}
+              >
+                <SelectTrigger>{value}</SelectTrigger>
+                <SelectContent>
+                  {yearOptions.map((year) => (
+                    <SelectItem key={year} value={year.toString()}>
+                      {year}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            );
           }
-          
-          const selectValues =
-            name === 'months'
-              ? Array.from({ length: 12 }, (_, i) => ({ value: i.toString(), label: new Date(0, i).toLocaleString(props.locale, { month: 'long' }) }))
-              : Array.from({ length: (toYear || new Date().getFullYear()) - (fromYear || 1900) + 1 }, (_, i) => ({ value: ((fromYear || 1900) + i).toString(), label: ((fromYear || 1900) + i).toString() }));
-              
-          return (
-            <Select
-              onValueChange={handleValueChange}
-              value={value?.toString()}
-            >
-              <SelectTrigger>{name === 'months' ? new Date(0, Number(value)).toLocaleString(props.locale, { month: 'long' }) : value}</SelectTrigger>
-              <SelectContent>
-                {selectValues.map((option) => (
-                  <SelectItem key={option.value} value={option.value.toString()}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          );
+          return null
         },
       }}
       {...props}
