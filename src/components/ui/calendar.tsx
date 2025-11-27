@@ -68,7 +68,15 @@ function Calendar({
           const { fromDate, toDate, fromMonth, toMonth, fromYear, toYear, captionLayout } = props;
           const { name, value } = dropdownProps;
           
-          const currentMonth = props.month || new Date();
+          const handleValueChange = (newValue: string) => {
+            const newDate = new Date(props.month || new Date());
+            if (name === "months") {
+              newDate.setMonth(parseInt(newValue));
+            } else if (name === "years") {
+              newDate.setFullYear(parseInt(newValue));
+            }
+            props.onMonthChange?.(newDate);
+          };
 
           if (captionLayout !== "dropdown-buttons") {
             return <></>;
@@ -76,25 +84,15 @@ function Calendar({
           
           const selectValues =
             name === 'months'
-              ? Array.from({ length: 12 }, (_, i) => ({ value: i, label: new Date(0, i).toLocaleString(props.locale, { month: 'long' }) }))
-              : Array.from({ length: (toYear || new Date().getFullYear()) - (fromYear || 1900) + 1 }, (_, i) => ({ value: (fromYear || 1900) + i, label: ((fromYear || 1900) + i).toString() }));
+              ? Array.from({ length: 12 }, (_, i) => ({ value: i.toString(), label: new Date(0, i).toLocaleString(props.locale, { month: 'long' }) }))
+              : Array.from({ length: (toYear || new Date().getFullYear()) - (fromYear || 1900) + 1 }, (_, i) => ({ value: ((fromYear || 1900) + i).toString(), label: ((fromYear || 1900) + i).toString() }));
               
-          const handleValueChange = (newValue: string) => {
-            const newDate = new Date(currentMonth);
-            if (name === 'months') {
-              newDate.setMonth(parseInt(newValue));
-            } else {
-              newDate.setFullYear(parseInt(newValue));
-            }
-            props.onMonthChange?.(newDate);
-          };
-
           return (
             <Select
               onValueChange={handleValueChange}
               value={value?.toString()}
             >
-              <SelectTrigger>{value ? selectValues.find(v => v.value == value)?.label : ""}</SelectTrigger>
+              <SelectTrigger>{name === 'months' ? new Date(0, Number(value)).toLocaleString(props.locale, { month: 'long' }) : value}</SelectTrigger>
               <SelectContent>
                 {selectValues.map((option) => (
                   <SelectItem key={option.value} value={option.value.toString()}>
