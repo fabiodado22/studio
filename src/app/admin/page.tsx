@@ -320,7 +320,7 @@ function BookingsModal({ event, onClose }: { event: Event, onClose: () => void }
 
     return (
         <Dialog open={!!event} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-[80%] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Prenotazioni per: {event.name}</DialogTitle>
                     <DialogDescription>
