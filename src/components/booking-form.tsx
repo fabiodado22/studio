@@ -132,6 +132,10 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
     });
     onClose();
   }
+  
+  const sixteenYearsAgo = new Date();
+  sixteenYearsAgo.setFullYear(sixteenYearsAgo.getFullYear() - 16);
+
 
   if (isUserLoading) {
     return <FormSkeleton />;
@@ -205,12 +209,12 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
                     selected={field.value}
                     onSelect={field.onChange}
                     disabled={(date) =>
-                      date > new Date() || date < new Date("1900-01-01")
+                      date > sixteenYearsAgo || date < new Date("1900-01-01")
                     }
                     initialFocus
                     captionLayout="dropdown-buttons"
                     fromYear={1950}
-                    toYear={new Date().getFullYear()}
+                    toYear={sixteenYearsAgo.getFullYear()}
                   />
                 </PopoverContent>
               </Popover>
