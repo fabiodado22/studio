@@ -64,8 +64,8 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
     resolver: zodResolver(eventSchema),
     defaultValues: event ? {
         ...event,
-        date: new Date(event.date.split(',')[0]),
-        time: event.date.split(',')[1]?.trim() || '',
+        date: new Date(event.date),
+        time: format(new Date(event.date), 'HH:mm'),
         requiresGuests: event.requiresGuests ?? false,
         requiresTime: event.requiresTime ?? false,
         recurrence: event.recurrence ?? 'none',
@@ -422,10 +422,14 @@ export default function AdminPage() {
       } else if (typeof data.image === 'string') {
         imageUrl = data.image;
       }
+
+      const [hours, minutes] = data.time.split(':').map(Number);
+      const combinedDate = new Date(data.date);
+      combinedDate.setHours(hours, minutes, 0, 0);
       
       const eventData: Partial<Event> & { creatorId: string } = {
           name: data.name,
-          date: `${format(data.date, "PPP", { locale: it })}, ${data.time}`,
+          date: combinedDate.toISOString(),
           location: data.location,
           description: data.description,
           image: imageUrl,
@@ -499,6 +503,14 @@ export default function AdminPage() {
     return <div className="flex h-screen w-full items-center justify-center"><LoaderCircle className="animate-spin text-primary" size={48} /></div>;
   }
 
+  const formattedEvents = useMemo(() => {
+    if (!events) return [];
+    return events.map(event => ({
+      ...event,
+      displayDate: format(new Date(event.date), "PPP, HH:mm", { locale: it })
+    }));
+  }, [events]);
+
   return (
     <>
       <Script
@@ -529,13 +541,13 @@ export default function AdminPage() {
           </div>
           ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {events?.map(event => (
+              {formattedEvents?.map(event => (
               <Card key={event.id}>
                   <CardHeader>
                   <CardTitle>{event.name}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                  <p className="text-sm text-muted-foreground">{event.date}</p>
+                  <p className="text-sm text-muted-foreground">{event.displayDate}</p>
                   <p className="text-sm text-muted-foreground">{event.location}</p>
                   </CardContent>
                   <CardFooter className="flex justify-end gap-2">

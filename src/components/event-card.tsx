@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { CalendarDays, MapPin, ArrowUpRight } from "lucide-react";
 import type { Event } from "@/lib/types";
+import { format } from 'date-fns';
+import { it } from 'date-fns/locale';
 
 interface EventCardProps {
   event: Event;
@@ -13,6 +15,7 @@ interface EventCardProps {
 export function EventCard({ event, onBookNow }: EventCardProps) {
     const mapsQuery = encodeURIComponent(event.location);
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+    const displayDate = format(new Date(event.date), "PPP, HH:mm", { locale: it });
 
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
@@ -30,7 +33,7 @@ export function EventCard({ event, onBookNow }: EventCardProps) {
       <CardContent className="flex-grow space-y-4">
         <div className="flex items-center gap-2 text-muted-foreground">
           <CalendarDays className="h-4 w-4" />
-          <span>{event.date}</span>
+          <span>{displayDate}</span>
         </div>
         <Link href={mapsUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
             <MapPin className="h-4 w-4" />

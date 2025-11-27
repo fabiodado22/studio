@@ -11,36 +11,6 @@ interface EventListProps {
   onBookNow: (event: Event) => void;
 }
 
-const monthMap: { [key: string]: number } = {
-    'gen': 0, 'feb': 1, 'mar': 2, 'apr': 3, 'mag': 4, 'giu': 5,
-    'lug': 6, 'ago': 7, 'set': 8, 'ott': 9, 'nov': 10, 'dic': 11
-};
-
-function parseDate(dateString: string): Date | null {
-    // E.g., "25 lug 2024, 19:00"
-    try {
-        const parts = dateString.split(',');
-        const datePart = parts[0].trim();
-        const timePart = parts.length > 1 ? parts[1].trim() : '00:00';
-
-        const dateComponents = datePart.split(' ');
-        const day = parseInt(dateComponents[0], 10);
-        const monthStr = dateComponents[1].toLowerCase();
-        const year = parseInt(dateComponents[2], 10);
-        
-        const month = monthMap[monthStr];
-        if (month === undefined) return null;
-
-        const [hours, minutes] = timePart.split(':').map(Number);
-
-        return new Date(year, month, day, hours, minutes);
-    } catch (e) {
-        console.error("Failed to parse date:", dateString, e);
-        return null;
-    }
-}
-
-
 export function EventList({ onBookNow }: EventListProps) {
   const firestore = useFirestore();
 
@@ -54,18 +24,15 @@ export function EventList({ onBookNow }: EventListProps) {
   const sortedEvents = useMemo(() => {
     if (!events) return [];
     
-    return [...events].sort((a, b) => {
-        const dateA = parseDate(a.date);
-        const dateB = parseDate(b.date);
-
-        if (dateA && dateB) {
-            // Sorts from nearest to farthest date (ascending order)
-            return dateA.getTime() - dateB.getTime();
-        }
-        if (dateA) return -1; // a is valid, b is not, so a comes first
-        if (dateB) return 1;  // b is valid, a is not, so b comes first
-        return 0; // Both invalid, original order is preserved
-    });
+    const now = new Date().getTime();
+    
+    return [...events]
+      .map(event => ({ ...event, dateObj: new Date(event.date) }))
+      .filter(event => event.dateObj.getTime() >= now) // Filtra eventi passati
+      .sort((a, b) => {
+        // Ordina dal più vicino al più lontano (ordine cronologico crescente)
+        return a.dateObj.getTime() - b.dateObj.getTime();
+      });
   }, [events]);
 
   if (isLoading) {
@@ -85,11 +52,17 @@ export function EventList({ onBookNow }: EventListProps) {
   return (
     <section id="events" className="w-full py-12 md:py-24 lg:py-32 bg-background/50">
       <div className="px-4 md:px-6">
-        <div className="grid gap-6 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-          {sortedEvents.map((event) => (
-            <EventCard key={event.id} event={event as Event} onBookNow={onBookNow} />
-          ))}
-        </div>
+        {sortedEvents.length > 0 ? (
+          <div className="grid gap-6 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
+            {sortedEvents.map((event) => (
+              <EventCard key={event.id} event={event as Event} onBookNow={onBookNow} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center text-muted-foreground py-16">
+            <p>Nessun evento futuro in programma al momento. Torna a trovarci!</p>
+          </div>
+        )}
       </div>
     </section>
   );
