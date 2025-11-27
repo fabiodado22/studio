@@ -6,9 +6,6 @@ import { FirebaseClientProvider } from '@/firebase';
 export const metadata: Metadata = {
   title: 'FAN EVENTI',
   description: 'Prenota il tuo evento',
-  icons: {
-    icon: '/logo.png',
-  },
 };
 
 export default function RootLayout({
