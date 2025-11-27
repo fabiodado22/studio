@@ -1,11 +1,12 @@
 "use client"
 
 import * as React from "react"
+import { addYears, format, set, startOfMonth } from "date-fns"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { DayPicker, DropdownProps } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Select,
   SelectContent,
@@ -13,6 +14,95 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+
+function CalendarDropdown({
+  value,
+  onChange,
+  options,
+}: {
+  value?: number
+  onChange: (value: number) => void
+  options: number[]
+}) {
+  return (
+    <Select
+      value={value?.toString()}
+      onValueChange={(newValue) => {
+        onChange(Number(newValue))
+      }}
+    >
+      <SelectTrigger>{value}</SelectTrigger>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option} value={option.toString()}>
+            {option}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+function CustomCaption(props: {
+  displayMonth: Date
+  fromYear: number
+  toYear: number
+  onMonthChange: (month: Date) => void
+}) {
+  const { displayMonth, fromYear, toYear, onMonthChange } = props
+
+  const handleMonthChange = (month: number) => {
+    onMonthChange(set(displayMonth, { month }))
+  }
+
+  const handleYearChange = (year: number) => {
+    onMonthChange(set(displayMonth, { year }))
+  }
+
+  const months = Array.from({ length: 12 }, (_, i) => ({
+    value: i,
+    label: format(set(new Date(), { month: i }), "MMMM"),
+  }))
+  const years = Array.from(
+    { length: toYear - fromYear + 1 },
+    (_, i) => fromYear + i
+  )
+
+  return (
+    <div className="flex justify-center items-center gap-1">
+      <Select
+        value={displayMonth.getMonth().toString()}
+        onValueChange={(value) => handleMonthChange(Number(value))}
+      >
+        <SelectTrigger className="w-[120px]">
+          <SelectValue placeholder="Seleziona un mese" />
+        </SelectTrigger>
+        <SelectContent>
+          {months.map((month) => (
+            <SelectItem key={month.value} value={month.value.toString()}>
+              {month.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select
+        value={displayMonth.getFullYear().toString()}
+        onValueChange={(value) => handleYearChange(Number(value))}
+      >
+        <SelectTrigger className="w-[80px]">
+          <SelectValue placeholder="Seleziona un anno" />
+        </SelectTrigger>
+        <SelectContent>
+          {years.map((year) => (
+            <SelectItem key={year} value={year.toString()}>
+              {year}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>
 
@@ -22,10 +112,25 @@ function Calendar({
   showOutsideDays = true,
   ...props
 }: CalendarProps) {
+  const [month, setMonth] = React.useState(props.selected ? startOfMonth(props.selected as Date) : (props.defaultMonth || new Date()));
+
+  React.useEffect(() => {
+    if (props.selected) {
+      setMonth(startOfMonth(props.selected as Date));
+    }
+  }, [props.selected]);
+
+  const handleMonthChange = (newMonth: Date) => {
+    setMonth(newMonth);
+    props.onMonthChange?.(newMonth);
+  };
+  
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn("p-3", className)}
+      month={month}
+      onMonthChange={handleMonthChange}
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
         month: "space-y-4",
@@ -64,63 +169,25 @@ function Calendar({
       components={{
         IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
         IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
-        Dropdown: ({ value, onChange, children, ...otherProps }: DropdownProps) => {
-          const { fromYear, toYear } = props;
-          const options = React.Children.toArray(children) as React.ReactElement<React.HTMLProps<HTMLOptionElement>>[];
-          const selected = options.find((child) => child.props.value === value);
-          const handleChange = (newValue: string) => {
-            const changeEvent = {
-              target: { value: newValue },
-            } as React.ChangeEvent<HTMLSelectElement>;
-            onChange?.(changeEvent);
-          };
-          if (otherProps.name === 'months') {
+        Caption: (captionProps) => {
+          const { fromYear, toYear } = props
+          if (props.captionLayout === "dropdown-buttons" && fromYear && toYear) {
             return (
-              <Select
-                value={value?.toString()}
-                onValueChange={(newValue) => {
-                  handleChange(newValue)
-                }}
-              >
-                <SelectTrigger>{selected?.props?.children}</SelectTrigger>
-                <SelectContent>
-                  {options.map((option, id: number) => (
-                    <SelectItem
-                      key={`${option.props.value}-${id}`}
-                      value={option.props.value?.toString() ?? ''}
-                    >
-                      {option.props.children}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            );
-          } else if (otherProps.name === 'years') {
-            const earliestYear = fromYear || new Date().getFullYear() - 100;
-            const latestYear = toYear || new Date().getFullYear();
-            const yearOptions = Array.from({ length: latestYear - earliestYear + 1 }, (_, i) => earliestYear + i);
-            return (
-              <Select
-                value={value?.toString()}
-                onValueChange={(newValue) => {
-                  handleChange(newValue)
-                }}
-              >
-                <SelectTrigger>{value}</SelectTrigger>
-                <SelectContent>
-                  {yearOptions.map((year) => (
-                    <SelectItem key={year} value={year.toString()}>
-                      {year}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            );
+              <CustomCaption
+                displayMonth={captionProps.displayMonth}
+                fromYear={fromYear}
+                toYear={toYear}
+                onMonthChange={handleMonthChange}
+              />
+            )
           }
-          return null
+          const { CaptionLabel } =
+            require("react-day-picker") as typeof import("react-day-picker")
+          return <CaptionLabel {...captionProps} />
         },
       }}
       {...props}
+      defaultMonth={props.selected as Date || props.defaultMonth || new Date()}
     />
   )
 }
