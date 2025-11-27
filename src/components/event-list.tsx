@@ -11,6 +11,36 @@ interface EventListProps {
   onBookNow: (event: Event) => void;
 }
 
+const monthMap: { [key: string]: number } = {
+    'gen': 0, 'feb': 1, 'mar': 2, 'apr': 3, 'mag': 4, 'giu': 5,
+    'lug': 6, 'ago': 7, 'set': 8, 'ott': 9, 'nov': 10, 'dic': 11
+};
+
+function parseDate(dateString: string): Date | null {
+    // E.g., "25 lug 2024, 19:00"
+    try {
+        const parts = dateString.split(',');
+        const datePart = parts[0].trim();
+        const timePart = parts.length > 1 ? parts[1].trim() : '00:00';
+
+        const dateComponents = datePart.split(' ');
+        const day = parseInt(dateComponents[0], 10);
+        const monthStr = dateComponents[1].toLowerCase();
+        const year = parseInt(dateComponents[2], 10);
+        
+        const month = monthMap[monthStr];
+        if (month === undefined) return null;
+
+        const [hours, minutes] = timePart.split(':').map(Number);
+
+        return new Date(year, month, day, hours, minutes);
+    } catch (e) {
+        console.error("Failed to parse date:", dateString, e);
+        return null;
+    }
+}
+
+
 export function EventList({ onBookNow }: EventListProps) {
   const firestore = useFirestore();
 
@@ -23,9 +53,18 @@ export function EventList({ onBookNow }: EventListProps) {
 
   const sortedEvents = useMemo(() => {
     if (!events) return [];
-    // Assuming a 'createdAt' field exists for sorting, otherwise sort by another field or don't sort
-    // The type from useCollection is (Omit<Event, 'id'> & { id: string })[] | null
-    return [...events].sort((a, b) => (a.createdAt > b.createdAt ? -1 : 1));
+    
+    return [...events].sort((a, b) => {
+        const dateA = parseDate(a.date);
+        const dateB = parseDate(b.date);
+
+        if (dateA && dateB) {
+            return dateA.getTime() - dateB.getTime();
+        }
+        if (dateA) return -1; // Keep a if b is invalid
+        if (dateB) return 1;  // Keep b if a is invalid
+        return 0; // Both invalid, keep original order
+    });
   }, [events]);
 
   if (isLoading) {
