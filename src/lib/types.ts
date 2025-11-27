@@ -11,6 +11,7 @@ export type Event = {
   image: string;
   creatorId?: string;
   createdAt?: FieldValue;
+  updatedAt?: FieldValue;
   requiresGuests?: boolean;
   requiresTime?: boolean;
   recurrence?: Recurrence;

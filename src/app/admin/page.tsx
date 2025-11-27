@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, addDoc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, addDoc, updateDoc, deleteDoc, serverTimestamp, Query } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
@@ -12,8 +12,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Event, Recurrence } from '@/lib/types';
-import { CalendarIcon, LoaderCircle, PlusCircle, Upload, MapPin } from 'lucide-react';
+import { Event, Recurrence, Booking } from '@/lib/types';
+import { CalendarIcon, LoaderCircle, PlusCircle, Upload, MapPin, User, Instagram, Phone } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -29,6 +29,8 @@ import { it } from 'date-fns/locale';
 import Image from 'next/image';
 import LocationSearchInput from '@/components/location-search-input';
 import Script from 'next/script';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 
 const MAX_FILE_SIZE = 4.5 * 1024 * 1024; // 4.5MB
@@ -306,6 +308,64 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
   );
 }
 
+function BookingsModal({ event, onClose }: { event: Event, onClose: () => void }) {
+    const firestore = useFirestore();
+
+    const bookingsCollectionQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return collection(firestore, 'events', event.id, 'bookings');
+    }, [firestore, event.id]);
+
+    const { data: bookings, isLoading: isLoadingBookings } = useCollection<Omit<Booking, 'id'>>(bookingsCollectionQuery as Query<Omit<Booking, 'id'>> | null);
+
+    return (
+        <Dialog open={!!event} onOpenChange={(open) => !open && onClose()}>
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>Prenotazioni per: {event.name}</DialogTitle>
+                    <DialogDescription>
+                        Elenco di tutte le prenotazioni ricevute per questo evento.
+                    </DialogDescription>
+                </DialogHeader>
+                {isLoadingBookings ? (
+                    <div className="space-y-4">
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                    </div>
+                ) : bookings && bookings.length > 0 ? (
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead><Instagram className="h-4 w-4" /> Instagram</TableHead>
+                                <TableHead><Phone className="h-4 w-4" /> Telefono</TableHead>
+                                <TableHead><CalendarIcon className="h-4 w-4" /> Data di Nascita</TableHead>
+                                {event.requiresGuests && <TableHead><User className="h-4 w-4" /> Ospiti</TableHead>}
+                                {event.requiresTime && <TableHead><LoaderCircle className="h-4 w-4" /> Orario</TableHead>}
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {bookings.map(booking => (
+                                <TableRow key={booking.id}>
+                                    <TableCell>{booking.instagramUsername}</TableCell>
+                                    <TableCell>{booking.phoneNumber}</TableCell>
+                                    <TableCell>{booking.dateOfBirth}</TableCell>
+                                    {event.requiresGuests && <TableCell>{booking.numberOfGuests}</TableCell>}
+                                    {event.requiresTime && <TableCell>{booking.desiredTime}</TableCell>}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                ) : (
+                    <p className="text-center text-muted-foreground py-8">Nessuna prenotazione trovata.</p>
+                )}
+                <DialogFooter>
+                    <Button variant="outline" onClick={onClose}>Chiudi</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
 
 export default function AdminPage() {
   const { user, isUserLoading } = useUser();
@@ -317,6 +377,7 @@ export default function AdminPage() {
   
   const [isFormOpen, setFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | undefined>(undefined);
+  const [viewingBookingsEvent, setViewingBookingsEvent] = useState<Event | undefined>(undefined);
   const [isMapsScriptLoaded, setMapsScriptLoaded] = useState(false);
 
   const eventsCollection = useMemoFirebase(() => {
@@ -362,7 +423,7 @@ export default function AdminPage() {
         imageUrl = data.image;
       }
       
-      const eventData = {
+      const eventData: Partial<Event> & { creatorId: string } = {
           name: data.name,
           date: `${format(data.date, "PPP", { locale: it })}, ${data.time}`,
           location: data.location,
@@ -478,26 +539,29 @@ export default function AdminPage() {
                   <p className="text-sm text-muted-foreground">{event.location}</p>
                   </CardContent>
                   <CardFooter className="flex justify-end gap-2">
-                  <Button variant="outline" onClick={() => openEditForm(event as Event)} disabled={!isMapsScriptLoaded}>Modifica</Button>
-                  <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                          <Button variant="destructive">Elimina</Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                          <AlertDialogHeader>
-                          <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                              Questa azione non può essere annullata. Questo eliminerà permanentemente l'evento.
-                          </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                          <AlertDialogCancel>Annulla</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleDeleteEvent(event.id)}>
-                              Elimina
-                          </AlertDialogAction>
-                          </AlertDialogFooter>
-                      </AlertDialogContent>
-                      </AlertDialog>
+                    <Button variant="outline" size="sm" onClick={() => setViewingBookingsEvent(event as Event)}>
+                        Vedi Prenotazioni
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => openEditForm(event as Event)} disabled={!isMapsScriptLoaded}>Modifica</Button>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="destructive" size="sm">Elimina</Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                            <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Questa azione non può essere annullata. Questo eliminerà permanentemente l'evento.
+                            </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                            <AlertDialogCancel>Annulla</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDeleteEvent(event.id)}>
+                                Elimina
+                            </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                        </AlertDialog>
                   </CardFooter>
               </Card>
               ))}
@@ -523,6 +587,13 @@ export default function AdminPage() {
             />
           </DialogContent>
         </Dialog>
+
+        {viewingBookingsEvent && (
+            <BookingsModal
+                event={viewingBookingsEvent}
+                onClose={() => setViewingBookingsEvent(undefined)}
+            />
+        )}
       </div>
     </>
   );
