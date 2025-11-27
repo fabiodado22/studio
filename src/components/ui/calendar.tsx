@@ -22,18 +22,6 @@ function Calendar({
   showOutsideDays = true,
   ...props
 }: CalendarProps) {
-  const handleCalendarChange = (
-    _month: Date,
-    e: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    const { onMonthChange } = props
-    if (onMonthChange) {
-      const newMonth = new Date(_month)
-      newMonth.setMonth(parseInt(e.target.value, 10))
-      onMonthChange(newMonth)
-    }
-  }
-
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
@@ -77,25 +65,33 @@ function Calendar({
         IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
         IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
         Dropdown: (dropdownProps) => {
-          const { fromDate, toDate, fromMonth, toMonth, fromYear, toYear } = props;
+          const { fromDate, toDate, fromMonth, toMonth, fromYear, toYear, captionLayout } = props;
           const { name, value } = dropdownProps;
-      
+          
+          const currentMonth = props.month || new Date();
+
+          if (captionLayout !== "dropdown-buttons") {
+            return <></>;
+          }
+          
           const selectValues =
             name === 'months'
               ? Array.from({ length: 12 }, (_, i) => ({ value: i, label: new Date(0, i).toLocaleString(props.locale, { month: 'long' }) }))
               : Array.from({ length: (toYear || new Date().getFullYear()) - (fromYear || 1900) + 1 }, (_, i) => ({ value: (fromYear || 1900) + i, label: ((fromYear || 1900) + i).toString() }));
+              
+          const handleValueChange = (newValue: string) => {
+            const newDate = new Date(currentMonth);
+            if (name === 'months') {
+              newDate.setMonth(parseInt(newValue));
+            } else {
+              newDate.setFullYear(parseInt(newValue));
+            }
+            props.onMonthChange?.(newDate);
+          };
 
           return (
             <Select
-              onValueChange={(newValue) => {
-                const newDate = new Date(props.month || new Date());
-                if (name === 'months') {
-                  newDate.setMonth(parseInt(newValue));
-                } else {
-                  newDate.setFullYear(parseInt(newValue));
-                }
-                props.onMonthChange?.(newDate);
-              }}
+              onValueChange={handleValueChange}
               value={value?.toString()}
             >
               <SelectTrigger>{value ? selectValues.find(v => v.value == value)?.label : ""}</SelectTrigger>
