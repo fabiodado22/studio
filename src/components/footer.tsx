@@ -41,7 +41,7 @@ function AuthButtons() {
     if (user && !user.isAnonymous) {
         return (
         <div className="flex items-center gap-2">
-            <Button variant="ghost" asChild>
+            <Button variant="outline" asChild>
             <Link href="/admin">
                 <UserCog className="mr-2" />
                 Admin
@@ -55,7 +55,7 @@ function AuthButtons() {
     }
 
     return (
-        <Button asChild>
+        <Button variant="outline" asChild>
         <Link href="/login">
             <LogIn className="mr-2" />
             Login
