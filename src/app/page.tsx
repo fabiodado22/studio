@@ -24,7 +24,7 @@ export default function Home() {
     <div className="flex flex-col min-h-screen bg-background">
       <Header />
       <main className="flex-1">
-        <div className="container">
+        <div className="container mx-auto">
             <Hero />
             <EventList onBookNow={handleBookNow} />
         </div>
