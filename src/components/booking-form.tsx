@@ -234,6 +234,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
                     mode="single"
                     selected={field.value}
                     onSelect={field.onChange}
+                    defaultMonth={sixteenYearsAgo}
                     disabled={(date) =>
                       date > sixteenYearsAgo || date < new Date("1900-01-01")
                     }
