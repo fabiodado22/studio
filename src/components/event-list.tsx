@@ -6,7 +6,7 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { EventCard } from "./event-card";
 import type { Event } from "@/lib/types";
 import { Skeleton } from '@/components/ui/skeleton';
-import { parseISO, addWeeks, isPast } from 'date-fns';
+import { parse, parseISO, addWeeks, isPast, addDays, isBefore } from 'date-fns';
 
 interface EventListProps {
   onBookNow: (event: Event) => void;
@@ -30,11 +30,25 @@ export function EventList({ onBookNow }: EventListProps) {
     return [...events]
       .map(event => {
         let eventDate = parseISO(event.date);
+        
+        // Helper to get the full end datetime of an event occurrence
+        const getEndDateTime = (date: Date): Date => {
+            const startTime = parse(event.startTime, 'HH:mm', date);
+            let endTime = parse(event.endTime, 'HH:mm', date);
 
-        // If the event is recurring and its date is in the past, calculate the next occurrence.
-        if (event.recurrence === 'weekly' && isPast(eventDate)) {
-          // Keep adding weeks until the date is in the future.
-          while (isPast(eventDate)) {
+            // If end time is earlier than start time, it's the next day
+            if (isBefore(endTime, startTime)) {
+                endTime = addDays(endTime, 1);
+            }
+            return endTime;
+        };
+
+        let endDateTime = getEndDateTime(eventDate);
+        
+        // If the event is recurring and its end time is in the past, calculate the next occurrence.
+        if (event.recurrence === 'weekly' && isPast(endDateTime)) {
+          // Keep adding weeks until the event's end time is in the future.
+          while (isPast(getEndDateTime(eventDate))) {
             eventDate = addWeeks(eventDate, 1);
           }
         }
@@ -46,10 +60,10 @@ export function EventList({ onBookNow }: EventListProps) {
         };
       })
       .filter(event => {
-        // Now, filter out any event that is still in the past (i.e., non-recurring past events).
+        // Now, filter out any event whose end time is still in the past (i.e., non-recurring past events).
         const eventDate = new Date(event.dateObj);
-        eventDate.setHours(23, 59, 59, 999); // Consider event valid for the whole day.
-        return eventDate.getTime() >= now.getTime();
+        const endDateTime = getEndDateTime(eventDate);
+        return endDateTime.getTime() >= now.getTime();
       })
       .sort((a, b) => {
         // Sort events chronologically from nearest to farthest.
@@ -78,7 +92,7 @@ export function EventList({ onBookNow }: EventListProps) {
         {sortedEvents.length > 0 ? (
           <div className="grid gap-6 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
             {sortedEvents.map((event) => (
-              <EventCard key={event.id} event={event as Event} onBookNow={onBookNow} />
+              <EventCard key={`${event.id}-${event.date}`} event={event as Event} onBookNow={onBookNow} />
             ))}
           </div>
         ) : (
