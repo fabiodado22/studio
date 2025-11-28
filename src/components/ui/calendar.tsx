@@ -1,9 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { addYears, format, set, startOfMonth } from "date-fns"
+import { format, set, startOfMonth, isValid, addYears } from "date-fns"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { DayPicker, DropdownProps } from "react-day-picker"
+import { DayPicker } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -15,34 +15,6 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-function CalendarDropdown({
-  value,
-  onChange,
-  options,
-}: {
-  value?: number
-  onChange: (value: number) => void
-  options: number[]
-}) {
-  return (
-    <Select
-      value={value?.toString()}
-      onValueChange={(newValue) => {
-        onChange(Number(newValue))
-      }}
-    >
-      <SelectTrigger>{value}</SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option} value={option.toString()}>
-            {option}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
-}
-
 function CustomCaption(props: {
   displayMonth: Date
   fromYear: number
@@ -51,12 +23,16 @@ function CustomCaption(props: {
 }) {
   const { displayMonth, fromYear, toYear, onMonthChange } = props
 
-  const handleMonthChange = (month: number) => {
-    onMonthChange(set(displayMonth, { month }))
+  const handleMonthChange = (monthIndex: string) => {
+    const newMonth = Number(monthIndex)
+    const newDate = set(displayMonth, { month: newMonth })
+    onMonthChange(newDate)
   }
 
-  const handleYearChange = (year: number) => {
-    onMonthChange(set(displayMonth, { year }))
+  const handleYearChange = (yearValue: string) => {
+    const newYear = Number(yearValue)
+    const newDate = set(displayMonth, { year: newYear })
+    onMonthChange(newDate)
   }
 
   const months = Array.from({ length: 12 }, (_, i) => ({
@@ -72,7 +48,7 @@ function CustomCaption(props: {
     <div className="flex justify-center items-center gap-1">
       <Select
         value={displayMonth.getMonth().toString()}
-        onValueChange={(value) => handleMonthChange(Number(value))}
+        onValueChange={handleMonthChange}
       >
         <SelectTrigger className="w-[120px]">
           <SelectValue placeholder="Seleziona un mese" />
@@ -87,7 +63,7 @@ function CustomCaption(props: {
       </Select>
       <Select
         value={displayMonth.getFullYear().toString()}
-        onValueChange={(value) => handleYearChange(Number(value))}
+        onValueChange={handleYearChange}
       >
         <SelectTrigger className="w-[80px]">
           <SelectValue placeholder="Seleziona un anno" />
@@ -112,10 +88,12 @@ function Calendar({
   showOutsideDays = true,
   ...props
 }: CalendarProps) {
-  const [month, setMonth] = React.useState(props.selected ? startOfMonth(props.selected as Date) : (props.defaultMonth || new Date()));
+  const [month, setMonth] = React.useState(
+    props.defaultMonth || (props.selected && isValid(props.selected as Date) ? startOfMonth(props.selected as Date) : startOfMonth(new Date()))
+  );
 
   React.useEffect(() => {
-    if (props.selected) {
+    if (props.selected && isValid(props.selected as Date)) {
       setMonth(startOfMonth(props.selected as Date));
     }
   }, [props.selected]);
@@ -181,13 +159,16 @@ function Calendar({
               />
             )
           }
-          const { CaptionLabel } =
-            require("react-day-picker") as typeof import("react-day-picker")
-          return <CaptionLabel {...captionProps} />
+          // Fallback to default caption if props are not provided
+          const { CaptionLabel } = require("react-day-picker") as typeof import("react-day-picker");
+          return (
+            <div className="flex justify-center items-center relative">
+              <CaptionLabel {...captionProps} />
+            </div>
+          );
         },
       }}
       {...props}
-      defaultMonth={props.selected as Date || props.defaultMonth || new Date()}
     />
   )
 }

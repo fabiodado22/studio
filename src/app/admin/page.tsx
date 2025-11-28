@@ -23,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, isValid } from 'date-fns';
 import { it } from 'date-fns/locale';
 import Image from 'next/image';
 import LocationSearchInput from '@/components/location-search-input';
@@ -147,7 +147,7 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
                         !field.value && "text-muted-foreground"
                     )}
                     >
-                    {field.value ? (
+                    {field.value && isValid(field.value) ? (
                         format(field.value, "PPP", { locale: it })
                     ) : (
                         <span>Scegli una data</span>
@@ -162,6 +162,7 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
                     selected={field.value}
                     onSelect={field.onChange}
                     initialFocus
+                    defaultMonth={field.value || new Date()}
                 />
                 </PopoverContent>
             </Popover>
@@ -339,14 +340,16 @@ function BookingsModal({ event, onClose }: { event: Event, onClose: () => void }
     const groupedBookings = useMemo(() => {
         if (!bookings) return {};
         
-        const groups = bookings.reduce((acc, booking) => {
-            const date = booking.eventDate || 'N/A';
-            if (!acc[date]) {
-                acc[date] = [];
-            }
-            acc[date].push(booking);
-            return acc;
-        }, {} as Record<string, Booking[]>);
+        const groups = bookings
+            .filter(booking => booking.eventDate) // Ensure eventDate exists
+            .reduce((acc, booking) => {
+                const date = booking.eventDate; 
+                if (!acc[date]) {
+                    acc[date] = [];
+                }
+                acc[date].push(booking);
+                return acc;
+            }, {} as Record<string, Booking[]>);
 
         // Sort groups by date descending
         return Object.entries(groups)
@@ -373,7 +376,7 @@ function BookingsModal({ event, onClose }: { event: Event, onClose: () => void }
                         <Skeleton className="h-12 w-full" />
                         <Skeleton className="h-12 w-full" />
                     </div>
-                ) : bookings && bookings.length > 0 ? (
+                ) : bookings && Object.keys(groupedBookings).length > 0 ? (
                     <Accordion type="single" collapsible className="w-full">
                        {Object.entries(groupedBookings).map(([date, dateBookings]) => (
                             <AccordionItem value={date} key={date}>
