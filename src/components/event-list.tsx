@@ -27,28 +27,26 @@ export function EventList({ onBookNow }: EventListProps) {
 
     const now = new Date();
 
+    // Helper to get the full end datetime of an event occurrence
+    const getEndDateTime = (eventData: Omit<Event, 'id'>, date: Date): Date => {
+        const startTime = parse(eventData.startTime, 'HH:mm', date);
+        let endTime = parse(eventData.endTime, 'HH:mm', date);
+
+        // If end time is earlier than start time, it's the next day
+        if (isBefore(endTime, startTime)) {
+            endTime = addDays(endTime, 1);
+        }
+        return endTime;
+    };
+
     return [...events]
       .map(event => {
         let eventDate = parseISO(event.date);
         
-        // Helper to get the full end datetime of an event occurrence
-        const getEndDateTime = (date: Date): Date => {
-            const startTime = parse(event.startTime, 'HH:mm', date);
-            let endTime = parse(event.endTime, 'HH:mm', date);
-
-            // If end time is earlier than start time, it's the next day
-            if (isBefore(endTime, startTime)) {
-                endTime = addDays(endTime, 1);
-            }
-            return endTime;
-        };
-
-        let endDateTime = getEndDateTime(eventDate);
-        
         // If the event is recurring and its end time is in the past, calculate the next occurrence.
-        if (event.recurrence === 'weekly' && isPast(endDateTime)) {
+        if (event.recurrence === 'weekly') {
           // Keep adding weeks until the event's end time is in the future.
-          while (isPast(getEndDateTime(eventDate))) {
+          while (isPast(getEndDateTime(event, eventDate))) {
             eventDate = addWeeks(eventDate, 1);
           }
         }
@@ -62,7 +60,7 @@ export function EventList({ onBookNow }: EventListProps) {
       .filter(event => {
         // Now, filter out any event whose end time is still in the past (i.e., non-recurring past events).
         const eventDate = new Date(event.dateObj);
-        const endDateTime = getEndDateTime(eventDate);
+        const endDateTime = getEndDateTime(event, eventDate);
         return endDateTime.getTime() >= now.getTime();
       })
       .sort((a, b) => {
