@@ -32,6 +32,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 
 const MAX_FILE_SIZE = 4.5 * 1024 * 1024; // 4.5MB
@@ -335,13 +336,35 @@ function BookingsModal({ event, onClose }: { event: Event, onClose: () => void }
 
     const { data: bookings, isLoading: isLoadingBookings } = useCollection<Omit<Booking, 'id'>>(bookingsCollectionQuery as Query<Omit<Booking, 'id'>> | null);
 
+    const groupedBookings = useMemo(() => {
+        if (!bookings) return {};
+        
+        const groups = bookings.reduce((acc, booking) => {
+            const date = booking.eventDate || 'N/A';
+            if (!acc[date]) {
+                acc[date] = [];
+            }
+            acc[date].push(booking);
+            return acc;
+        }, {} as Record<string, Booking[]>);
+
+        // Sort groups by date descending
+        return Object.entries(groups)
+            .sort(([dateA], [dateB]) => new Date(dateB).getTime() - new Date(dateA).getTime())
+            .reduce((acc, [date, bookings]) => {
+                acc[date] = bookings;
+                return acc;
+            }, {} as Record<string, Booking[]>);
+            
+    }, [bookings]);
+
     return (
         <Dialog open={!!event} onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="max-w-[80%] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Prenotazioni per: {event.name}</DialogTitle>
                     <DialogDescription>
-                        Elenco di tutte le prenotazioni ricevute per questo evento.
+                        Elenco di tutte le prenotazioni ricevute, divise per data.
                     </DialogDescription>
                 </DialogHeader>
                 {isLoadingBookings ? (
@@ -351,28 +374,39 @@ function BookingsModal({ event, onClose }: { event: Event, onClose: () => void }
                         <Skeleton className="h-12 w-full" />
                     </div>
                 ) : bookings && bookings.length > 0 ? (
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead><Instagram className="h-4 w-4" /> Instagram</TableHead>
-                                <TableHead><Phone className="h-4 w-4" /> Telefono</TableHead>
-                                <TableHead><CalendarIcon className="h-4 w-4" /> Data di Nascita</TableHead>
-                                {event.requiresGuests && <TableHead><User className="h-4 w-4" /> Ospiti</TableHead>}
-                                {event.requiresTime && <TableHead><LoaderCircle className="h-4 w-4" /> Orario</TableHead>}
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {bookings.map(booking => (
-                                <TableRow key={booking.id}>
-                                    <TableCell>{booking.instagramUsername}</TableCell>
-                                    <TableCell>{booking.phoneNumber}</TableCell>
-                                    <TableCell>{booking.dateOfBirth}</TableCell>
-                                    {event.requiresGuests && <TableCell>{booking.numberOfGuests}</TableCell>}
-                                    {event.requiresTime && <TableCell>{booking.desiredTime}</TableCell>}
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                    <Accordion type="single" collapsible className="w-full">
+                       {Object.entries(groupedBookings).map(([date, dateBookings]) => (
+                            <AccordionItem value={date} key={date}>
+                                <AccordionTrigger>
+                                    {format(parseISO(date), 'PPP', { locale: it })} ({dateBookings.length} prenotazioni)
+                                </AccordionTrigger>
+                                <AccordionContent>
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead><Instagram className="h-4 w-4" /> Instagram</TableHead>
+                                                <TableHead><Phone className="h-4 w-4" /> Telefono</TableHead>
+                                                <TableHead><CalendarIcon className="h-4 w-4" /> Data di Nascita</TableHead>
+                                                {event.requiresGuests && <TableHead><User className="h-4 w-4" /> Ospiti</TableHead>}
+                                                {event.requiresTime && <TableHead><LoaderCircle className="h-4 w-4" /> Orario</TableHead>}
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {dateBookings.map(booking => (
+                                                <TableRow key={booking.id}>
+                                                    <TableCell>{booking.instagramUsername}</TableCell>
+                                                    <TableCell>{booking.phoneNumber}</TableCell>
+                                                    <TableCell>{booking.dateOfBirth}</TableCell>
+                                                    {event.requiresGuests && <TableCell>{booking.numberOfGuests}</TableCell>}
+                                                    {event.requiresTime && <TableCell>{booking.desiredTime}</TableCell>}
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                </AccordionContent>
+                            </AccordionItem>
+                       ))}
+                    </Accordion>
                 ) : (
                     <p className="text-center text-muted-foreground py-8">Nessuna prenotazione trovata.</p>
                 )}

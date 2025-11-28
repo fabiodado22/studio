@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { format, parse, addMinutes, isBefore } from "date-fns";
+import { format, parse, addMinutes, isBefore, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import { collection, serverTimestamp } from "firebase/firestore";
 
@@ -140,6 +140,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
         instagramUsername: data.instagram,
         phoneNumber: data.phone,
         dateOfBirth: format(data.dob, "yyyy-MM-dd"),
+        eventDate: format(parseISO(event.date), "yyyy-MM-dd"), // Salva la data specifica dell'evento
         createdAt: serverTimestamp(),
     };
 

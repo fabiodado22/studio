@@ -26,6 +26,7 @@ export type Booking = {
   instagramUsername: string;
   phoneNumber: string;
   dateOfBirth: string;
+  eventDate: string; // The specific date of the event occurrence, e.g., "2024-07-28"
   numberOfGuests?: number;
   desiredTime?: string;
   createdAt: any; // Firestore server timestamp

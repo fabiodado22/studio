@@ -112,6 +112,11 @@
           "description": "Date of birth of the user making the booking.",
           "format": "date"
         },
+        "eventDate": {
+          "type": "string",
+          "description": "The specific date of the event occurrence for which the booking was made.",
+          "format": "date"
+        },
         "numberOfGuests": {
           "type": "number",
           "description": "Number of guests for the booking (if applicable)."
@@ -133,6 +138,7 @@
         "instagramUsername",
         "phoneNumber",
         "dateOfBirth",
+        "eventDate",
         "createdAt"
       ]
     },
