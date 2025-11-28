@@ -6,7 +6,7 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { EventCard } from "./event-card";
 import type { Event } from "@/lib/types";
 import { Skeleton } from '@/components/ui/skeleton';
-import { parseISO } from 'date-fns';
+import { parseISO, addWeeks, isPast } from 'date-fns';
 
 interface EventListProps {
   onBookNow: (event: Event) => void;
@@ -24,18 +24,39 @@ export function EventList({ onBookNow }: EventListProps) {
 
   const sortedEvents = useMemo(() => {
     if (!events) return [];
-    
+
     const now = new Date();
-    now.setHours(0, 0, 0, 0); // Consider events from the start of today
 
     return [...events]
-      .map(event => ({ ...event, dateObj: parseISO(event.date) }))
-      .filter(event => event.dateObj.getTime() >= now.getTime()) // Filtra eventi passati
+      .map(event => {
+        let eventDate = parseISO(event.date);
+
+        // If the event is recurring and its date is in the past, calculate the next occurrence.
+        if (event.recurrence === 'weekly' && isPast(eventDate)) {
+          // Keep adding weeks until the date is in the future.
+          while (isPast(eventDate)) {
+            eventDate = addWeeks(eventDate, 1);
+          }
+        }
+        
+        return { 
+          ...event, 
+          date: eventDate.toISOString(), // Update the date for display
+          dateObj: eventDate 
+        };
+      })
+      .filter(event => {
+        // Now, filter out any event that is still in the past (i.e., non-recurring past events).
+        const eventDate = new Date(event.dateObj);
+        eventDate.setHours(23, 59, 59, 999); // Consider event valid for the whole day.
+        return eventDate.getTime() >= now.getTime();
+      })
       .sort((a, b) => {
-        // Ordina dal più vicino al più lontano (ordine cronologico crescente)
+        // Sort events chronologically from nearest to farthest.
         return a.dateObj.getTime() - b.dateObj.getTime();
       });
   }, [events]);
+
 
   if (isLoading) {
     return (
