@@ -35,7 +35,7 @@ export default function Home() {
           {selectedEvent && (
             <>
               <DialogHeader>
-                <DialogTitle className="font-headline text-2xl">Completa il modulo per riservare il tuo posto</DialogTitle>
+                <DialogTitle className="font-headline text-2xl">Completa il modulo</DialogTitle>
               </DialogHeader>
               <div className="py-4">
                 <BookingForm event={selectedEvent} onClose={handleCloseForm} />
