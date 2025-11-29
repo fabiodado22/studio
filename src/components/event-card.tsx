@@ -29,7 +29,7 @@ export function EventCard({ event, onBookNow }: EventCardProps) {
       </div>
       <CardHeader>
         <CardTitle className="font-headline text-2xl">{event.name}</CardTitle>
-        <CardDescription className="pt-2 text-sm">{event.description}</CardDescription>
+        <CardDescription className="pt-2">{event.description}</CardDescription>
       </CardHeader>
       <CardContent className="flex-grow space-y-4">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
