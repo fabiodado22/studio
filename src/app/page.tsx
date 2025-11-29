@@ -31,14 +31,11 @@ export default function Home() {
       </main>
       <Footer />
       <Dialog open={!!selectedEvent} onOpenChange={(open) => !open && handleCloseForm()}>
-        <DialogContent className="overflow-y-auto max-h-[90vh] max-w-[80vw]">
+        <DialogContent>
           {selectedEvent && (
             <>
               <DialogHeader>
-                <DialogTitle className="font-headline text-2xl">Prenota: {selectedEvent.name}</DialogTitle>
-                <DialogDescription>
-                  Completa il modulo per riservare il tuo posto.
-                </DialogDescription>
+                <DialogTitle className="font-headline text-2xl">Completa il modulo per riservare il tuo posto</DialogTitle>
               </DialogHeader>
               <div className="py-4">
                 <BookingForm event={selectedEvent} onClose={handleCloseForm} />

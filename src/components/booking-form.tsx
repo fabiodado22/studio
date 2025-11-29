@@ -112,7 +112,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      instagram: "@",
+      instagram: "",
       phone: "",
       time: event.startTime, // Imposta l'orario di inizio come predefinito
     },
