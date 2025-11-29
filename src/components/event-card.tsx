@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { CalendarDays, MapPin, ArrowUpRight } from "lucide-react";
 import type { Event } from "@/lib/types";
 import { format, parseISO } from 'date-fns';
@@ -29,6 +29,7 @@ export function EventCard({ event, onBookNow }: EventCardProps) {
       </div>
       <CardHeader>
         <CardTitle className="font-headline text-2xl">{event.name}</CardTitle>
+        <CardDescription className="pt-2">{event.description}</CardDescription>
       </CardHeader>
       <CardContent className="flex-grow space-y-4">
         <div className="flex items-center gap-2 text-muted-foreground">
@@ -40,7 +41,6 @@ export function EventCard({ event, onBookNow }: EventCardProps) {
             <span className="underline-offset-4 group-hover:underline">{event.location}</span>
             <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
         </Link>
-        <p className="text-foreground/80 line-clamp-3">{event.description}</p>
       </CardContent>
       <CardFooter>
         <Button onClick={() => onBookNow(event)} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
