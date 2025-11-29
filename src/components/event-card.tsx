@@ -29,14 +29,14 @@ export function EventCard({ event, onBookNow }: EventCardProps) {
       </div>
       <CardHeader>
         <CardTitle className="font-headline text-2xl">{event.name}</CardTitle>
-        <CardDescription className="pt-2">{event.description}</CardDescription>
+        <CardDescription className="pt-2 text-sm">{event.description}</CardDescription>
       </CardHeader>
       <CardContent className="flex-grow space-y-4">
-        <div className="flex items-center gap-2 text-muted-foreground">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <CalendarDays className="h-4 w-4" />
           <span>{displayDate}</span>
         </div>
-        <Link href={mapsUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+        <Link href={mapsUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <MapPin className="h-4 w-4" />
             <span className="underline-offset-4 group-hover:underline">{event.location}</span>
             <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
