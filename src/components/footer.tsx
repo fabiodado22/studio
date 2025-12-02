@@ -151,20 +151,19 @@ export function Footer() {
           </form>
         </Form>
         
-        <div className="flex items-center gap-4">
-            <Button variant="outline" size="icon" asChild>
-                <Link href="https://www.instagram.com/faneventi/" target="_blank" aria-label="Instagram">
-                    <Instagram className="h-4 w-4" />
-                </Link>
-            </Button>
-             <Button variant="outline" size="icon" asChild>
-                <Link href="https://chat.whatsapp.com/EMjCAX7PZ3FIAnqMrXhuvx" target="_blank" aria-label="WhatsApp">
-                    <WhatsAppIcon className="h-4 w-4" />
-                </Link>
-            </Button>
-        </div>
-
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col items-center gap-4">
+            <div className="flex items-center gap-4">
+                <Button variant="outline" size="icon" asChild>
+                    <Link href="https://www.instagram.com/faneventi/" target="_blank" aria-label="Instagram">
+                        <Instagram className="h-4 w-4" />
+                    </Link>
+                </Button>
+                 <Button variant="outline" size="icon" asChild>
+                    <Link href="https://chat.whatsapp.com/EMjCAX7PZ3FIAnqMrXhuvx" target="_blank" aria-label="WhatsApp">
+                        <WhatsAppIcon className="h-4 w-4" />
+                    </Link>
+                </Button>
+            </div>
             <AuthButtons />
         </div>
 
