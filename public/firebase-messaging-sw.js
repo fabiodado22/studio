@@ -1,11 +1,10 @@
 // This file must be in the public folder.
 
-import { initializeApp } from 'firebase/app';
-import { getMessaging, onBackgroundMessage } from 'firebase/messaging/sw';
+// Imports a required script from the Firebase SDK.
+importScripts("https://www.gstatic.com/firebasejs/10.12.3/firebase-app-compat.js");
+importScripts("https://www.gstatic.com/firebasejs/10.12.3/firebase-messaging-compat.js");
 
-// It is essential that you DO NOT use process.env here.
-// The service worker file is compiled separately and does not have access to Node.js environment variables.
-// These values are hard-coded during the build process.
+// Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyCCQxM5ii9aJOGwI-JKNovlJULV6-4_kzk",
   authDomain: "studio-5337272166-17622.firebaseapp.com",
@@ -15,16 +14,21 @@ const firebaseConfig = {
   appId: "1:215541102950:web:33210b5eec3d130882f0a7"
 };
 
-const app = initializeApp(firebaseConfig);
-const messaging = getMessaging(app);
 
-onBackgroundMessage(messaging, (payload) => {
-  console.log('[firebase-messaging-sw.js] Received background message ', payload);
-  
+// Initialize Firebase
+const app = firebase.initializeApp(firebaseConfig);
+const messaging = firebase.messaging();
+
+messaging.onBackgroundMessage((payload) => {
+  console.log(
+    "[firebase-messaging-sw.js] Received background message ",
+    payload
+  );
+  // Customize notification here
   const notificationTitle = payload.notification.title;
   const notificationOptions = {
     body: payload.notification.body,
-    icon: payload.notification.icon || '/logo.png'
+    icon: '/logo.png'
   };
 
   self.registration.showNotification(notificationTitle, notificationOptions);
