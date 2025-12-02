@@ -74,18 +74,17 @@ export function NotificationBell() {
   const Icon = isSubscribed ? BellRing : Bell;
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
+    <button
       onClick={handleSubscriptionToggle}
       disabled={isLoading}
       aria-label={isSubscribed ? 'Annulla iscrizione notifiche' : 'Iscriviti alle notifiche'}
+      className="text-foreground/80 hover:text-primary transition-colors disabled:opacity-50"
     >
       {isLoading ? (
-        <LoaderCircle className="h-5 w-5 animate-spin" />
+        <LoaderCircle className="h-8 w-8 animate-spin" />
       ) : (
-        <Icon className={`h-5 w-5 ${isSubscribed ? 'text-primary' : ''}`} />
+        <Icon className={`h-8 w-8 ${isSubscribed ? 'text-primary' : ''}`} />
       )}
-    </Button>
+    </button>
   );
 }

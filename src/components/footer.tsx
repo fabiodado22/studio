@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useFirestore, addDocumentNonBlocking } from "@/firebase";
 import { collection, serverTimestamp } from "firebase/firestore";
 import { LoaderCircle, Instagram } from "lucide-react";
+import { NotificationBell } from "./notification-bell";
 
 const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg
@@ -113,6 +114,7 @@ export function Footer() {
                 <Link href="https://chat.whatsapp.com/EMjCAX7PZ3FIAnqMrXhuvx" target="_blank" aria-label="WhatsApp" className="text-foreground/80 hover:text-primary transition-colors">
                     <WhatsAppIcon className="h-8 w-8" />
                 </Link>
+                <NotificationBell />
             </div>
         </div>
 
