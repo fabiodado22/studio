@@ -12,7 +12,21 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from "@/component
 import { useToast } from "@/hooks/use-toast";
 import { useFirestore, addDocumentNonBlocking, useUser, useAuth } from "@/firebase";
 import { collection, serverTimestamp } from "firebase/firestore";
-import { LoaderCircle, LogIn, UserCog } from "lucide-react";
+import { LoaderCircle, LogIn, UserCog, Instagram } from "lucide-react";
+
+const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg
+    role="img"
+    viewBox="0 0 24 24"
+    xmlns="http://www.w3.org/2000/svg"
+    fill="currentColor"
+    {...props}
+  >
+    <title>WhatsApp</title>
+    <path d="M17.472 14.382c-.297-.149-.578-.222-.867-.222-.29 0-.523.072-.692.219-.169.149-.253.338-.253.562s.084.381.253.532.375.228.626.304.5.114.792.072c.29-.04.55-.13.78-.268.23-.139.42-.319.57-.539.15-.22.22-.48.22-.779s-.07-.569-.22-.779-.34-.38-.57-.5-.5-.18-.78-.22c-.29-.04-.55.01-79.08zM12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm0 21.6c-5.3 0-9.6-4.3-9.6-9.6s4.3-9.6 9.6-9.6 9.6 4.3 9.6 9.6-4.3 9.6-9.6 9.6z" />
+  </svg>
+);
+
 
 const newsletterSchema = z.object({
   email: z.string().email("Inserisci un'email valida."),
@@ -137,6 +151,19 @@ export function Footer() {
           </form>
         </Form>
         
+        <div className="flex items-center gap-4">
+            <Button variant="outline" size="icon" asChild>
+                <Link href="https://www.instagram.com/faneventi/" target="_blank" aria-label="Instagram">
+                    <Instagram className="h-4 w-4" />
+                </Link>
+            </Button>
+             <Button variant="outline" size="icon" asChild>
+                <Link href="https://chat.whatsapp.com/EMjCAX7PZ3FIAnqMrXhuvx" target="_blank" aria-label="WhatsApp">
+                    <WhatsAppIcon className="h-4 w-4" />
+                </Link>
+            </Button>
+        </div>
+
         <div className="flex items-center gap-4">
             <AuthButtons />
         </div>
