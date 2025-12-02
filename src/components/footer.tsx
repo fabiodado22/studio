@@ -4,15 +4,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { signOut } from "firebase/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { useFirestore, addDocumentNonBlocking, useUser, useAuth } from "@/firebase";
+import { useFirestore, addDocumentNonBlocking } from "@/firebase";
 import { collection, serverTimestamp } from "firebase/firestore";
-import { LoaderCircle, LogIn, UserCog, Instagram } from "lucide-react";
+import { LoaderCircle, Instagram } from "lucide-react";
 
 const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg
@@ -33,50 +31,6 @@ const newsletterSchema = z.object({
 });
 
 type NewsletterFormData = z.infer<typeof newsletterSchema>;
-
-function AuthButtons() {
-    const { user, isUserLoading } = useUser();
-    const auth = useAuth();
-    const router = useRouter();
-
-    const handleLogout = async () => {
-        try {
-        await signOut(auth);
-        router.push("/"); // Redirect to home after logout
-        } catch (error) {
-        console.error("Logout failed", error);
-        }
-    };
-
-    if (isUserLoading) {
-        return <LoaderCircle className="animate-spin" />;
-    }
-
-    if (user && !user.isAnonymous) {
-        return (
-        <div className="flex items-center gap-2">
-            <Button variant="ghost" asChild>
-            <Link href="/admin">
-                <UserCog className="mr-2" />
-                Admin
-            </Link>
-            </Button>
-            <Button variant="ghost" onClick={handleLogout}>
-            Logout
-            </Button>
-        </div>
-        );
-    }
-
-    return (
-        <Button variant="ghost" asChild>
-        <Link href="/login">
-            <LogIn className="mr-2" />
-            Login
-        </Link>
-        </Button>
-    );
-}
 
 export function Footer() {
   const { toast } = useToast();
@@ -164,7 +118,6 @@ export function Footer() {
                     </Link>
                 </Button>
             </div>
-            <AuthButtons />
         </div>
 
         <p className="text-center text-sm text-muted-foreground">
