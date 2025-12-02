@@ -3,7 +3,3 @@
 # To allow all robots to crawl the entire site, use the following:
 User-agent: *
 Allow: /
-
-# To disallow all robots from crawling the entire site, use the following:
-# User-agent: *
-# Disallow: /
