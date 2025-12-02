@@ -108,10 +108,10 @@ export function Footer() {
         <div className="flex flex-col items-center gap-4">
             <div className="flex items-center gap-4">
                 <Link href="https://www.instagram.com/faneventi/" target="_blank" aria-label="Instagram" className="text-foreground/80 hover:text-primary transition-colors">
-                    <Instagram className="h-12 w-12" />
+                    <Instagram className="h-8 w-8" />
                 </Link>
                 <Link href="https://chat.whatsapp.com/EMjCAX7PZ3FIAnqMrXhuvx" target="_blank" aria-label="WhatsApp" className="text-foreground/80 hover:text-primary transition-colors">
-                    <WhatsAppIcon className="h-12 w-12" />
+                    <WhatsAppIcon className="h-8 w-8" />
                 </Link>
             </div>
         </div>
