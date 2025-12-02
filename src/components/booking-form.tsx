@@ -38,8 +38,7 @@ interface BookingFormProps {
 const createFormSchema = (requiresGuests: boolean, requiresTime: boolean) =>
   z.object({
     instagram: z.string({ required_error: "Il nome utente Instagram è obbligatorio." })
-      .min(2, "Il nome utente è troppo corto.")
-      .refine(value => value.startsWith('@'), "Il nome utente deve iniziare con '@'."),
+      .min(2, "Il nome utente è troppo corto."),
     phone: z.string({ required_error: "Il numero di telefono è obbligatorio." })
       .min(9, "Inserisci un numero di telefono valido."),
     dob: z.date({ required_error: "La data di nascita è obbligatoria." }),
@@ -128,7 +127,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
 
     const bookingData: any = {
         eventId: event.id,
-        instagramUsername: data.instagram,
+        instagramUsername: data.instagram.startsWith('@') ? data.instagram.substring(1) : data.instagram,
         phoneNumber: data.phone,
         dateOfBirth: format(data.dob, "yyyy-MM-dd"),
         eventDate: format(parseISO(event.date), "yyyy-MM-dd"), // Salva la data specifica dell'evento
@@ -167,7 +166,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
               <div className="relative">
                 <Instagram className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <FormControl>
-                  <Input placeholder="@tuonome" {...field} className="pl-9" />
+                  <Input placeholder="tuonome" {...field} className="pl-9" />
                 </FormControl>
               </div>
               <FormMessage />
