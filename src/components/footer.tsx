@@ -107,14 +107,14 @@ export function Footer() {
         
         <div className="flex flex-col items-center gap-4">
             <div className="flex items-center gap-4">
-                <Button variant="ghost" size="icon" asChild>
+                <Button variant="ghost" className="h-12 w-12 p-0" asChild>
                     <Link href="https://www.instagram.com/faneventi/" target="_blank" aria-label="Instagram">
-                        <Instagram className="h-12 w-12" />
+                        <Instagram className="h-full w-full" />
                     </Link>
                 </Button>
-                 <Button variant="ghost" size="icon" asChild>
+                 <Button variant="ghost" className="h-12 w-12 p-0" asChild>
                     <Link href="https://chat.whatsapp.com/EMjCAX7PZ3FIAnqMrXhuvx" target="_blank" aria-label="WhatsApp">
-                        <WhatsAppIcon className="h-12 w-12" />
+                        <WhatsAppIcon className="h-full w-full" />
                     </Link>
                 </Button>
             </div>
