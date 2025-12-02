@@ -1,3 +1,9 @@
-# Block all search engines from indexing the site during development.
+# See https://www.robotstxt.org/robotstxt.html for documentation on how to use the robots.txt file
+#
+# To allow all robots to crawl the entire site, use the following:
 User-agent: *
-Disallow: /
+Allow: /
+
+# To disallow all robots from crawling the entire site, use the following:
+# User-agent: *
+# Disallow: /
