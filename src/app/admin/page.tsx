@@ -517,7 +517,7 @@ export default function AdminPage() {
       }
       setFormOpen(false);
       setEditingEvent(undefined);
-    } catch (error) => {
+    } catch (error) {
       console.error("Error saving event:", error);
       toast({ title: "Errore nel salvataggio", description: "Riprova.", variant: "destructive" });
     }
