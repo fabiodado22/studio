@@ -64,7 +64,7 @@ export function useFCM() {
 
   const retrieveToken = useCallback(async () => {
     const isFCMSupported = await isSupported();
-    if (!isFCMSupported || !firebaseApp || !vapidKey) {
+    if (!isFCMSupported || !firebaseApp) {
         setIsTokenLoading(false);
         return;
     }
@@ -72,7 +72,7 @@ export function useFCM() {
     setIsTokenLoading(true);
     try {
       const messaging = getMessaging(firebaseApp);
-      const currentToken = await getToken(messaging, { vapidKey });
+      const currentToken = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY });
       if (currentToken) {
         setToken(currentToken);
         const subscribed = await checkSubscription(currentToken);
@@ -89,7 +89,7 @@ export function useFCM() {
     } finally {
       setIsTokenLoading(false);
     }
-  }, [firebaseApp, vapidKey, checkSubscription]);
+  }, [firebaseApp, checkSubscription]);
 
   useEffect(() => {
     const checkNotificationSupport = async () => {
@@ -132,7 +132,6 @@ export function useFCM() {
         };
         // Firebase JS SDK v9+ doesn't have a direct onTokenRefresh equivalent.
         // It's handled internally by getToken if the token is expired.
-        // We can periodically check or rely on re-requesting permission.
         // For simplicity, we just retrieve token on permission grant.
 
         return () => {
