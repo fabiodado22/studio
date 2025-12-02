@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -26,7 +26,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import type { Event } from "@/lib/types";
 import { CalendarIcon, Instagram, Phone, Users, Clock, LoaderCircle } from "lucide-react";
-import { useAuth, useFirebase, useUser, initiateAnonymousSignIn, addDocumentNonBlocking } from "@/firebase";
+import { useFirebase, addDocumentNonBlocking } from "@/firebase";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
@@ -95,17 +95,9 @@ const generateTimeSlots = (start: string, end: string) => {
 export function BookingForm({ event, onClose }: BookingFormProps) {
   const { toast } = useToast();
   const { firestore } = useFirebase();
-  const auth = useAuth();
-  const { user, isUserLoading } = useUser();
 
   const requiresGuests = event.requiresGuests ?? false;
   const requiresTime = event.requiresTime ?? false;
-
-  useEffect(() => {
-    if (!isUserLoading && !user) {
-      initiateAnonymousSignIn(auth);
-    }
-  }, [user, isUserLoading, auth]);
   
   const formSchema = useMemo(() => createFormSchema(requiresGuests, requiresTime), [requiresGuests, requiresTime]);
 
@@ -125,7 +117,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
 
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
-    if (!firestore || !user) {
+    if (!firestore) {
       toast({
         variant: "destructive",
         title: "Errore",
@@ -136,7 +128,6 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
 
     const bookingData: any = {
         eventId: event.id,
-        userId: user.uid,
         instagramUsername: data.instagram,
         phoneNumber: data.phone,
         dateOfBirth: format(data.dob, "yyyy-MM-dd"),
@@ -163,10 +154,6 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
   
   const sixteenYearsAgo = new Date();
   sixteenYearsAgo.setFullYear(sixteenYearsAgo.getFullYear() - 16);
-
-  if (isUserLoading) {
-    return <FormSkeleton />;
-  }
 
   return (
     <Form {...form}>
@@ -300,8 +287,8 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
           />
         )}
 
-        <Button type="submit" disabled={form.formState.isSubmitting || isUserLoading} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-            {(form.formState.isSubmitting || isUserLoading) && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
+        <Button type="submit" disabled={form.formState.isSubmitting} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+            {form.formState.isSubmitting && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
           Conferma Prenotazione
         </Button>
       </form>
