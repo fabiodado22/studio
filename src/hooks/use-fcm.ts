@@ -11,7 +11,6 @@ export function useFCM() {
   const [token, setToken] = useState<string | null>(null);
   const [isTokenLoading, setIsTokenLoading] = useState(true);
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const vapidKey = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
 
   const requestPermission = useCallback(async () => {
     const isFCMSupported = await isSupported();
@@ -72,7 +71,7 @@ export function useFCM() {
     setIsTokenLoading(true);
     try {
       const messaging = getMessaging(firebaseApp);
-      const currentToken = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY });
+      const currentToken = await getToken(messaging);
       if (currentToken) {
         setToken(currentToken);
         const subscribed = await checkSubscription(currentToken);
