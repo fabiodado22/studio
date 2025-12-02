@@ -76,7 +76,7 @@ export function Footer() {
 
   return (
     <footer className="py-8 md:py-12 mt-auto border-t">
-      <div className="container flex flex-col items-center justify-center gap-8">
+      <div className="container mx-auto flex flex-col items-center justify-center gap-8">
         <div className="flex flex-col items-center space-y-2 text-center">
           <h3 className="text-xl font-bold">Iscriviti alla nostra Newsletter</h3>
           <p className="text-muted-foreground">Rimani aggiornato sui nostri prossimi eventi.</p>
