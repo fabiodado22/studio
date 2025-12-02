@@ -12,7 +12,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
           <Logo />
           <span>FAN EVENTI</span>
         </Link>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-4">
            {children ?? <InstallPwaButton />}
         </div>
       </div>

@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { format, parse, addMinutes, isBefore, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import { collection, serverTimestamp } from "firebase/firestore";
+import { signInAnonymously } from "firebase/auth";
 
 
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import type { Event } from "@/lib/types";
 import { CalendarIcon, Instagram, Phone, Users, Clock, LoaderCircle } from "lucide-react";
-import { useFirebase, addDocumentNonBlocking } from "@/firebase";
+import { useFirebase, addDocumentNonBlocking, useUser } from "@/firebase";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
@@ -93,7 +94,22 @@ const generateTimeSlots = (start: string, end: string) => {
 
 export function BookingForm({ event, onClose }: BookingFormProps) {
   const { toast } = useToast();
-  const { firestore } = useFirebase();
+  const { firestore, auth } = useFirebase();
+  const { user, isUserLoading } = useUser();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+      if (!isUserLoading && !user) {
+          signInAnonymously(auth).catch((error) => {
+              console.error("Anonymous sign-in failed:", error);
+              toast({
+                  variant: "destructive",
+                  title: "Errore di autenticazione",
+                  description: "Impossibile creare una sessione utente. Riprova.",
+              });
+          });
+      }
+  }, [user, isUserLoading, auth, toast]);
 
   const requiresGuests = event.requiresGuests ?? false;
   const requiresTime = event.requiresTime ?? false;
@@ -116,17 +132,20 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
 
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
-    if (!firestore) {
+    setIsSubmitting(true);
+    if (!firestore || !user) {
       toast({
         variant: "destructive",
         title: "Errore",
-        description: "Impossibile connettersi a Firebase. Riprova.",
+        description: "Utente non autenticato o database non disponibile. Riprova.",
       });
+      setIsSubmitting(false);
       return;
     }
 
     const bookingData: any = {
         eventId: event.id,
+        userId: user.uid,
         instagramUsername: data.instagram.startsWith('@') ? data.instagram.substring(1) : data.instagram,
         phoneNumber: data.phone,
         dateOfBirth: format(data.dob, "yyyy-MM-dd"),
@@ -148,11 +167,16 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
         title: "Prenotazione ricevuta!",
         description: "Ti contatteremo a breve su WhatsApp o Instagram.",
     });
+    setIsSubmitting(false);
     onClose();
   }
   
   const sixteenYearsAgo = new Date();
   sixteenYearsAgo.setFullYear(sixteenYearsAgo.getFullYear() - 16);
+  
+  if (isUserLoading) {
+      return <FormSkeleton />;
+  }
 
   return (
     <Form {...form}>
@@ -286,8 +310,8 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
           />
         )}
 
-        <Button type="submit" disabled={form.formState.isSubmitting} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-            {form.formState.isSubmitting && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
+        <Button type="submit" disabled={isSubmitting} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+            {isSubmitting && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
           Conferma Prenotazione
         </Button>
       </form>

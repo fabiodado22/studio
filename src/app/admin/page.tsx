@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, addDoc, updateDoc, deleteDoc, serverTimestamp, Query } from 'firebase/firestore';
+import { collection, doc, addDoc, updateDoc, deleteDoc, serverTimestamp, Query, writeBatch } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -501,12 +501,23 @@ export default function AdminPage() {
             }
         }
       } else {
-        await addDoc(collection(firestore, 'events'), { ...eventData, createdAt: serverTimestamp()});
+        const newEventDocRef = await addDoc(collection(firestore, 'events'), { ...eventData, createdAt: serverTimestamp()});
+        
+        // After creating the event, add a document to the notifications collection to trigger the push notification
+        const notificationsRef = collection(firestore, 'notifications');
+        await addDoc(notificationsRef, {
+            type: 'NEW_EVENT',
+            eventId: newEventDocRef.id,
+            eventName: eventData.name,
+            eventDate: eventData.date,
+            createdAt: serverTimestamp(),
+        });
+        
         toast({ title: "Evento creato con successo!" });
       }
       setFormOpen(false);
       setEditingEvent(undefined);
-    } catch (error) {
+    } catch (error) => {
       console.error("Error saving event:", error);
       toast({ title: "Errore nel salvataggio", description: "Riprova.", variant: "destructive" });
     }
@@ -566,7 +577,7 @@ export default function AdminPage() {
       />
       <div className="flex min-h-screen flex-col bg-background">
         <Header>
-            <Button variant="outline" onClick={handleLogout}>
+            <Button variant="ghost" onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
                 Logout
             </Button>
