@@ -12,7 +12,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Event, Recurrence, Booking } from '@/lib/types';
-import { CalendarIcon, LoaderCircle, PlusCircle, Upload, MapPin, User, Instagram, Phone } from 'lucide-react';
+import { CalendarIcon, LoaderCircle, PlusCircle, Upload, MapPin, User, Instagram, Phone, LogOut } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -425,6 +425,7 @@ export default function AdminPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const firestore = useFirestore();
+  const auth = useAuth();
   const { toast } = useToast();
   const storage = getStorage();
   
@@ -445,6 +446,11 @@ export default function AdminPage() {
       router.push('/login');
     }
   }, [user, isUserLoading, router]);
+
+  const handleLogout = async () => {
+    await auth.signOut();
+    router.push('/login');
+  };
 
   const uploadImage = async (file: File): Promise<string> => {
     const storageRef = ref(storage, `events/${Date.now()}_${file.name}`);
@@ -559,7 +565,12 @@ export default function AdminPage() {
         onLoad={() => setMapsScriptLoaded(true)}
       />
       <div className="flex min-h-screen flex-col bg-background">
-        <Header />
+        <Header>
+            <Button variant="outline" onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                Logout
+            </Button>
+        </Header>
         <main className="w-4/5 mx-auto flex-1 py-8">
           <div className="flex justify-between items-center mb-8">
               <h2 className="text-2xl font-bold">Gestione Eventi</h2>
