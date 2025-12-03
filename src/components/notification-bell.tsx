@@ -3,6 +3,7 @@
 import { Bell, BellOff, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFcm } from "@/hooks/use-fcm";
+import { useToast } from "@/hooks/use-toast";
 import {
   Tooltip,
   TooltipContent,
@@ -11,6 +12,7 @@ import {
 } from "@/components/ui/tooltip"
 
 export function NotificationBell() {
+  const { toast } = useToast();
   const {
     permission,
     isTokenLoading,
@@ -29,8 +31,25 @@ export function NotificationBell() {
   }
 
   const handleClick = () => {
-    if (permission === 'prompt') {
-        requestPermission();
+    if (isTokenLoading) return;
+    
+    switch (permission) {
+        case "prompt":
+            requestPermission();
+            break;
+        case "denied":
+            toast({
+                title: "Notifiche bloccate",
+                description: "Per attivare le notifiche, devi modificare i permessi nelle impostazioni del tuo browser.",
+                variant: "destructive"
+            });
+            break;
+        case "granted":
+             toast({
+                title: "Notifiche già attive",
+                description: "Sei già iscritto per ricevere le notifiche degli eventi.",
+            });
+            break;
     }
   }
 
@@ -42,7 +61,7 @@ export function NotificationBell() {
                 variant="ghost"
                 size="icon"
                 onClick={handleClick}
-                disabled={permission !== 'prompt' || isTokenLoading}
+                disabled={isTokenLoading}
                 className="text-foreground/80 hover:text-primary transition-colors disabled:opacity-50"
                 aria-label="Gestisci Notifiche"
             >
