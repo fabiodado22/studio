@@ -1,9 +1,5 @@
 /* eslint-disable no-undef */
-import {precacheAndRoute} from 'workbox-precaching';
 import {clientsClaim} from 'workbox-core';
-
-// This is a placeholder for the manifest that next-pwa will inject.
-precacheAndRoute(self.__WB_MANIFEST);
 
 // self.skipWaiting();
 clientsClaim();
