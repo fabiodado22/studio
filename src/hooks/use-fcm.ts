@@ -12,7 +12,7 @@ export function useFcm() {
   const [permission, setPermission] = useState<NotificationPermission>("default");
   const [isTokenLoading, setTokenLoading] = useState(true);
 
-  // Set initial permission status from the browser
+  // Imposta lo stato iniziale dei permessi al mount del componente
   useEffect(() => {
     console.log("useFcm hook initialized. Messaging service available:", !!messaging);
     if (typeof window !== "undefined" && "Notification" in window) {
@@ -21,7 +21,7 @@ export function useFcm() {
     setTokenLoading(false);
   }, [messaging]);
 
-  // Listen for foreground messages
+  // Gestisce la ricezione dei messaggi quando l'app è in primo piano
   useEffect(() => {
     if (messaging && permission === "granted") {
       const unsubscribe = onMessage(messaging, (payload) => {
@@ -35,7 +35,7 @@ export function useFcm() {
     }
   }, [messaging, permission, toast]);
 
-
+  // Funzione per richiedere e ottenere il token
   const retrieveToken = useCallback(async () => {
     if (!messaging) {
       console.warn("Firebase Messaging service is not available.");
@@ -46,21 +46,19 @@ export function useFcm() {
     setTokenLoading(true);
     console.log("Requesting FCM token...");
     try {
+      // Attende che il Service Worker sia pronto
+      const swRegistration = await navigator.serviceWorker.ready;
+      console.log("Service Worker ready, proceeding to get token.");
+
       const vapidKey = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
       if (!vapidKey) {
-        console.error("VAPID key is missing. Please add NEXT_PUBLIC_FIREBASE_VAPID_KEY to your .env.local file.");
-        toast({
-          title: "Configurazione mancante",
-          description: "La chiave VAPID per le notifiche non è configurata.",
-          variant: "destructive",
-        });
-        setTokenLoading(false);
-        return;
+        throw new Error("VAPID key is missing. Please add NEXT_PUBLIC_FIREBASE_VAPID_KEY to your .env file.");
       }
       
-      const currentToken = await getToken(messaging, { vapidKey });
+      const currentToken = await getToken(messaging, { vapidKey, serviceWorkerRegistration: swRegistration });
+      
       if (currentToken) {
-        console.log("FCM Token:", currentToken);
+        console.log("FCM Token:", currentToken); // Stampa il token
         setPermission('granted');
       } else {
         console.log("No registration token available. Request permission to generate one.");
@@ -68,12 +66,18 @@ export function useFcm() {
       }
     } catch (err) {
       console.error("An error occurred while requesting permission or token: ", err);
+      toast({
+        title: "Errore Notifiche",
+        description: (err as Error).message || "Impossibile ottenere il token per le notifiche.",
+        variant: "destructive",
+      });
       setPermission('denied');
     } finally {
         setTokenLoading(false);
     }
   }, [messaging, toast]);
 
+  // Funzione per richiedere il permesso di notifica all'utente
   const requestPermission = useCallback(async () => {
     if ('Notification' in window && messaging) {
         setTokenLoading(true);
@@ -81,6 +85,7 @@ export function useFcm() {
             const status = await Notification.requestPermission();
             setPermission(status);
             if (status === 'granted') {
+                // Se il permesso è concesso, procedi a ottenere il token
                 await retrieveToken();
             } else {
                 toast({
@@ -97,7 +102,7 @@ export function useFcm() {
     }
   }, [messaging, retrieveToken, toast]);
 
-  // Effect to retrieve token automatically if permission was already granted
+  // Effetto per recuperare il token automaticamente se il permesso è già stato concesso
   useEffect(() => {
     if (permission === 'granted') {
       retrieveToken();
