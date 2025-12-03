@@ -1,28 +1,28 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { getMessaging, getToken, onMessage } from "firebase/messaging";
 import { useFirebase } from "@/firebase";
 import { useToast } from "./use-toast";
 
 export function useFcm() {
   const { toast } = useToast();
-  const { firebaseApp, areServicesAvailable } = useFirebase();
+  const { messaging } = useFirebase();
 
-  const [permission, setPermission] = useState<NotificationPermission | "prompt">("prompt");
-  const [isTokenLoading, setTokenLoading] = useState(false);
+  const [permission, setPermission] = useState<NotificationPermission>("default");
+  const [isTokenLoading, setTokenLoading] = useState(true);
 
-  // Set initial permission status
+  // Set initial permission status from the browser
   useEffect(() => {
     if (typeof window !== "undefined" && "Notification" in window) {
       setPermission(Notification.permission);
     }
+    setTokenLoading(false);
   }, []);
 
   // Listen for foreground messages
   useEffect(() => {
-    if (areServicesAvailable && permission === "granted") {
-      const messaging = getMessaging(firebaseApp);
+    if (messaging && permission === "granted") {
       const unsubscribe = onMessage(messaging, (payload) => {
         console.log("Foreground message received.", payload);
         toast({
@@ -32,40 +32,40 @@ export function useFcm() {
       });
       return () => unsubscribe();
     }
-  }, [areServicesAvailable, firebaseApp, permission, toast]);
+  }, [messaging, permission, toast]);
 
 
-  const retrieveToken = async () => {
-    if (!areServicesAvailable) return;
+  const retrieveToken = useCallback(async () => {
+    if (!messaging) return;
+    
     setTokenLoading(true);
     try {
-      const messaging = getMessaging(firebaseApp);
-      // Corrected: Pass the VAPID key to getToken
       const currentToken = await getToken(messaging, {
         vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
       });
       if (currentToken) {
         console.log("FCM Token:", currentToken);
-        // You would typically send this token to your server to store it
         setPermission('granted');
       } else {
         console.log("No registration token available. Request permission to generate one.");
-        setPermission('prompt');
+        // This state means we need to ask the user.
+        setPermission('default');
       }
     } catch (err) {
       console.error("An error occurred while retrieving token. ", err);
-      if((err as Error).message.includes('permission-denied') || (err as Error).message.includes('permission-blocked')) {
+      const errorMessage = (err as Error).message;
+       if (errorMessage.includes('permission-denied') || errorMessage.includes('permission-blocked')) {
         setPermission('denied');
       } else {
-        setPermission('prompt');
+        setPermission('default');
       }
     } finally {
         setTokenLoading(false);
     }
-  };
+  }, [messaging]);
 
-  const requestPermission = async () => {
-    if ('Notification' in window) {
+  const requestPermission = useCallback(async () => {
+    if ('Notification' in window && messaging) {
         setTokenLoading(true);
         try {
             const status = await Notification.requestPermission();
@@ -85,15 +85,14 @@ export function useFcm() {
             setTokenLoading(false);
         }
     }
-  }
+  }, [messaging, retrieveToken, toast]);
 
-  // Effect to retrieve token if permission is already granted
+  // Effect to retrieve token automatically if permission was already granted
   useEffect(() => {
-    if (areServicesAvailable && permission === 'granted') {
+    if (permission === 'granted') {
       retrieveToken();
     }
-  }, [permission, areServicesAvailable]);
-
+  }, [permission, retrieveToken]);
 
   return { permission, isTokenLoading, requestPermission };
 }

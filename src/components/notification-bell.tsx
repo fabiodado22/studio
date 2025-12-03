@@ -17,7 +17,7 @@ export function NotificationBell() {
     if (isTokenLoading) return;
     
     switch (permission) {
-        case "prompt":
+        case "default": // The user hasn't been asked yet.
             requestPermission();
             break;
         case "denied":
@@ -36,6 +36,16 @@ export function NotificationBell() {
     }
   }
 
+  const renderIcon = () => {
+    if (isTokenLoading) {
+      return <LoaderCircle className="h-8 w-8 animate-spin" />;
+    }
+    if (permission === "granted") {
+      return <Bell className="h-8 w-8" />;
+    }
+    return <BellOff className="h-8 w-8" />;
+  };
+
   return (
     <Button
         variant="ghost"
@@ -45,13 +55,7 @@ export function NotificationBell() {
         className="text-foreground/80 hover:text-primary transition-colors disabled:opacity-50"
         aria-label="Gestisci Notifiche"
     >
-        {isTokenLoading ? (
-            <LoaderCircle className="h-8 w-8 animate-spin" />
-        ) : permission === "granted" ? (
-            <Bell className="h-8 w-8" />
-        ) : (
-            <BellOff className="h-8 w-8" />
-        )}
+        {renderIcon()}
     </Button>
   );
 }

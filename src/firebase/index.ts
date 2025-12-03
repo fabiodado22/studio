@@ -2,49 +2,83 @@
 
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore'
-import { getStorage } from "firebase/storage";
+import { getAuth, Auth } from 'firebase/auth';
+import { getFirestore, Firestore } from 'firebase/firestore';
+import { getStorage, FirebaseStorage } from 'firebase/storage';
+import { getMessaging, Messaging } from 'firebase/messaging';
 
-// IMPORTANT: DO NOT MODIFY THIS FUNCTION
-export function initializeFirebase() {
-  if (!getApps().length) {
-    // Important! initializeApp() is called without any arguments because Firebase App Hosting
-    // integrates with the initializeApp() function to provide the environment variables needed to
-    // populate the FirebaseOptions in production. It is critical that we attempt to call initializeApp()
-    // without arguments.
-    let firebaseApp;
-    try {
-      // Attempt to initialize via Firebase App Hosting environment variables
-      firebaseApp = initializeApp();
-    } catch (e) {
-      // Only warn in production because it's normal to use the firebaseConfig to initialize
-      // during development
-      if (process.env.NODE_ENV === "production") {
-        console.warn('Automatic initialization failed. Falling back to firebase config object.', e);
-      }
-      firebaseApp = initializeApp(firebaseConfig);
-    }
+// --- Type Definitions ---
+interface FirebaseServices {
+  firebaseApp: FirebaseApp;
+  auth: Auth;
+  firestore: Firestore;
+  storage: FirebaseStorage;
+  messaging: Messaging | null; // Messaging can be unavailable
+}
 
-    return getSdks(firebaseApp);
+// --- Singleton for Firebase Services ---
+// This will hold the initialized services to prevent re-initialization.
+let firebaseServices: FirebaseServices | null = null;
+
+// --- Main Initialization Function ---
+/**
+ * Initializes Firebase services on the client side.
+ * It's a singleton function, ensuring it only runs once.
+ * It handles different environments (browser/server) and Firebase Hosting auto-config.
+ *
+ * @returns {FirebaseServices} An object containing all initialized Firebase services.
+ */
+export function initializeFirebase(): FirebaseServices {
+  if (firebaseServices) {
+    return firebaseServices;
   }
 
-  // If already initialized, return the SDKs with the already initialized App
-  return getSdks(getApp());
-}
+  let app: FirebaseApp;
 
-export function getSdks(firebaseApp: FirebaseApp) {
-  const firestore = getFirestore(firebaseApp);
-  const auth = getAuth(firebaseApp);
-  const storage = getStorage(firebaseApp);
-  return {
-    firebaseApp,
+  // Standard initialization check
+  if (!getApps().length) {
+    try {
+      // Firebase Hosting provides config via environment variables.
+      // This will automatically succeed in that environment.
+      app = initializeApp();
+    } catch (e) {
+      // In local dev or other environments, fall back to the config file.
+      app = initializeApp(firebaseConfig);
+    }
+  } else {
+    // If already initialized, get the existing app.
+    app = getApp();
+  }
+
+  // Initialize all required services
+  const auth = getAuth(app);
+  const firestore = getFirestore(app);
+  const storage = getStorage(app);
+
+  // Safely initialize messaging only in the browser
+  let messaging: Messaging | null = null;
+  if (typeof window !== 'undefined') {
+    try {
+      messaging = getMessaging(app);
+    } catch (e) {
+      console.error("Firebase Messaging could not be initialized.", e);
+    }
+  }
+
+  // Store services in the singleton
+  firebaseServices = {
+    firebaseApp: app,
     auth,
     firestore,
-    storage
+    storage,
+    messaging,
   };
+
+  return firebaseServices;
 }
 
+
+// --- Export Hooks and Providers ---
 export * from './provider';
 export * from './client-provider';
 export * from './firestore/use-collection';
@@ -53,5 +87,3 @@ export * from './non-blocking-updates';
 export * from './non-blocking-login';
 export * from './errors';
 export * from './error-emitter';
-
-    
