@@ -12,6 +12,7 @@ import { LoaderCircle, Send } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback } from "./ui/avatar";
+import { cn } from "@/lib/utils";
 
 interface EventChatProps {
   event: Event;
