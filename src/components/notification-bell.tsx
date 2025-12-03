@@ -42,7 +42,7 @@ export function NotificationBell() {
         size="icon"
         onClick={handleClick}
         disabled={isTokenLoading}
-        className="text-foreground/80 hover:text-primary transition-colors disabled:opacity-50 h-auto w-auto p-0"
+        className="text-foreground/80 hover:text-primary transition-colors disabled:opacity-50"
         aria-label="Gestisci Notifiche"
     >
         {isTokenLoading ? (

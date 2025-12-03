@@ -10,13 +10,14 @@ export function useFcm() {
   const { firebaseApp, areServicesAvailable } = useFirebase();
 
   const [permission, setPermission] = useState<NotificationPermission | "prompt">("prompt");
-  const [isTokenLoading, setTokenLoading] = useState(false);
+  const [isTokenLoading, setTokenLoading] = useState(true);
 
   // Set initial permission status
   useEffect(() => {
     if (typeof window !== "undefined" && "Notification" in window) {
       setPermission(Notification.permission);
     }
+    setTokenLoading(false);
   }, []);
 
   // Listen for foreground messages
@@ -65,23 +66,30 @@ export function useFcm() {
 
   const requestPermission = async () => {
     if ('Notification' in window) {
-        const status = await Notification.requestPermission();
-        setPermission(status);
-        if (status === 'granted') {
-            await retrieveToken();
-        } else {
-            toast({
-                variant: 'destructive',
-                title: 'Permesso negato',
-                description: 'Non potrai ricevere notifiche sui nuovi eventi.'
-            })
+        setTokenLoading(true);
+        try {
+            const status = await Notification.requestPermission();
+            setPermission(status);
+            if (status === 'granted') {
+                await retrieveToken();
+            } else {
+                toast({
+                    variant: 'destructive',
+                    title: 'Permesso negato',
+                    description: 'Non potrai ricevere notifiche sui nuovi eventi.'
+                })
+            }
+        } catch (error) {
+            console.error("Error requesting notification permission:", error);
+        } finally {
+            setTokenLoading(false);
         }
     }
   }
 
   // Effect to retrieve token if permission is already granted
   useEffect(() => {
-    if (permission === 'granted' && areServicesAvailable) {
+    if (areServicesAvailable && permission === 'granted') {
       retrieveToken();
     }
   }, [permission, areServicesAvailable]);
