@@ -14,11 +14,12 @@ export function useFcm() {
 
   // Set initial permission status from the browser
   useEffect(() => {
+    console.log("useFcm hook initialized. Messaging service available:", !!messaging);
     if (typeof window !== "undefined" && "Notification" in window) {
       setPermission(Notification.permission);
     }
     setTokenLoading(false);
-  }, []);
+  }, [messaging]);
 
   // Listen for foreground messages
   useEffect(() => {
@@ -56,11 +57,7 @@ export function useFcm() {
         setTokenLoading(false);
         return;
       }
-
-      // Wait for service worker to be ready
-      await navigator.serviceWorker.ready;
-      console.log("Service Worker is ready.");
-
+      
       const currentToken = await getToken(messaging, { vapidKey });
       if (currentToken) {
         console.log("FCM Token:", currentToken);
