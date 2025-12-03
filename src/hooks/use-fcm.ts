@@ -8,15 +8,6 @@ import { useToast } from "./use-toast";
 async function registerServiceWorker() {
     if ('serviceWorker' in navigator) {
         try {
-            const registrations = await navigator.serviceWorker.getRegistrations();
-            for (const registration of registrations) {
-                // Non cancellare il service worker, ma controlla solo se quello giusto è registrato
-                if (registration.scope.endsWith('/')) {
-                     console.log('Service worker già registrato:', registration);
-                     return registration;
-                }
-            }
-            // Se non trovato, registra
             const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
             console.log('Service Worker registrato con successo:', registration);
             return registration;
@@ -45,19 +36,19 @@ export function useFcm() {
     setTokenLoading(false);
   }, [messaging]);
 
-  // Gestisce la ricezione dei messaggi quando l'app è in primo piano
-  useEffect(() => {
-    if (messaging && permission === "granted") {
-      const unsubscribe = onMessage(messaging, (payload) => {
-        console.log("Foreground message received:", payload);
-        toast({
-            title: payload.notification?.title,
-            description: payload.notification?.body,
-        });
-      });
-      return () => unsubscribe();
-    }
-  }, [messaging, permission, toast]);
+  // Gestisce la ricezione dei messaggi quando l'app è in primo piano - Disattivato per evitare doppie notifiche
+  // useEffect(() => {
+  //   if (messaging && permission === "granted") {
+  //     const unsubscribe = onMessage(messaging, (payload) => {
+  //       console.log("Foreground message received:", payload);
+  //       toast({
+  //           title: payload.notification?.title,
+  //           description: payload.notification?.body,
+  //       });
+  //     });
+  //     return () => unsubscribe();
+  //   }
+  // }, [messaging, permission, toast]);
 
   // Funzione per richiedere e ottenere il token
   const retrieveToken = useCallback(async () => {
