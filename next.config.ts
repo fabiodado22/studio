@@ -6,7 +6,6 @@ const withPWA = require('@ducanh2912/next-pwa').default({
   swcMinify: true,
   workboxOptions: {
     disableDevLogs: true,
-    exclude: [/firebase-messaging-sw\.js$/], // Exclude firebase-messaging-sw.js from PWA service worker
   },
 });
 
@@ -43,23 +42,6 @@ const nextConfig: NextConfig = {
   },
   env: {
     NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY,
-  },
-  async headers() {
-    return [
-        {
-            source: '/firebase-messaging-sw.js',
-            headers: [
-                {
-                    key: 'Service-Worker-Allowed',
-                    value: '/',
-                },
-                 {
-                    key: 'Content-Type',
-                    value: 'application/javascript',
-                }
-            ],
-        },
-    ];
   },
 };
 
