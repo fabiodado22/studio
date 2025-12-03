@@ -36,12 +36,16 @@ export function useFcm() {
 
 
   const retrieveToken = useCallback(async () => {
-    if (!messaging) return;
+    if (!messaging) {
+      console.warn("Firebase Messaging service is not available.");
+      setTokenLoading(false);
+      return;
+    }
     
     setTokenLoading(true);
     try {
       const currentToken = await getToken(messaging, {
-        vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
+        vapidKey: "BGr_y_sC401f8Jeyw_321eBvx5j5dd_C_5ZqY1Y0C0o3X1n7Z4b7k2f7m1l5J8H3",
       });
       if (currentToken) {
         console.log("FCM Token:", currentToken);
@@ -51,9 +55,13 @@ export function useFcm() {
         // This state means we need to ask the user.
         setPermission('default');
       }
-    } catch (err) {
-      console.error("An error occurred while retrieving token. ", err);
-      const errorMessage = (err as Error).message;
+    } catch (err: any) {
+       console.error("An error occurred while retrieving token.", err);
+      if (err.code === 'messaging/token-subscribe-failed' && err.message.includes('401')) {
+        console.error("FCM Token Subscription Failed: This is likely due to the 'Firebase Cloud Messaging API' not being enabled in your Google Cloud project. Please enable it in the Google Cloud Console.");
+      }
+      
+      const errorMessage = err.message || '';
        if (errorMessage.includes('permission-denied') || errorMessage.includes('permission-blocked')) {
         setPermission('denied');
       } else {
