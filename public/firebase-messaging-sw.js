@@ -1,37 +1,35 @@
-// This file needs to be in the public directory.
+// This file must be in the public directory.
 
 // Import the Firebase app and messaging modules
-importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+import { initializeApp } from "firebase/app";
+import { getMessaging, onBackgroundMessage } from "firebase/messaging/sw";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyCCQxM5ii9aJOGwI-JKNovlJULV6-4_kzk",
   authDomain: "studio-5337272166-17622.firebaseapp.com",
   projectId: "studio-5337272166-17622",
-  storageBucket: "studio-5337272166-17622.firebasestorage.app",
+  storageBucket: "studio-5337272166.firebasestorage.app",
   messagingSenderId: "215541102950",
   appId: "1:215541102950:web:33210b5eec3d130882f0a7",
   measurementId: "G-CCFJL0K527"
 };
 
 // Initialize Firebase
-firebase.initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);
+const messaging = getMessaging(app);
 
-// Retrieve an instance of Firebase Messaging so that it can handle background
-// messages.
-const messaging = firebase.messaging();
-
-messaging.onBackgroundMessage((payload) => {
+// onBackgroundMessage is used to handle messages received when the app is in the background or closed.
+onBackgroundMessage(messaging, (payload) => {
   console.log(
-    '[firebase-messaging-sw.js] Received background message ',
+    "[firebase-messaging-sw.js] Received background message ",
     payload
   );
-  // Customize notification here
-  const notificationTitle = payload.notification.title;
+  
+  const notificationTitle = payload.notification?.title ?? "Nuova Notifica";
   const notificationOptions = {
-    body: payload.notification.body,
-    icon: '/logo.png'
+    body: payload.notification?.body ?? "Hai un nuovo aggiornamento",
+    icon: "/logo.png",
   };
 
   self.registration.showNotification(notificationTitle, notificationOptions);
