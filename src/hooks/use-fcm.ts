@@ -36,20 +36,7 @@ export function useFcm() {
     setTokenLoading(false);
   }, [messaging]);
 
-  // Gestisce la ricezione dei messaggi quando l'app è in primo piano - Disattivato per evitare doppie notifiche
-  // useEffect(() => {
-  //   if (messaging && permission === "granted") {
-  //     const unsubscribe = onMessage(messaging, (payload) => {
-  //       console.log("Foreground message received:", payload);
-  //       toast({
-  //           title: payload.notification?.title,
-  //           description: payload.notification?.body,
-  //       });
-  //     });
-  //     return () => unsubscribe();
-  //   }
-  // }, [messaging, permission, toast]);
-
+  
   // Funzione per richiedere e ottenere il token
   const retrieveToken = useCallback(async () => {
     if (!messaging) {
