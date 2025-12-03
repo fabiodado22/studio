@@ -5,6 +5,30 @@ import { getMessaging, getToken, onMessage } from "firebase/messaging";
 import { useFirebase } from "@/firebase";
 import { useToast } from "./use-toast";
 
+async function registerServiceWorker() {
+    if ('serviceWorker' in navigator) {
+        try {
+            const registrations = await navigator.serviceWorker.getRegistrations();
+            for (const registration of registrations) {
+                // Non cancellare il service worker, ma controlla solo se quello giusto è registrato
+                if (registration.scope.endsWith('/')) {
+                     console.log('Service worker già registrato:', registration);
+                     return registration;
+                }
+            }
+            // Se non trovato, registra
+            const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+            console.log('Service Worker registrato con successo:', registration);
+            return registration;
+        } catch (error) {
+            console.error('Registrazione del Service Worker fallita:', error);
+            return null;
+        }
+    }
+    return null;
+}
+
+
 export function useFcm() {
   const { toast } = useToast();
   const { messaging } = useFirebase();
@@ -46,9 +70,12 @@ export function useFcm() {
     setTokenLoading(true);
     console.log("Requesting FCM token...");
     try {
-      // Attende che il Service Worker sia pronto
-      const swRegistration = await navigator.serviceWorker.ready;
-      console.log("Service Worker ready, proceeding to get token.");
+      const swRegistration = await registerServiceWorker();
+       if (!swRegistration) {
+           throw new Error("Registrazione del Service Worker fallita.");
+       }
+
+      console.log("Service Worker pronto, procedo a ottenere il token.");
 
       const vapidKey = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
       if (!vapidKey) {
@@ -85,7 +112,6 @@ export function useFcm() {
             const status = await Notification.requestPermission();
             setPermission(status);
             if (status === 'granted') {
-                // Se il permesso è concesso, procedi a ottenere il token
                 await retrieveToken();
             } else {
                 toast({
