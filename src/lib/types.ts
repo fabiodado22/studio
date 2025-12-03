@@ -19,6 +19,7 @@ export type Event = {
   requiresTime?: boolean;
   recurrence?: Recurrence;
   chatMode?: ChatMode;
+  chatResetAt?: FieldValue;
 };
 
 export type Booking = {

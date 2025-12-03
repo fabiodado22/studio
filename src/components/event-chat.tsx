@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useUser, useFirebase, useCollection, useMemoFirebase, addDocumentNonBlocking } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp } from "firebase/firestore";
+import { collection, query, orderBy, serverTimestamp, Timestamp } from "firebase/firestore";
 import { signInAnonymously } from "firebase/auth";
 import type { Event, ChatMessage } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -78,12 +78,29 @@ export function EventChat({ event }: EventChatProps) {
   // Controlla se l'utente ha già un displayName in localStorage
   useEffect(() => {
       if (user) {
-          const storedName = localStorage.getItem(`chat-displayName-${event.id}-${user.uid}`);
+          const nameKey = `chat-displayName-${event.id}-${user.uid}`;
+          const nameTimestampKey = `chat-nameTimestamp-${event.id}-${user.uid}`;
+          
+          const storedName = localStorage.getItem(nameKey);
+          const storedTimestamp = localStorage.getItem(nameTimestampKey);
+          
           if (storedName) {
-              setDisplayName(storedName);
+            // Check if the chat has been reset since the name was stored
+            const chatResetTimestamp = event.chatResetAt as Timestamp | undefined;
+            if (chatResetTimestamp && storedTimestamp) {
+                const nameSetAt = new Date(parseInt(storedTimestamp, 10));
+                if (chatResetTimestamp.toDate() > nameSetAt) {
+                    // Chat has been reset, clear the stored name
+                    localStorage.removeItem(nameKey);
+                    localStorage.removeItem(nameTimestampKey);
+                    setDisplayName(null);
+                    return;
+                }
+            }
+            setDisplayName(storedName);
           }
       }
-  }, [user, event.id]);
+  }, [user, event]);
 
   // Scrolla fino in fondo quando arrivano nuovi messaggi
   useEffect(() => {
@@ -105,7 +122,10 @@ export function EventChat({ event }: EventChatProps) {
     if (name && user) {
         setIsJoining(true);
         setDisplayName(name);
-        localStorage.setItem(`chat-displayName-${event.id}-${user.uid}`, name);
+        const nameKey = `chat-displayName-${event.id}-${user.uid}`;
+        const nameTimestampKey = `chat-nameTimestamp-${event.id}-${user.uid}`;
+        localStorage.setItem(nameKey, name);
+        localStorage.setItem(nameTimestampKey, Date.now().toString());
         setIsJoining(false);
     }
   };

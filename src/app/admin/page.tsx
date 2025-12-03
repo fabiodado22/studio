@@ -594,6 +594,11 @@ export default function AdminPage() {
                 batch.delete(doc.ref);
             });
             await batch.commit();
+
+            // Set a timestamp to signal clients to clear local storage
+            const eventRef = doc(firestore, 'events', eventId);
+            await updateDoc(eventRef, { chatResetAt: serverTimestamp() });
+            
             if (!silent) toast({ title: "Chat resettata con successo!" });
         } catch (error) {
             console.error("Error resetting chat:", error);
@@ -697,7 +702,7 @@ export default function AdminPage() {
                                 <AlertDialogHeader>
                                 <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                    Questa azione cancellerà TUTTI i messaggi nella chat per l'evento {event.name}. L'azione non è reversibile.
+                                    Questa azione cancellerà TUTTI i messaggi nella chat per l'evento {event.name} e richiederà a tutti gli utenti di reinserire il proprio nome. L'azione non è reversibile.
                                 </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
