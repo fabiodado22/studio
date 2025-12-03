@@ -37,6 +37,21 @@ export function useFcm() {
   }, [messaging]);
 
   
+  // Gestisce i messaggi in arrivo quando l'app è in primo piano
+  useEffect(() => {
+    if (messaging) {
+      const unsubscribe = onMessage(messaging, (payload) => {
+        console.log("Foreground message received.", payload);
+        toast({
+          title: payload.notification?.title || "Nuova Notifica",
+          description: payload.notification?.body,
+        });
+      });
+      return () => unsubscribe();
+    }
+  }, [messaging, toast]);
+
+
   // Funzione per richiedere e ottenere il token
   const retrieveToken = useCallback(async () => {
     if (!messaging) {
