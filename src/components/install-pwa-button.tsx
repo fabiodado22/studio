@@ -23,7 +23,7 @@ export function InstallPwaButton() {
       onClick={install}
       disabled={isDisabled}
       aria-label="Installa App"
-      variant="ghost"
+      variant="outline"
     >
       {isInstalling ? (
         <LoaderCircle className="animate-spin" />
