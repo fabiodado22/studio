@@ -1,21 +1,22 @@
 {
-    "name": "FAN EVENTI",
-    "short_name": "FanEventi",
-    "description": "Prenota il tuo posto per i migliori eventi.",
-    "start_url": "/",
-    "display": "standalone",
-    "background_color": "#000004",
-    "theme_color": "#FBBF24",
-    "icons": [
-        {
-            "src": "/logo.png",
-            "sizes": "192x192",
-            "type": "image/png"
-        },
-        {
-            "src": "/logo.png",
-            "sizes": "512x512",
-            "type": "image/png"
-        }
-    ]
+  "name": "FAN EVENTI",
+  "short_name": "FAN EVENTI",
+  "description": "Prenota il tuo evento",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000004",
+  "theme_color": "#000004",
+  "gcm_sender_id": "103953800507",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
