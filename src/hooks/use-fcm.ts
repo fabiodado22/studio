@@ -24,15 +24,12 @@ export function useFcm() {
   useEffect(() => {
     if (messaging && permission === "granted") {
       const unsubscribe = onMessage(messaging, (payload) => {
-        console.log("Foreground message received.", payload);
-        toast({
-          title: payload.notification?.title,
-          description: payload.notification?.body,
-        });
+        console.log("Foreground message received for debugging:", payload);
+        // Toast has been removed as per user request
       });
       return () => unsubscribe();
     }
-  }, [messaging, permission, toast]);
+  }, [messaging, permission]);
 
 
   const retrieveToken = useCallback(async () => {
