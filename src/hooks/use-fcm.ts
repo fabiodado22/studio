@@ -22,29 +22,17 @@ export function useFcm() {
 
   // Listen for foreground messages
   useEffect(() => {
-    if (messaging && permission === "granted" && 'serviceWorker' in navigator) {
+    if (messaging && permission === "granted") {
       const unsubscribe = onMessage(messaging, (payload) => {
-        console.log("Foreground message received for debugging:", payload);
-
-        // Manually show a system notification
-        const { notification } = payload;
-        if (notification && notification.title) {
-          const notificationTitle = notification.title;
-          const notificationOptions = {
-            body: notification.body,
-            icon: notification.icon || '/logo.png',
-          };
-          
-          navigator.serviceWorker.getRegistration().then(registration => {
-            if(registration) {
-              registration.showNotification(notificationTitle, notificationOptions);
-            }
-          });
-        }
+        console.log("Foreground message received:", payload);
+        toast({
+            title: payload.notification?.title,
+            description: payload.notification?.body,
+        });
       });
       return () => unsubscribe();
     }
-  }, [messaging, permission]);
+  }, [messaging, permission, toast]);
 
 
   const retrieveToken = useCallback(async () => {
@@ -55,38 +43,39 @@ export function useFcm() {
     }
     
     setTokenLoading(true);
+    console.log("Requesting FCM token...");
     try {
       const vapidKey = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
       if (!vapidKey) {
-        console.error("VAPID key is not configured in environment variables.");
+        console.error("VAPID key is missing. Please add NEXT_PUBLIC_FIREBASE_VAPID_KEY to your .env.local file.");
+        toast({
+          title: "Configurazione mancante",
+          description: "La chiave VAPID per le notifiche non è configurata.",
+          variant: "destructive",
+        });
         setTokenLoading(false);
         return;
       }
+
+      // Wait for service worker to be ready
+      await navigator.serviceWorker.ready;
+      console.log("Service Worker is ready.");
+
       const currentToken = await getToken(messaging, { vapidKey });
       if (currentToken) {
         console.log("FCM Token:", currentToken);
         setPermission('granted');
       } else {
         console.log("No registration token available. Request permission to generate one.");
-        // This state means we need to ask the user.
         setPermission('default');
       }
-    } catch (err: any) {
-      console.error("An error occurred while retrieving token.", err);
-      if (err.code === 'messaging/token-subscribe-failed' && (err.message.includes('401') || err.message.includes('credential'))) {
-        console.error("FCM Token Subscription Failed: This can be due to an incorrect VAPID key or the 'Firebase Cloud Messaging API' not being enabled in your Google Cloud project. Please verify both in your project settings.");
-      }
-      
-      const errorMessage = err.message || '';
-       if (errorMessage.includes('permission-denied') || errorMessage.includes('permission-blocked')) {
-        setPermission('denied');
-      } else {
-        setPermission('default');
-      }
+    } catch (err) {
+      console.error("An error occurred while requesting permission or token: ", err);
+      setPermission('denied');
     } finally {
         setTokenLoading(false);
     }
-  }, [messaging]);
+  }, [messaging, toast]);
 
   const requestPermission = useCallback(async () => {
     if ('Notification' in window && messaging) {
