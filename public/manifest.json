@@ -1,7 +1,6 @@
 {
   "name": "FAN EVENTI",
   "short_name": "FAN EVENTI",
-  "description": "Prenota il tuo evento",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000004",
@@ -9,12 +8,17 @@
   "gcm_sender_id": "103953800507",
   "icons": [
     {
-      "src": "/icon-192x192.png",
+      "src": "logo.png",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/png"
+    },
+    {
+      "src": "logo.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/icon-512x512.png",
+      "src": "logo.png",
       "sizes": "512x512",
       "type": "image/png"
     }
