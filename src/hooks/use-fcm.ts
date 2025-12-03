@@ -44,9 +44,13 @@ export function useFcm() {
     
     setTokenLoading(true);
     try {
-      const currentToken = await getToken(messaging, {
-        vapidKey: "BGr_y_sC401f8Jeyw_321eBvx5j5dd_C_5ZqY1Y0C0o3X1n7Z4b7k2f7m1l5J8H3",
-      });
+      const vapidKey = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
+      if (!vapidKey) {
+        console.error("VAPID key is not configured in environment variables.");
+        setTokenLoading(false);
+        return;
+      }
+      const currentToken = await getToken(messaging, { vapidKey });
       if (currentToken) {
         console.log("FCM Token:", currentToken);
         setPermission('granted');
@@ -56,9 +60,9 @@ export function useFcm() {
         setPermission('default');
       }
     } catch (err: any) {
-       console.error("An error occurred while retrieving token.", err);
-      if (err.code === 'messaging/token-subscribe-failed' && err.message.includes('401')) {
-        console.error("FCM Token Subscription Failed: This is likely due to the 'Firebase Cloud Messaging API' not being enabled in your Google Cloud project. Please enable it in the Google Cloud Console.");
+      console.error("An error occurred while retrieving token.", err);
+      if (err.code === 'messaging/token-subscribe-failed' && (err.message.includes('401') || err.message.includes('credential'))) {
+        console.error("FCM Token Subscription Failed: This can be due to an incorrect VAPID key or the 'Firebase Cloud Messaging API' not being enabled in your Google Cloud project. Please verify both in your project settings.");
       }
       
       const errorMessage = err.message || '';
