@@ -1,7 +1,6 @@
 "use client";
 
 import { Bell, BellOff, LoaderCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useFcm } from "@/hooks/use-fcm";
 import { useToast } from "@/hooks/use-toast";
 
@@ -47,15 +46,13 @@ export function NotificationBell() {
   };
 
   return (
-    <Button
-        variant="ghost"
-        size="icon"
+    <button
         onClick={handleClick}
         disabled={isTokenLoading}
         className="text-foreground/80 hover:text-primary transition-colors disabled:opacity-50"
         aria-label="Gestisci Notifiche"
     >
         {renderIcon()}
-    </Button>
+    </button>
   );
 }
