@@ -11,8 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Event, Recurrence, Booking } from '@/lib/types';
-import { CalendarIcon, LoaderCircle, PlusCircle, Upload, MapPin, User, Instagram, Phone, LogOut } from 'lucide-react';
+import { Event, Recurrence, Booking, ChatMode } from '@/lib/types';
+import { CalendarIcon, LoaderCircle, PlusCircle, Upload, MapPin, User, Instagram, Phone, LogOut, MessageSquare } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -58,6 +58,7 @@ const eventSchema = z.object({
   requiresGuests: z.boolean().default(false),
   requiresTime: z.boolean().default(false),
   recurrence: z.custom<Recurrence>().optional(),
+  chatMode: z.custom<ChatMode>().optional(),
 });
 
 type EventFormData = z.infer<typeof eventSchema>;
@@ -73,6 +74,7 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
         requiresGuests: event.requiresGuests ?? false,
         requiresTime: event.requiresTime ?? false,
         recurrence: event.recurrence ?? 'none',
+        chatMode: event.chatMode ?? 'none',
     } : {
       name: '',
       date: new Date(),
@@ -84,6 +86,7 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
       requiresGuests: false,
       requiresTime: false,
       recurrence: 'none',
+      chatMode: 'none',
     },
   });
 
@@ -280,6 +283,29 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
             )}
         />
         <div className="space-y-4">
+            <FormField
+                control={form.control}
+                name="chatMode"
+                render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <div className="space-y-0.5">
+                            <FormLabel>Modalità Chat</FormLabel>
+                             <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Seleziona modalità chat" />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    <SelectItem value="none">Disattivata</SelectItem>
+                                    <SelectItem value="table">Chat per Tavolo</SelectItem>
+                                    <SelectItem value="person">Chat per Persona</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </FormItem>
+                )}
+            />
             <FormField
                 control={form.control}
                 name="requiresGuests"
@@ -483,6 +509,7 @@ export default function AdminPage() {
           requiresGuests: data.requiresGuests,
           requiresTime: data.requiresTime,
           recurrence: data.recurrence ?? 'none',
+          chatMode: data.chatMode ?? 'none',
           creatorId: user.uid,
       };
       

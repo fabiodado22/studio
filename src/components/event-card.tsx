@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { CalendarDays, MapPin, ArrowUpRight } from "lucide-react";
+import { CalendarDays, MapPin, ArrowUpRight, MessageSquare } from "lucide-react";
 import type { Event } from "@/lib/types";
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
@@ -10,9 +10,10 @@ import { it } from 'date-fns/locale';
 interface EventCardProps {
   event: Event;
   onBookNow: (event: Event) => void;
+  onOpenChat: (event: Event) => void;
 }
 
-export function EventCard({ event, onBookNow }: EventCardProps) {
+export function EventCard({ event, onBookNow, onOpenChat }: EventCardProps) {
     const mapsQuery = encodeURIComponent(event.location);
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
     const displayDate = `${format(parseISO(event.date), "PPP", { locale: it })}, ${event.startTime} - ${event.endTime}`;
@@ -26,6 +27,17 @@ export function EventCard({ event, onBookNow }: EventCardProps) {
           fill
           className="object-cover"
         />
+        {event.chatMode && event.chatMode !== 'none' && (
+             <Button
+                variant="secondary"
+                size="icon"
+                className="absolute top-2 right-2 rounded-full h-10 w-10"
+                onClick={() => onOpenChat(event)}
+                aria-label="Apri chat"
+              >
+                <MessageSquare className="h-5 w-5" />
+              </Button>
+        )}
       </div>
       <CardHeader>
         <CardTitle className="font-headline text-2xl">{event.name}</CardTitle>

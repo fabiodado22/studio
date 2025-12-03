@@ -67,6 +67,12 @@
             "type": "string",
             "description": "Describes the recurrence rule for the event.",
             "enum": ["none", "weekly"]
+        },
+        "chatMode": {
+            "type": "string",
+            "description": "Defines the chat mode for the event.",
+            "enum": ["table", "person", "none"],
+            "default": "none"
         }
       },
       "required": [
@@ -78,7 +84,8 @@
         "location",
         "description",
         "image",
-        "creatorId"
+        "creatorId",
+        "chatMode"
       ]
     },
     "Booking": {
@@ -168,6 +175,47 @@
         "email",
         "createdAt"
       ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Chat Message",
+      "type": "object",
+      "description": "Represents a single message in an event chat.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the message."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "The ID of the event this message belongs to."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who sent the message (can be anonymous)."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the sender (e.g., table name or person's name)."
+        },
+        "text": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the message was sent."
+        }
+      },
+      "required": [
+        "id",
+        "eventId",
+        "userId",
+        "displayName",
+        "text",
+        "createdAt"
+      ]
     }
   },
   "auth": {
@@ -214,6 +262,26 @@
         }
       },
       {
+        "path": "/events/{eventId}/messages/{messageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Stores chat messages for a specific event. Allows real-time communication during events.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "The unique identifier for the event."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique identifier for the chat message."
+            }
+          ]
+        }
+      },
+      {
         "path": "/newsletterSubscriptions/{subscriptionId}",
         "definition": {
           "entityName": "NewsletterSubscription",
@@ -230,6 +298,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the Eventastic application's requirements for managing events and bookings. It emphasizes authorization independence and clear data segregation. Events are stored in a top-level `/events` collection, allowing for easy listing and querying. Bookings are stored in a subcollection `/events/{eventId}/bookings`, which establishes a clear relationship between events and their respective bookings.  Each booking document denormalizes event metadata for authorization independence, enabling secure rules without `get()` calls. The `newsletterSubscriptions` collection is added to store emails, with open write access for easy public sign-ups. This design prioritizes simplicity, scalability, and debuggability."
+    "reasoning": "The Firestore structure is designed to support the Eventastic application's requirements for managing events and bookings. It emphasizes authorization independence and clear data segregation. Events are stored in a top-level `/events` collection, allowing for easy listing and querying. Bookings are stored in a subcollection `/events/{eventId}/bookings`, which establishes a clear relationship between events and their respective bookings. Each booking document denormalizes event metadata for authorization independence, enabling secure rules without `get()` calls. The `newsletterSubscriptions` collection is added to store emails, with open write access for easy public sign-ups. A `messages` subcollection is added under events to support real-time chat functionality, allowing any authenticated user (including anonymous) to read and write messages within a specific event context."
   }
 }

@@ -1,6 +1,7 @@
 import { FieldValue } from "firebase/firestore";
 
 export type Recurrence = 'none' | 'weekly';
+export type ChatMode = 'none' | 'table' | 'person';
 
 export type Event = {
   id: string;
@@ -17,6 +18,7 @@ export type Event = {
   requiresGuests?: boolean;
   requiresTime?: boolean;
   recurrence?: Recurrence;
+  chatMode?: ChatMode;
 };
 
 export type Booking = {
@@ -30,4 +32,13 @@ export type Booking = {
   numberOfGuests?: number;
   desiredTime?: string;
   createdAt: any; // Firestore server timestamp
+};
+
+export type ChatMessage = {
+    id: string;
+    eventId: string;
+    userId: string;
+    displayName: string;
+    text: string;
+    createdAt: FieldValue;
 };
