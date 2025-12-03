@@ -10,14 +10,13 @@ export function useFcm() {
   const { firebaseApp, areServicesAvailable } = useFirebase();
 
   const [permission, setPermission] = useState<NotificationPermission | "prompt">("prompt");
-  const [isTokenLoading, setTokenLoading] = useState(true);
+  const [isTokenLoading, setTokenLoading] = useState(false);
 
   // Set initial permission status
   useEffect(() => {
     if (typeof window !== "undefined" && "Notification" in window) {
       setPermission(Notification.permission);
     }
-    setTokenLoading(false);
   }, []);
 
   // Listen for foreground messages
@@ -41,6 +40,7 @@ export function useFcm() {
     setTokenLoading(true);
     try {
       const messaging = getMessaging(firebaseApp);
+      // Corrected: Pass the VAPID key to getToken
       const currentToken = await getToken(messaging, {
         vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
       });
