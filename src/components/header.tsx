@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { Logo } from "@/components/icons";
+import { InstallPwaButton } from "./install-pwa-button";
+
 
 export function Header({ children }: { children?: React.ReactNode }) {
   return (
@@ -12,6 +14,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
           <span>FAN EVENTI</span>
         </Link>
         <div className="ml-auto flex items-center gap-4">
+           <InstallPwaButton />
            {children}
         </div>
       </div>
