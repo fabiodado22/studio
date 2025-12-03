@@ -6,7 +6,8 @@ const pwaConfig = withPWA({
   disable: process.env.NODE_ENV === 'development',
   register: true,
   skipWaiting: true,
-  sw: 'firebase-messaging-sw.js', // Use the custom firebase service worker
+  sw: 'sw.js', // The final output file name
+  swSrc: 'src/firebase-messaging-sw.js', // The source file for the service worker
 });
 
 const nextConfig: NextConfig = {
