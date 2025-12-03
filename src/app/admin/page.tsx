@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, addDoc, updateDoc, deleteDoc, serverTimestamp, Query, writeBatch } from 'firebase/firestore';
+import { collection, doc, addDoc, updateDoc, deleteDoc, serverTimestamp, Query, writeBatch, getDocs } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -12,7 +12,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Event, Recurrence, Booking, ChatMode } from '@/lib/types';
-import { CalendarIcon, LoaderCircle, PlusCircle, Upload, MapPin, User, Instagram, Phone, LogOut, MessageSquare } from 'lucide-react';
+import { CalendarIcon, LoaderCircle, PlusCircle, Upload, MapPin, User, Instagram, Phone, LogOut, MessageSquare, Trash2, Eraser } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -555,6 +555,10 @@ export default function AdminPage() {
               }
           }
       }
+      // Also delete subcollections
+      await handleClearBookings(id, true);
+      await handleResetChat(id, true);
+
       await deleteDoc(eventRef);
       toast({ title: "Evento eliminato" });
     } catch (error) {
@@ -563,6 +567,40 @@ export default function AdminPage() {
     }
   };
   
+    const handleClearBookings = async (eventId: string, silent = false) => {
+        if (!firestore) return;
+        try {
+            const bookingsCol = collection(firestore, 'events', eventId, 'bookings');
+            const bookingsSnapshot = await getDocs(bookingsCol);
+            const batch = writeBatch(firestore);
+            bookingsSnapshot.forEach(doc => {
+                batch.delete(doc.ref);
+            });
+            await batch.commit();
+            if (!silent) toast({ title: "Prenotazioni cancellate con successo!" });
+        } catch (error) {
+            console.error("Error clearing bookings:", error);
+            if (!silent) toast({ title: "Errore nella cancellazione delle prenotazioni", variant: "destructive" });
+        }
+    };
+
+    const handleResetChat = async (eventId: string, silent = false) => {
+        if (!firestore) return;
+        try {
+            const messagesCol = collection(firestore, 'events', eventId, 'messages');
+            const messagesSnapshot = await getDocs(messagesCol);
+            const batch = writeBatch(firestore);
+            messagesSnapshot.forEach(doc => {
+                batch.delete(doc.ref);
+            });
+            await batch.commit();
+            if (!silent) toast({ title: "Chat resettata con successo!" });
+        } catch (error) {
+            console.error("Error resetting chat:", error);
+            if (!silent) toast({ title: "Errore nel reset della chat", variant: "destructive" });
+        }
+    };
+
   const openAddForm = () => {
     setEditingEvent(undefined);
     setFormOpen(true);
@@ -624,30 +662,72 @@ export default function AdminPage() {
                   <p className="text-sm text-muted-foreground">{event.displayDate}</p>
                   <p className="text-sm text-muted-foreground">{event.location}</p>
                   </CardContent>
-                  <CardFooter className="flex justify-end gap-2">
-                    <Button variant="outline" size="sm" onClick={() => setViewingBookingsEvent(event as Event)}>
-                        Vedi Prenotazioni
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => openEditForm(event as Event)} disabled={!isMapsScriptLoaded}>Modifica</Button>
-                    <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button variant="destructive" size="sm">Elimina</Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                            <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                Questa azione non può essere annullata. Questo eliminerà permanentemente l'evento.
-                            </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                            <AlertDialogCancel>Annulla</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDeleteEvent(event.id)}>
-                                Elimina
-                            </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
+                  <CardFooter className="flex flex-col items-start gap-2">
+                    <div className="flex justify-end gap-2 w-full">
+                        <Button variant="outline" size="sm" onClick={() => setViewingBookingsEvent(event as Event)}>
+                            Prenotazioni
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => openEditForm(event as Event)} disabled={!isMapsScriptLoaded}>Modifica</Button>
+                    </div>
+                    <div className="flex justify-end gap-2 w-full pt-2 border-t">
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="ghost" size="sm"><Trash2 className="mr-2" /> Prenotazioni</Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Questa azione cancellerà TUTTE le prenotazioni per l'evento {event.name}. L'azione non è reversibile.
+                                </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                <AlertDialogCancel>Annulla</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleClearBookings(event.id)}>
+                                    Svuota Prenotazioni
+                                </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
                         </AlertDialog>
+                         <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="ghost" size="sm"><Eraser className="mr-2" /> Chat</Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Questa azione cancellerà TUTTI i messaggi nella chat per l'evento {event.name}. L'azione non è reversibile.
+                                </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                <AlertDialogCancel>Annulla</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleResetChat(event.id)}>
+                                    Resetta Chat
+                                </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                         <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="destructive" size="sm">Elimina</Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Questa azione non può essere annullata. Questo eliminerà permanentemente l'evento e tutte le sue prenotazioni e chat.
+                                </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                <AlertDialogCancel>Annulla</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDeleteEvent(event.id)}>
+                                    Elimina
+                                </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    </div>
                   </CardFooter>
               </Card>
               ))}

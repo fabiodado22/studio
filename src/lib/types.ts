@@ -40,5 +40,5 @@ export type ChatMessage = {
     userId: string;
     displayName: string;
     text: string;
-    createdAt: FieldValue;
+    createdAt: any;
 };
