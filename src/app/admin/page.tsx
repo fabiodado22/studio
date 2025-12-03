@@ -501,18 +501,7 @@ export default function AdminPage() {
             }
         }
       } else {
-        const newEventDocRef = await addDoc(collection(firestore, 'events'), { ...eventData, createdAt: serverTimestamp()});
-        
-        // After creating the event, add a document to the notifications collection to trigger the push notification
-        const notificationsRef = collection(firestore, 'notifications');
-        await addDoc(notificationsRef, {
-            type: 'NEW_EVENT',
-            eventId: newEventDocRef.id,
-            eventName: eventData.name,
-            eventDate: eventData.date,
-            createdAt: serverTimestamp(),
-        });
-        
+        await addDoc(collection(firestore, 'events'), { ...eventData, createdAt: serverTimestamp()});
         toast({ title: "Evento creato con successo!" });
       }
       setFormOpen(false);

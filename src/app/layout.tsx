@@ -6,12 +6,6 @@ import { FirebaseClientProvider } from '@/firebase';
 export const metadata: Metadata = {
   title: 'FAN EVENTI',
   description: 'Prenota il tuo evento',
-  manifest: '/manifest.json',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "FAN EVENTI",
-  },
 };
 
 export const viewport: Viewport = {
