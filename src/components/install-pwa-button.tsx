@@ -8,12 +8,7 @@ export function InstallPwaButton() {
   const { isInstallable, isInstalled, isInstalling, install } = usePwaInstall();
 
   if (isInstalled) {
-    return (
-      <Button variant="ghost" disabled>
-        <Check />
-        Installata
-      </Button>
-    );
+    return null;
   }
   
   const isDisabled = !isInstallable || isInstalling;
