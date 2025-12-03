@@ -1,11 +1,9 @@
 import type {NextConfig} from 'next';
 const withPWA = require('@ducanh2912/next-pwa').default({
   dest: 'public',
-  cacheOnFrontEndNav: true,
-  aggressiveFrontEndNavCaching: false,
+  disable: process.env.NODE_ENV === 'development',
   reloadOnOnline: true,
   swcMinify: true,
-  disable: process.env.NODE_ENV === 'development',
   workboxOptions: {
     disableDevLogs: true,
     exclude: [/firebase-messaging-sw\.js$/], // Exclude firebase-messaging-sw.js from PWA service worker
