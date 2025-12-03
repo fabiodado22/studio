@@ -1,6 +1,7 @@
 /* eslint-disable no-undef */
 import {clientsClaim} from 'workbox-core';
 
+// This is not a module, so it can't use import.
 // self.skipWaiting();
 clientsClaim();
 
@@ -19,6 +20,7 @@ const firebaseConfig = {
   measurementId: "G-CCFJL0K527"
 };
 
+
 firebase.initializeApp(firebaseConfig);
 
 const messaging = firebase.messaging();
@@ -32,5 +34,5 @@ messaging.onBackgroundMessage((payload) => {
     icon: '/logo.png'
   };
 
-  self.registration.showNotification(notificationTitle, notificationOptions);
+  return self.registration.showNotification(notificationTitle, notificationOptions);
 });

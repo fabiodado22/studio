@@ -22,10 +22,25 @@ export function useFcm() {
 
   // Listen for foreground messages
   useEffect(() => {
-    if (messaging && permission === "granted") {
+    if (messaging && permission === "granted" && 'serviceWorker' in navigator) {
       const unsubscribe = onMessage(messaging, (payload) => {
         console.log("Foreground message received for debugging:", payload);
-        // Toast has been removed as per user request
+
+        // Manually show a system notification
+        const { notification } = payload;
+        if (notification && notification.title) {
+          const notificationTitle = notification.title;
+          const notificationOptions = {
+            body: notification.body,
+            icon: notification.icon || '/logo.png',
+          };
+          
+          navigator.serviceWorker.getRegistration().then(registration => {
+            if(registration) {
+              registration.showNotification(notificationTitle, notificationOptions);
+            }
+          });
+        }
       });
       return () => unsubscribe();
     }
