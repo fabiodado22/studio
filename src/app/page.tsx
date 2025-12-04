@@ -56,7 +56,7 @@ export default function Home() {
       
       {/* Chat Dialog */}
       <Dialog open={!!selectedEventForChat} onOpenChange={(open) => !open && handleCloseForms()}>
-        <DialogContent className="h-4/5 max-h-[800px] flex flex-col">
+        <DialogContent className="flex flex-col">
           {selectedEventForChat && (
               <EventChat event={selectedEventForChat} />
           )}
