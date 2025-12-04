@@ -39,11 +39,7 @@ const DialogContent = React.forwardRef<
       ref={ref}
       className={cn(
         "fixed z-50 grid w-full gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-        "h-screen w-screen rounded-none border-none", // Stile mobile a schermo intero
-        "sm:h-auto sm:w-full sm:max-w-lg sm:rounded-lg sm:border", // Stile desktop
-        "sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2", // Centratura desktop
-        "data-[state=closed]:sm:slide-out-to-left-1/2 data-[state=closed]:sm:slide-out-to-top-[48%]",
-        "data-[state=open]:sm:slide-in-from-left-1/2 data-[state=open]:sm:slide-in-from-top-[48%]",
+        "h-screen w-screen rounded-none border-none", // Stile a schermo intero
         className
       )}
       {...props}
