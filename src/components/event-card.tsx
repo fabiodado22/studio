@@ -6,6 +6,7 @@ import { CalendarDays, MapPin, ArrowUpRight, MessageSquare } from "lucide-react"
 import type { Event } from "@/lib/types";
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
+import { cn } from "@/lib/utils";
 
 interface EventCardProps {
   event: Event;
@@ -17,6 +18,7 @@ export function EventCard({ event, onBookNow, onOpenChat }: EventCardProps) {
     const mapsQuery = encodeURIComponent(event.location);
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
     const displayDate = `${format(parseISO(event.date), "PPP", { locale: it })}, ${event.startTime} - ${event.endTime}`;
+    const isChatEnabled = event.chatMode && event.chatMode !== 'none';
 
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
@@ -27,17 +29,6 @@ export function EventCard({ event, onBookNow, onOpenChat }: EventCardProps) {
           fill
           className="object-cover"
         />
-        {event.chatMode && event.chatMode !== 'none' && (
-             <Button
-                variant="secondary"
-                size="icon"
-                className="absolute top-2 right-2 rounded-full h-10 w-10"
-                onClick={() => onOpenChat(event)}
-                aria-label="Apri chat"
-              >
-                <MessageSquare className="h-5 w-5" />
-              </Button>
-        )}
       </div>
       <CardHeader>
         <CardTitle className="font-headline text-2xl">{event.name}</CardTitle>
@@ -54,10 +45,16 @@ export function EventCard({ event, onBookNow, onOpenChat }: EventCardProps) {
             <ArrowUpRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
         </Link>
       </CardContent>
-      <CardFooter>
-        <Button onClick={() => onBookNow(event)} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
+      <CardFooter className="flex gap-2">
+        <Button onClick={() => onBookNow(event)} className={cn("w-full bg-primary text-primary-foreground hover:bg-primary/90", { "w-1/2": isChatEnabled })}>
           Prenota ora
         </Button>
+        {isChatEnabled && (
+            <Button variant="secondary" onClick={() => onOpenChat(event)} className="w-1/2">
+                <MessageSquare className="mr-2 h-4 w-4" />
+                Chat
+            </Button>
+        )}
       </CardFooter>
     </Card>
   );
