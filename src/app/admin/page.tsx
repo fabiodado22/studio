@@ -390,7 +390,7 @@ function BookingsModal({ event, onClose }: { event: Event, onClose: () => void }
 
     return (
         <Dialog open={!!event} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="overflow-y-auto">
+            <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Prenotazioni per: {event.name}</DialogTitle>
                     <DialogDescription>
@@ -636,7 +636,7 @@ export default function AdminPage() {
         onLoad={() => setMapsScriptLoaded(true)}
       />
       <div className="flex min-h-screen flex-col bg-background">
-        <Header>
+        <Header showInstallButton={false}>
             <Button variant="ghost" onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
                 Logout
@@ -759,7 +759,7 @@ export default function AdminPage() {
         </main>
         
         <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
-          <DialogContent className="overflow-y-auto">
+          <DialogContent>
             <DialogHeader>
               <DialogTitle>{editingEvent ? "Modifica Evento" : "Aggiungi Nuovo Evento"}</DialogTitle>
               <DialogDescription>
