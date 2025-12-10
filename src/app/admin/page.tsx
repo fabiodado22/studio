@@ -33,6 +33,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 
 const MAX_FILE_SIZE = 4.5 * 1024 * 1024; // 4.5MB
@@ -667,71 +668,86 @@ export default function AdminPage() {
                   <p className="text-sm text-muted-foreground">{event.displayDate}</p>
                   <p className="text-sm text-muted-foreground">{event.location}</p>
                   </CardContent>
-                  <CardFooter className="flex flex-col items-start gap-2">
-                    <div className="flex justify-end gap-2 w-full">
-                        <Button variant="outline" size="sm" onClick={() => setViewingBookingsEvent(event as Event)}>
+                  <CardFooter className="flex flex-wrap gap-2">
+                    <div className="flex-grow flex gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setViewingBookingsEvent(event as Event)} className="flex-1">
                             Prenotazioni
                         </Button>
-                        <Button variant="outline" size="sm" onClick={() => openEditForm(event as Event)} disabled={!isMapsScriptLoaded}>Modifica</Button>
+                        <Button variant="outline" size="sm" onClick={() => openEditForm(event as Event)} disabled={!isMapsScriptLoaded} className="flex-1">Modifica</Button>
                     </div>
-                    <div className="flex justify-end gap-2 w-full pt-2 border-t">
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <Button variant="ghost" size="sm"><Trash2 className="mr-2" /> Prenotazioni</Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    Questa azione cancellerà TUTTE le prenotazioni per l'evento {event.name}. L'azione non è reversibile.
-                                </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                <AlertDialogCancel>Annulla</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleClearBookings(event.id)}>
-                                    Svuota Prenotazioni
-                                </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
-                         <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <Button variant="ghost" size="sm"><Eraser className="mr-2" /> Chat</Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    Questa azione cancellerà TUTTI i messaggi nella chat per l'evento {event.name} e richiederà a tutti gli utenti di reinserire il proprio nome. L'azione non è reversibile.
-                                </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                <AlertDialogCancel>Annulla</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleResetChat(event.id)}>
-                                    Resetta Chat
-                                </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
-                         <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <Button variant="destructive" size="sm">Elimina</Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    Questa azione non può essere annullata. Questo eliminerà permanentemente l'evento e tutte le sue prenotazioni e chat.
-                                </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                <AlertDialogCancel>Annulla</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleDeleteEvent(event.id)}>
-                                    Elimina
-                                </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
+                    <div className="w-full border-t pt-2 flex justify-end gap-2">
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="ghost" size="icon"><Trash2 /></Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            Questa azione cancellerà TUTTE le prenotazioni per l'evento {event.name}. L'azione non è reversibile.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Annulla</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleClearBookings(event.id)}>
+                                            Svuota Prenotazioni
+                                        </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </TooltipTrigger>
+                            <TooltipContent>Svuota Prenotazioni</TooltipContent>
+                        </Tooltip>
+                         <Tooltip>
+                            <TooltipTrigger asChild>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="ghost" size="icon"><Eraser /></Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            Questa azione cancellerà TUTTI i messaggi nella chat per l'evento {event.name} e richiederà a tutti gli utenti di reinserire il proprio nome. L'azione non è reversibile.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Annulla</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleResetChat(event.id)}>
+                                            Resetta Chat
+                                        </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </TooltipTrigger>
+                             <TooltipContent>Resetta Chat</TooltipContent>
+                        </Tooltip>
+                         <Tooltip>
+                             <TooltipTrigger asChild>
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="destructive" size="icon"><Trash2 color="white" /></Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            Questa azione non può essere annullata. Questo eliminerà permanentemente l'evento e tutte le sue prenotazioni e chat.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Annulla</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDeleteEvent(event.id)}>
+                                            Elimina
+                                        </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                             </TooltipTrigger>
+                             <TooltipContent>Elimina Evento</TooltipContent>
+                        </Tooltip>
                     </div>
                   </CardFooter>
               </Card>
