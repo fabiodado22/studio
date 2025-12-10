@@ -390,7 +390,7 @@ function BookingsModal({ event, onClose }: { event: Event, onClose: () => void }
 
     return (
         <Dialog open={!!event} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-w-[80%] max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Prenotazioni per: {event.name}</DialogTitle>
                     <DialogDescription>
@@ -669,7 +669,7 @@ export default function AdminPage() {
                     <p className="text-sm text-muted-foreground">{event.displayDate}</p>
                     <p className="text-sm text-muted-foreground">{event.location}</p>
                     </CardContent>
-                    <CardFooter className="flex flex-col items-start gap-2">
+                    <CardFooter className="flex flex-wrap gap-2">
                       <div className="flex w-full gap-2">
                           <Button variant="outline" size="sm" onClick={() => setViewingBookingsEvent(event as Event)} className="flex-1">
                               Prenotazioni
@@ -788,3 +788,5 @@ export default function AdminPage() {
     </>
   );
 }
+
+    
