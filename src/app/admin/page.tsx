@@ -669,19 +669,19 @@ export default function AdminPage() {
                     <p className="text-sm text-muted-foreground">{event.displayDate}</p>
                     <p className="text-sm text-muted-foreground">{event.location}</p>
                     </CardContent>
-                    <CardFooter className="flex flex-wrap gap-2">
-                      <div className="flex-grow flex gap-2">
+                    <CardFooter className="flex flex-col items-start gap-2">
+                      <div className="flex w-full gap-2">
                           <Button variant="outline" size="sm" onClick={() => setViewingBookingsEvent(event as Event)} className="flex-1">
                               Prenotazioni
                           </Button>
                           <Button variant="outline" size="sm" onClick={() => openEditForm(event as Event)} disabled={!isMapsScriptLoaded} className="flex-1">Modifica</Button>
                       </div>
-                      <div className="w-full border-t pt-2 flex justify-end gap-2">
+                      <div className="w-full border-t pt-2 flex flex-col gap-2">
                           <Tooltip>
                               <TooltipTrigger asChild>
                                   <AlertDialog>
                                       <AlertDialogTrigger asChild>
-                                          <Button variant="ghost" size="icon"><Trash2 /></Button>
+                                          <Button variant="ghost" size="sm" className='w-full justify-start'><Trash2 className="mr-2 h-4 w-4" /> Svuota Prenotazioni</Button>
                                       </AlertDialogTrigger>
                                       <AlertDialogContent>
                                           <AlertDialogHeader>
@@ -699,13 +699,13 @@ export default function AdminPage() {
                                       </AlertDialogContent>
                                   </AlertDialog>
                               </TooltipTrigger>
-                              <TooltipContent>Svuota Prenotazioni</TooltipContent>
+                              <TooltipContent>Svuota tutte le prenotazioni per questo evento</TooltipContent>
                           </Tooltip>
                           <Tooltip>
                               <TooltipTrigger asChild>
                                   <AlertDialog>
                                       <AlertDialogTrigger asChild>
-                                          <Button variant="ghost" size="icon"><Eraser /></Button>
+                                           <Button variant="ghost" size="sm" className='w-full justify-start'><Eraser className="mr-2 h-4 w-4" /> Resetta Chat</Button>
                                       </AlertDialogTrigger>
                                       <AlertDialogContent>
                                           <AlertDialogHeader>
@@ -723,13 +723,13 @@ export default function AdminPage() {
                                       </AlertDialogContent>
                                   </AlertDialog>
                               </TooltipTrigger>
-                              <TooltipContent>Resetta Chat</TooltipContent>
+                              <TooltipContent>Resetta la chat per questo evento</TooltipContent>
                           </Tooltip>
-                          <Tooltip>
+                           <Tooltip>
                               <TooltipTrigger asChild>
                                   <AlertDialog>
                                       <AlertDialogTrigger asChild>
-                                          <Button variant="destructive" size="icon"><Trash2 color="white" /></Button>
+                                          <Button variant="destructive" size="sm" className='w-full justify-start'><Trash2 className="mr-2 h-4 w-4" /> Elimina Evento</Button>
                                       </AlertDialogTrigger>
                                       <AlertDialogContent>
                                           <AlertDialogHeader>
@@ -747,7 +747,7 @@ export default function AdminPage() {
                                       </AlertDialogContent>
                                   </AlertDialog>
                               </TooltipTrigger>
-                              <TooltipContent>Elimina Evento</TooltipContent>
+                              <TooltipContent>Elimina definitivamente questo evento</TooltipContent>
                           </Tooltip>
                       </div>
                     </CardFooter>
