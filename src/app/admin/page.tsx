@@ -390,7 +390,7 @@ function BookingsModal({ event, onClose }: { event: Event, onClose: () => void }
 
     return (
         <Dialog open={!!event} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto">
+            <DialogContent className="overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Prenotazioni per: {event.name}</DialogTitle>
                     <DialogDescription>
@@ -759,7 +759,7 @@ export default function AdminPage() {
         </main>
         
         <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
-          <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogContent className="overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editingEvent ? "Modifica Evento" : "Aggiungi Nuovo Evento"}</DialogTitle>
               <DialogDescription>
