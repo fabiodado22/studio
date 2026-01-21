@@ -11,8 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Event, Recurrence, Booking, ChatMode } from '@/lib/types';
-import { CalendarIcon, LoaderCircle, PlusCircle, Upload, MapPin, User, Instagram, Phone, LogOut, MessageSquare, Trash2, Eraser } from 'lucide-react';
+import { Event, Recurrence, Booking, ChatMode, ChatMessage } from '@/lib/types';
+import { CalendarIcon, LoaderCircle, PlusCircle, Upload, MapPin, User, Instagram, Phone, LogOut, MessageSquare, Trash2, Eraser, Trophy, Heart } from 'lucide-react';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -34,6 +34,7 @@ import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 
 const MAX_FILE_SIZE = 4.5 * 1024 * 1024; // 4.5MB
@@ -449,6 +450,77 @@ function BookingsModal({ event, onClose }: { event: Event, onClose: () => void }
     );
 }
 
+function ChatLeaderboardModal({ event, onClose }: { event: Event, onClose: () => void }) {
+    const firestore = useFirestore();
+
+    const messagesCollectionQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return collection(firestore, 'events', event.id, 'messages');
+    }, [firestore, event.id]);
+
+    const { data: messages, isLoading: isLoadingMessages } = useCollection<Omit<ChatMessage, 'id'>>(messagesCollectionQuery as Query<Omit<ChatMessage, 'id'>> | null);
+
+    const sortedMessages = useMemo(() => {
+        if (!messages) return [];
+        return messages
+            .filter(msg => msg.likes && msg.likes.length > 0)
+            .sort((a, b) => (b.likes?.length ?? 0) - (a.likes?.length ?? 0));
+    }, [messages]);
+
+    return (
+        <Dialog open={!!event} onOpenChange={(open) => !open && onClose()}>
+            <DialogContent className="h-full">
+                <DialogHeader>
+                    <DialogTitle>Classifica Chat: {event.name}</DialogTitle>
+                    <DialogDescription>
+                        I messaggi con più "mi piace" per questo evento.
+                    </DialogDescription>
+                </DialogHeader>
+                {isLoadingMessages ? (
+                    <div className="space-y-4">
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                    </div>
+                ) : sortedMessages.length > 0 ? (
+                    <ScrollArea className="flex-1 my-4 pr-4">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead className="w-[50px]">#</TableHead>
+                                    <TableHead>Messaggio</TableHead>
+                                    <TableHead>Autore</TableHead>
+                                    <TableHead className="text-right">
+                                        <div className="flex items-center justify-end gap-2">
+                                            <Heart className="h-4 w-4" />
+                                            <span>Likes</span>
+                                        </div>
+                                    </TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {sortedMessages.map((message, index) => (
+                                    <TableRow key={message.id}>
+                                        <TableCell className="font-bold">{index + 1}</TableCell>
+                                        <TableCell className="break-words max-w-xs">{message.text}</TableCell>
+                                        <TableCell>{message.displayName}</TableCell>
+                                        <TableCell className="text-right font-bold">{message.likes?.length ?? 0}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </ScrollArea>
+                ) : (
+                    <p className="text-center text-muted-foreground py-8">Nessun messaggio ha ricevuto "mi piace" in questa chat.</p>
+                )}
+                <DialogFooter>
+                    <Button variant="outline" onClick={onClose}>Chiudi</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 export default function AdminPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
@@ -460,6 +532,7 @@ export default function AdminPage() {
   const [isFormOpen, setFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | undefined>(undefined);
   const [viewingBookingsEvent, setViewingBookingsEvent] = useState<Event | undefined>(undefined);
+  const [viewingLeaderboardEvent, setViewingLeaderboardEvent] = useState<Event | undefined>(undefined);
   const [isMapsScriptLoaded, setMapsScriptLoaded] = useState(false);
 
   const eventsCollection = useMemoFirebase(() => {
@@ -476,8 +549,10 @@ export default function AdminPage() {
   }, [user, isUserLoading, router]);
 
   const handleLogout = async () => {
-    await auth.signOut();
-    router.push('/login');
+    if (auth) {
+        await auth.signOut();
+        router.push('/login');
+    }
   };
 
   const uploadImage = async (file: File): Promise<string> => {
@@ -638,10 +713,12 @@ export default function AdminPage() {
       />
       <div className="flex min-h-screen flex-col bg-background">
         <Header showInstallButton={false}>
-            <Button variant="ghost" onClick={handleLogout}>
-                <LogOut className="mr-2 h-4 w-4" />
-                Logout
-            </Button>
+            {auth && (
+                 <Button variant="ghost" onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Logout
+                </Button>
+            )}
         </Header>
         <main className="w-4/5 mx-auto flex-1 py-8">
           <TooltipProvider>
@@ -670,12 +747,18 @@ export default function AdminPage() {
                     <p className="text-sm text-muted-foreground">{event.displayDate}</p>
                     <p className="text-sm text-muted-foreground">{event.location}</p>
                     </CardContent>
-                    <CardFooter className="flex flex-wrap gap-2">
-                      <div className="flex w-full gap-2">
-                          <Button variant="outline" size="sm" onClick={() => setViewingBookingsEvent(event as Event)} className="flex-1">
+                    <CardFooter className="flex flex-col gap-2">
+                      <div className="flex w-full flex-wrap gap-2">
+                          <Button variant="outline" size="sm" onClick={() => setViewingBookingsEvent(event as Event)} className="flex-grow">
                               Prenotazioni
                           </Button>
-                          <Button variant="outline" size="sm" onClick={() => openEditForm(event as Event)} disabled={!isMapsScriptLoaded} className="flex-1">Modifica</Button>
+                          <Button variant="outline" size="sm" onClick={() => openEditForm(event as Event)} disabled={!isMapsScriptLoaded} className="flex-grow">Modifica</Button>
+                           {event.chatMode && event.chatMode !== 'none' && (
+                            <Button variant="outline" size="sm" onClick={() => setViewingLeaderboardEvent(event as Event)} className="flex-grow">
+                                <Trophy className="mr-2 h-4 w-4" />
+                                Classifica
+                            </Button>
+                            )}
                       </div>
                       <div className="w-full border-t pt-2 flex flex-col gap-2">
                           <Tooltip>
@@ -784,10 +867,15 @@ export default function AdminPage() {
                 onClose={() => setViewingBookingsEvent(undefined)}
             />
         )}
+        
+        {viewingLeaderboardEvent && (
+            <ChatLeaderboardModal
+                event={viewingLeaderboardEvent}
+                onClose={() => setViewingLeaderboardEvent(undefined)}
+            />
+        )}
         <Footer />
       </div>
     </>
   );
 }
-
-    
