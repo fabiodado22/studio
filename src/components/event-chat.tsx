@@ -2,13 +2,13 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useUser, useFirebase, useCollection, useMemoFirebase, addDocumentNonBlocking } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, Timestamp } from "firebase/firestore";
+import { collection, query, orderBy, serverTimestamp, Timestamp, doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { signInAnonymously } from "firebase/auth";
 import type { Event, ChatMessage } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { LoaderCircle, Send } from "lucide-react";
+import { LoaderCircle, Send, Heart } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback } from "./ui/avatar";
@@ -156,6 +156,32 @@ export function EventChat({ event }: EventChatProps) {
     setIsSending(false);
   };
 
+  const handleLike = async (messageId: string, currentLikes: string[]) => {
+    if (!firestore || !user) return;
+
+    const messageRef = doc(firestore, 'events', event.id, 'messages', messageId);
+    const userHasLiked = currentLikes.includes(user.uid);
+
+    try {
+        if (userHasLiked) {
+            await updateDoc(messageRef, {
+                likes: arrayRemove(user.uid)
+            });
+        } else {
+            await updateDoc(messageRef, {
+                likes: arrayUnion(user.uid)
+            });
+        }
+    } catch (error) {
+        console.error("Error updating likes:", error);
+        toast({
+            variant: "destructive",
+            title: "Errore",
+            description: "Impossibile aggiornare il like. Riprova."
+        });
+    }
+  };
+
   // Se l'utente non è ancora loggato (nemmeno anonimamente)
   if (isUserLoading || !user) {
     return <div className="flex items-center justify-center h-full"><LoaderCircle className="animate-spin" /></div>;
@@ -204,18 +230,29 @@ export function EventChat({ event }: EventChatProps) {
                 <LoaderCircle className="animate-spin text-muted-foreground" />
             </div>
           ) : messages && messages.length > 0 ? (
-            messages.map((msg) => (
-                <div key={msg.id} className={cn("flex items-start gap-3", msg.userId === user.uid ? "flex-row-reverse" : "")}>
-                    <UserAvatar name={msg.displayName} />
-                    <div className={cn(
-                        "p-3 rounded-lg max-w-[75%]",
-                        msg.userId === user.uid ? "bg-primary text-primary-foreground" : "bg-muted"
-                    )}>
-                        <p className="font-bold text-sm">{msg.displayName}</p>
-                        <p className="text-base">{msg.text}</p>
-                    </div>
-              </div>
-            ))
+            messages.map((msg) => {
+                const userHasLiked = msg.likes?.includes(user.uid) ?? false;
+                const likeCount = msg.likes?.length ?? 0;
+
+                return (
+                    <div key={msg.id} className={cn("flex items-start gap-3", msg.userId === user.uid ? "flex-row-reverse" : "")}>
+                        <UserAvatar name={msg.displayName} />
+                        <div className={cn(
+                            "p-3 rounded-lg max-w-[75%]",
+                            msg.userId === user.uid ? "bg-primary text-primary-foreground" : "bg-muted"
+                        )}>
+                            <p className="font-bold text-sm">{msg.displayName}</p>
+                            <p className="text-base break-words">{msg.text}</p>
+                            <div className="flex items-center gap-1 mt-2">
+                                <Button variant="ghost" size="icon" className="h-6 w-6 group" onClick={() => handleLike(msg.id, msg.likes || [])}>
+                                    <Heart className={cn("h-4 w-4 transition-colors text-muted-foreground group-hover:text-destructive", userHasLiked ? "fill-destructive text-destructive" : "")} />
+                                </Button>
+                                {likeCount > 0 && <span className="text-xs text-muted-foreground font-medium">{likeCount}</span>}
+                            </div>
+                        </div>
+                  </div>
+                );
+            })
           ) : (
             <div className="text-center text-muted-foreground py-8">
               <p>Nessun messaggio ancora. Inizia tu la conversazione!</p>
