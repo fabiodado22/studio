@@ -301,6 +301,7 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
                                     <SelectItem value="none">Disattivata</SelectItem>
                                     <SelectItem value="table">Chat per Tavolo</SelectItem>
                                     <SelectItem value="person">Chat per Persona</SelectItem>
+                                    <SelectItem value="anonymous">Chat Anonima</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -390,7 +391,7 @@ function BookingsModal({ event, onClose }: { event: Event, onClose: () => void }
 
     return (
         <Dialog open={!!event} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent>
+            <DialogContent className="h-full">
                 <DialogHeader>
                     <DialogTitle>Prenotazioni per: {event.name}</DialogTitle>
                     <DialogDescription>
@@ -759,7 +760,7 @@ export default function AdminPage() {
         </main>
         
         <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
-          <DialogContent>
+          <DialogContent className="h-full">
             <DialogHeader>
               <DialogTitle>{editingEvent ? "Modifica Evento" : "Aggiungi Nuovo Evento"}</DialogTitle>
               <DialogDescription>

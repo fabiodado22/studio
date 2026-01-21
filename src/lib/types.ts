@@ -1,7 +1,7 @@
 import { FieldValue } from "firebase/firestore";
 
 export type Recurrence = 'none' | 'weekly';
-export type ChatMode = 'none' | 'table' | 'person';
+export type ChatMode = 'none' | 'table' | 'person' | 'anonymous';
 
 export type Event = {
   id: string;

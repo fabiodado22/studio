@@ -75,8 +75,12 @@ export function EventChat({ event }: EventChatProps) {
     }
   }, [user, isUserLoading, auth, toast]);
 
-  // Controlla se l'utente ha già un displayName in localStorage
+  // Controlla se l'utente ha già un displayName, o se la chat è anonima
   useEffect(() => {
+      if (event.chatMode === 'anonymous') {
+        setDisplayName("Anonimo");
+        return;
+      }
       if (user) {
           const nameKey = `chat-displayName-${event.id}-${user.uid}`;
           const nameTimestampKey = `chat-nameTimestamp-${event.id}-${user.uid}`;
@@ -113,6 +117,7 @@ export function EventChat({ event }: EventChatProps) {
     }
   }, [messages]);
 
+  // Gestisce l'ingresso in chat quando non è anonima
   const handleJoinChat = (e: React.FormEvent) => {
     e.preventDefault();
     const form = e.target as HTMLFormElement;
@@ -156,7 +161,7 @@ export function EventChat({ event }: EventChatProps) {
     return <div className="flex items-center justify-center h-full"><LoaderCircle className="animate-spin" /></div>;
   }
   
-  // Se l'utente non ha ancora impostato un nome per questa chat
+  // Se l'utente non ha ancora impostato un nome per questa chat (e la chat non è anonima)
   if (!displayName) {
     const placeholder = event.chatMode === 'table' ? "Nome del tuo tavolo" : "Il tuo nome";
     const title = event.chatMode === 'table' ? "Entra nella chat del tavolo" : "Entra nella chat";
@@ -183,7 +188,13 @@ export function EventChat({ event }: EventChatProps) {
     <>
       <DialogHeader>
         <DialogTitle>{event.name} - Chat</DialogTitle>
-        <DialogDescription>Sei in chat come: <span className="font-bold">{displayName}</span></DialogDescription>
+        <DialogDescription>
+            {event.chatMode === 'anonymous' 
+                ? "Stai partecipando in modo anonimo." 
+                : `Sei in chat come: `
+            }
+            {event.chatMode !== 'anonymous' && <span className="font-bold">{displayName}</span>}
+        </DialogDescription>
       </DialogHeader>
       
       <ScrollArea className="flex-1 my-4 pr-4" ref={scrollAreaRef}>
