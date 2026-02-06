@@ -3,10 +3,10 @@
 import * as React from "react"
 import { format, set, startOfMonth, isValid, addYears } from "date-fns"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { DayPicker } from "react-day-picker"
+import { DayPicker, type DayPickerProps } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import {
   Select,
   SelectContent,
@@ -103,6 +103,23 @@ function Calendar({
     props.onMonthChange?.(newMonth);
   };
   
+  const components: DayPickerProps['components'] = {
+    IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
+    IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
+    ...props.components,
+  };
+
+  if (props.captionLayout === "dropdown-buttons" && props.fromYear && props.toYear) {
+    components.Caption = (captionProps) => (
+      <CustomCaption
+        displayMonth={captionProps.displayMonth}
+        fromYear={props.fromYear!}
+        toYear={props.toYear!}
+        onMonthChange={handleMonthChange}
+      />
+    );
+  }
+  
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
@@ -113,7 +130,7 @@ function Calendar({
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
         month: "space-y-4",
         caption: "flex justify-center pt-1 relative items-center",
-        caption_label: "text-sm font-medium hidden",
+        caption_label: "text-sm font-medium",
         caption_dropdowns: "flex gap-1",
         nav: "space-x-1 flex items-center",
         nav_button: cn(
@@ -144,30 +161,7 @@ function Calendar({
         day_hidden: "invisible",
         ...classNames,
       }}
-      components={{
-        IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
-        IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
-        Caption: (captionProps) => {
-          const { fromYear, toYear } = props
-          if (props.captionLayout === "dropdown-buttons" && fromYear && toYear) {
-            return (
-              <CustomCaption
-                displayMonth={captionProps.displayMonth}
-                fromYear={fromYear}
-                toYear={toYear}
-                onMonthChange={handleMonthChange}
-              />
-            )
-          }
-          // Fallback to default caption if props are not provided
-          const { CaptionLabel } = require("react-day-picker") as typeof import("react-day-picker");
-          return (
-            <div className="flex justify-center items-center relative">
-              <CaptionLabel {...captionProps} />
-            </div>
-          );
-        },
-      }}
+      components={components}
       {...props}
     />
   )
