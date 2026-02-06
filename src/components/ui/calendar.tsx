@@ -1,84 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { format, set, startOfMonth, isValid, addYears } from "date-fns"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { DayPicker, type DayPickerProps } from "react-day-picker"
+import { DayPicker } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-
-function CustomCaption(props: {
-  displayMonth: Date
-  fromYear: number
-  toYear: number
-  onMonthChange: (month: Date) => void
-}) {
-  const { displayMonth, fromYear, toYear, onMonthChange } = props
-
-  const handleMonthChange = (monthIndex: string) => {
-    const newMonth = Number(monthIndex)
-    const newDate = set(displayMonth, { month: newMonth })
-    onMonthChange(newDate)
-  }
-
-  const handleYearChange = (yearValue: string) => {
-    const newYear = Number(yearValue)
-    const newDate = set(displayMonth, { year: newYear })
-    onMonthChange(newDate)
-  }
-
-  const months = Array.from({ length: 12 }, (_, i) => ({
-    value: i,
-    label: format(set(new Date(), { month: i }), "MMMM"),
-  }))
-  const years = Array.from(
-    { length: toYear - fromYear + 1 },
-    (_, i) => fromYear + i
-  )
-
-  return (
-    <div className="flex justify-center items-center gap-1">
-      <Select
-        value={displayMonth.getMonth().toString()}
-        onValueChange={handleMonthChange}
-      >
-        <SelectTrigger className="w-[120px]">
-          <SelectValue placeholder="Seleziona un mese" />
-        </SelectTrigger>
-        <SelectContent>
-          {months.map((month) => (
-            <SelectItem key={month.value} value={month.value.toString()}>
-              {month.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <Select
-        value={displayMonth.getFullYear().toString()}
-        onValueChange={handleYearChange}
-      >
-        <SelectTrigger className="w-[80px]">
-          <SelectValue placeholder="Seleziona un anno" />
-        </SelectTrigger>
-        <SelectContent>
-          {years.map((year) => (
-            <SelectItem key={year} value={year.toString()}>
-              {year}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  )
-}
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>
 
@@ -88,50 +15,16 @@ function Calendar({
   showOutsideDays = true,
   ...props
 }: CalendarProps) {
-  const [month, setMonth] = React.useState(
-    props.defaultMonth || (props.selected && isValid(props.selected as Date) ? startOfMonth(props.selected as Date) : startOfMonth(new Date()))
-  );
-
-  React.useEffect(() => {
-    if (props.selected && isValid(props.selected as Date)) {
-      setMonth(startOfMonth(props.selected as Date));
-    }
-  }, [props.selected]);
-
-  const handleMonthChange = (newMonth: Date) => {
-    setMonth(newMonth);
-    props.onMonthChange?.(newMonth);
-  };
-  
-  const components: DayPickerProps['components'] = {
-    IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
-    IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
-    ...props.components,
-  };
-
-  if (props.captionLayout === "dropdown-buttons" && props.fromYear && props.toYear) {
-    components.Caption = (captionProps) => (
-      <CustomCaption
-        displayMonth={captionProps.displayMonth}
-        fromYear={props.fromYear!}
-        toYear={props.toYear!}
-        onMonthChange={handleMonthChange}
-      />
-    );
-  }
-  
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn("p-3", className)}
-      month={month}
-      onMonthChange={handleMonthChange}
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
         month: "space-y-4",
         caption: "flex justify-center pt-1 relative items-center",
         caption_label: "text-sm font-medium",
-        caption_dropdowns: "flex gap-1",
+        caption_dropdowns: "flex justify-center gap-1",
         nav: "space-x-1 flex items-center",
         nav_button: cn(
           buttonVariants({ variant: "outline" }),
@@ -161,7 +54,10 @@ function Calendar({
         day_hidden: "invisible",
         ...classNames,
       }}
-      components={components}
+      components={{
+        IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
+        IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
+      }}
       {...props}
     />
   )
