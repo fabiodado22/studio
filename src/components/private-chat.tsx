@@ -6,7 +6,6 @@ import { collection, query, serverTimestamp, orderBy, doc, setDoc, getDoc } from
 import type { PrivateChatMessage } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { LoaderCircle, Send } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Avatar, AvatarFallback } from './ui/avatar';
@@ -167,13 +166,6 @@ export function PrivateChatView({ eventId, otherUser }: PrivateChatViewProps) {
 
   return (
     <>
-      <DialogHeader>
-        <DialogTitle>Chat con {otherUser.name}</DialogTitle>
-        <DialogDescription>
-            Questa è una conversazione privata.
-        </DialogDescription>
-      </DialogHeader>
-
       <ScrollArea className="flex-1 my-4 pr-4" ref={scrollAreaRef}>
         <div className="flex flex-col gap-4 p-1">
           {isLoadingMessages ? (

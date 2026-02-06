@@ -5,7 +5,7 @@ import { Header } from "@/components/header";
 import { Hero } from "@/components/hero";
 import { EventList } from "@/components/event-list";
 import { Footer } from "@/components/footer";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { BookingForm } from "@/components/booking-form";
 import { EventChat } from "@/components/event-chat";
 import { PrivateChatView } from "@/components/private-chat";
@@ -77,10 +77,18 @@ export default function Home() {
       <Dialog open={!!selectedPrivateChat} onOpenChange={(open) => !open && handleCloseForms()}>
         <DialogContent className="flex flex-col">
           {selectedPrivateChat && (
-            <PrivateChatView
-              eventId={selectedPrivateChat.eventId}
-              otherUser={selectedPrivateChat.otherUser}
-            />
+            <>
+              <DialogHeader>
+                <DialogTitle>Chat con {selectedPrivateChat.otherUser.name}</DialogTitle>
+                <DialogDescription>
+                  Questa è una conversazione privata.
+                </DialogDescription>
+              </DialogHeader>
+              <PrivateChatView
+                eventId={selectedPrivateChat.eventId}
+                otherUser={selectedPrivateChat.otherUser}
+              />
+            </>
           )}
         </DialogContent>
       </Dialog>
