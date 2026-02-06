@@ -12,6 +12,7 @@ import { useFirestore, addDocumentNonBlocking } from "@/firebase";
 import { collection, serverTimestamp } from "firebase/firestore";
 import { LoaderCircle, Instagram } from "lucide-react";
 import { NotificationBell } from "./notification-bell";
+import { useState, useEffect } from "react";
 
 const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg
@@ -36,6 +37,11 @@ type NewsletterFormData = z.infer<typeof newsletterSchema>;
 export function Footer() {
   const { toast } = useToast();
   const firestore = useFirestore();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const form = useForm<NewsletterFormData>({
     resolver: zodResolver(newsletterSchema),
@@ -82,29 +88,33 @@ export function Footer() {
           <h3 className="text-xl font-bold">Iscriviti alla nostra Newsletter</h3>
           <p className="text-muted-foreground">Rimani aggiornato sui nostri prossimi eventi.</p>
         </div>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex w-full max-w-sm items-start space-x-2">
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem className="flex-1">
-                  <FormControl>
-                    <Input type="email" placeholder="La tua email" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" disabled={form.formState.isSubmitting} className="bg-primary text-primary-foreground hover:bg-primary/90">
-              {form.formState.isSubmitting ? (
-                <LoaderCircle className="animate-spin" />
-              ) : (
-                "Iscriviti"
-              )}
-            </Button>
-          </form>
-        </Form>
+        {isClient ? (
+            <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="flex w-full max-w-sm items-start space-x-2">
+                <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                    <FormItem className="flex-1">
+                    <FormControl>
+                        <Input type="email" placeholder="La tua email" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <Button type="submit" disabled={form.formState.isSubmitting} className="bg-primary text-primary-foreground hover:bg-primary/90">
+                {form.formState.isSubmitting ? (
+                    <LoaderCircle className="animate-spin" />
+                ) : (
+                    "Iscriviti"
+                )}
+                </Button>
+            </form>
+            </Form>
+        ) : (
+            <div className="flex w-full max-w-sm items-start space-x-2 h-10" />
+        )}
         
         <div className="flex flex-col items-center gap-4">
             <div className="flex items-center gap-4">
