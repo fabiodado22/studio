@@ -5,7 +5,7 @@ import { FirebaseApp } from 'firebase/app';
 import { Firestore } from 'firebase/firestore';
 import { Auth, User, onAuthStateChanged } from 'firebase/auth';
 import { FirebaseStorage } from 'firebase/storage';
-import { Messaging } from 'firebase/messaging';
+import { Messaging, getMessaging, isSupported } from 'firebase/messaging';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
 
 interface FirebaseProviderProps {
@@ -14,7 +14,6 @@ interface FirebaseProviderProps {
   firestore: Firestore;
   auth: Auth;
   storage: FirebaseStorage;
-  messaging: Messaging | null;
 }
 
 // Internal state for user authentication
@@ -69,13 +68,14 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   firestore,
   auth,
   storage,
-  messaging,
 }) => {
   const [userAuthState, setUserAuthState] = useState<UserAuthState>({
     user: null,
     isUserLoading: true, // Start loading until first auth event
     userError: null,
   });
+
+  const [messaging, setMessaging] = useState<Messaging | null>(null);
 
   // Effect to subscribe to Firebase auth state changes
   useEffect(() => {
@@ -98,6 +98,23 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     );
     return () => unsubscribe(); // Cleanup
   }, [auth]); // Depends on the auth instance
+
+  // Effect to initialize Messaging if supported
+  useEffect(() => {
+    if (firebaseApp && typeof window !== 'undefined') {
+      isSupported().then(supported => {
+        if (supported) {
+          setMessaging(getMessaging(firebaseApp));
+        } else {
+          console.log("Firebase Messaging is not supported in this browser.");
+          setMessaging(null);
+        }
+      }).catch(err => {
+        console.error("Error during Firebase Messaging support check:", err);
+        setMessaging(null);
+      });
+    }
+  }, [firebaseApp]);
 
   // Memoize the context value
   const contextValue = useMemo((): FirebaseContextState => {
