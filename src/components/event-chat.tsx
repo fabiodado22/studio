@@ -16,10 +16,11 @@ import { cn } from "@/lib/utils";
 
 interface EventChatProps {
   event: Event;
+  onOpenPrivateChat: (otherUser: { id: string; name: string }) => void;
 }
 
 // Genera un avatar colorato in base all'ID utente
-const UserAvatar = ({ name }: { name: string }) => {
+const UserAvatar = ({ name, onClick }: { name: string; onClick?: () => void }) => {
     const getInitials = (name: string) => {
         return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
     }
@@ -32,17 +33,23 @@ const UserAvatar = ({ name }: { name: string }) => {
         return `hsl(${h}, 60%, 80%)`;
     }
 
-    return (
-        <Avatar>
+    const avatarContent = (
+        <Avatar className={cn(onClick && "cursor-pointer")}>
             <AvatarFallback style={{ backgroundColor: getAvatarColor(name) }}>
                 {getInitials(name)}
             </AvatarFallback>
         </Avatar>
     );
+    
+    if (onClick) {
+        return <button onClick={onClick}>{avatarContent}</button>;
+    }
+
+    return avatarContent;
 };
 
 
-export function EventChat({ event }: EventChatProps) {
+export function EventChat({ event, onOpenPrivateChat }: EventChatProps) {
   const { user, isUserLoading } = useUser();
   const { firestore, auth } = useFirebase();
   const { toast } = useToast();
@@ -236,7 +243,10 @@ export function EventChat({ event }: EventChatProps) {
 
                 return (
                     <div key={msg.id} className={cn("flex items-start gap-3", msg.userId === user.uid ? "flex-row-reverse" : "")}>
-                        <UserAvatar name={msg.displayName} />
+                        <UserAvatar 
+                            name={msg.displayName} 
+                            onClick={msg.userId !== user.uid ? () => onOpenPrivateChat({ id: msg.userId, name: msg.displayName }) : undefined}
+                        />
                         <div className={cn(
                             "p-3 rounded-lg max-w-[75%]",
                             msg.userId === user.uid ? "bg-primary text-primary-foreground" : "bg-muted"

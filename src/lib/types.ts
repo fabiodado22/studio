@@ -44,3 +44,23 @@ export type ChatMessage = {
     createdAt: any;
     likes?: string[];
 };
+
+export type PrivateChat = {
+  id: string;
+  participants: string[];
+  participantNames: { [key: string]: string };
+  lastMessage?: {
+    text: string;
+    senderId: string;
+    timestamp: FieldValue;
+  };
+  createdAt: FieldValue;
+};
+
+export type PrivateChatMessage = {
+  id: string;
+  chatId: string;
+  senderId: string;
+  text: string;
+  createdAt: any; // Firestore server timestamp
+};

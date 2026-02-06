@@ -8,11 +8,13 @@ import { Footer } from "@/components/footer";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { BookingForm } from "@/components/booking-form";
 import { EventChat } from "@/components/event-chat";
+import { PrivateChatView } from "@/components/private-chat";
 import type { Event } from "@/lib/types";
 
 export default function Home() {
   const [selectedEventForBooking, setSelectedEventForBooking] = useState<Event | null>(null);
   const [selectedEventForChat, setSelectedEventForChat] = useState<Event | null>(null);
+  const [selectedPrivateChat, setSelectedPrivateChat] = useState<{ otherUser: { id: string; name: string }, eventId: string } | null>(null);
 
   const handleBookNow = (event: Event) => {
     setSelectedEventForBooking(event);
@@ -22,9 +24,17 @@ export default function Home() {
     setSelectedEventForChat(event);
   }
 
+  const handleOpenPrivateChat = (otherUser: { id: string; name: string }) => {
+    if (selectedEventForChat) {
+        setSelectedPrivateChat({ otherUser, eventId: selectedEventForChat.id });
+        setSelectedEventForChat(null); // Close the public chat
+    }
+  };
+
   const handleCloseForms = () => {
     setSelectedEventForBooking(null);
     setSelectedEventForChat(null);
+    setSelectedPrivateChat(null);
   };
 
   return (
@@ -58,7 +68,19 @@ export default function Home() {
       <Dialog open={!!selectedEventForChat} onOpenChange={(open) => !open && handleCloseForms()}>
         <DialogContent className="flex flex-col">
           {selectedEventForChat && (
-              <EventChat event={selectedEventForChat} />
+              <EventChat event={selectedEventForChat} onOpenPrivateChat={handleOpenPrivateChat} />
+          )}
+        </DialogContent>
+      </Dialog>
+      
+      {/* Private Chat Dialog */}
+      <Dialog open={!!selectedPrivateChat} onOpenChange={(open) => !open && handleCloseForms()}>
+        <DialogContent className="flex flex-col">
+          {selectedPrivateChat && (
+            <PrivateChatView
+              eventId={selectedPrivateChat.eventId}
+              otherUser={selectedPrivateChat.otherUser}
+            />
           )}
         </DialogContent>
       </Dialog>

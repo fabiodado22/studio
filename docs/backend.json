@@ -71,7 +71,7 @@
         "chatMode": {
             "type": "string",
             "description": "Defines the chat mode for the event.",
-            "enum": ["table", "person", "none"],
+            "enum": ["table", "person", "anonymous", "none"],
             "default": "none"
         }
       },
@@ -223,6 +223,75 @@
         "text",
         "createdAt"
       ]
+    },
+    "PrivateChat": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Private Chat",
+      "type": "object",
+      "description": "Represents a private chat session between two users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the private chat, composed of the two participant UIDs."
+        },
+        "participants": {
+          "type": "array",
+          "description": "An array containing the two sorted user IDs of the participants.",
+          "items": { "type": "string" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "participantNames": {
+            "type": "object",
+            "description": "A map of user IDs to their display names in the chat.",
+            "additionalProperties": { "type": "string" }
+        },
+        "lastMessage": {
+          "type": "object",
+          "description": "The last message sent in the chat, for display in chat lists.",
+          "properties": {
+            "text": { "type": "string" },
+            "senderId": { "type": "string" },
+            "timestamp": { "type": "string", "format": "date-time" }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the chat was created."
+        }
+      },
+      "required": ["id", "participants", "participantNames", "createdAt"]
+    },
+    "PrivateChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Private Chat Message",
+      "type": "object",
+      "description": "Represents a single message in a private chat.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the message."
+        },
+        "chatId": {
+          "type": "string",
+          "description": "The ID of the private chat this message belongs to."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "The ID of the user who sent the message."
+        },
+        "text": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the message was sent."
+        }
+      },
+      "required": ["id", "chatId", "senderId", "text", "createdAt"]
     }
   },
   "auth": {
@@ -303,8 +372,29 @@
             }
           ]
         }
+      },
+      {
+        "path": "/privateChats/{chatId}",
+        "definition": {
+          "entityName": "PrivateChat",
+          "schema": { "$ref": "#/backend/entities/PrivateChat" },
+          "description": "Stores metadata for private chat sessions between two users. The chatId is a composite key of the two participant UIDs.",
+          "params": [{ "name": "chatId", "description": "Composite ID of participant UIDs." }]
+        }
+      },
+      {
+        "path": "/privateChats/{chatId}/messages/{messageId}",
+        "definition": {
+          "entityName": "PrivateChatMessage",
+          "schema": { "$ref": "#/backend/entities/PrivateChatMessage" },
+          "description": "Stores messages for a specific private chat.",
+          "params": [
+            { "name": "chatId", "description": "The unique identifier for the private chat." },
+            { "name": "messageId", "description": "The unique identifier for the message." }
+          ]
+        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the Eventastic application's requirements for managing events and bookings. It emphasizes authorization independence and clear data segregation. Events are stored in a top-level `/events` collection, allowing for easy listing and querying. Bookings are stored in a subcollection `/events/{eventId}/bookings`, which establishes a clear relationship between events and their respective bookings. Each booking document denormalizes event metadata for authorization independence, enabling secure rules without `get()` calls. The `newsletterSubscriptions` collection is added to store emails, with open write access for easy public sign-ups. A `messages` subcollection is added under events to support real-time chat functionality, allowing any authenticated user (including anonymous) to read and write messages within a specific event context."
+    "reasoning": "The Firestore structure is designed to support the Eventastic application's requirements for managing events and bookings. It emphasizes authorization independence and clear data segregation. Events are stored in a top-level `/events` collection, allowing for easy listing and querying. Bookings are stored in a subcollection `/events/{eventId}/bookings`, which establishes a clear relationship between events and their respective bookings. Each booking document denormalizes event metadata for authorization independence, enabling secure rules without `get()` calls. The `newsletterSubscriptions` collection is added to store emails, with open write access for easy public sign-ups. A `messages` subcollection is added under events to support real-time chat functionality, allowing any authenticated user (including anonymous) to read and write messages within a specific event context. A `/privateChats` collection is added to manage private conversations, using a deterministic `chatId` for efficient lookups and a subcollection for messages."
   }
 }
