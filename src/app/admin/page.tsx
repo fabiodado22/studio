@@ -166,7 +166,6 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
                     mode="single"
                     selected={field.value}
                     onSelect={field.onChange}
-                    initialFocus
                     defaultMonth={field.value || new Date()}
                     captionLayout="dropdown-buttons"
                     fromYear={new Date().getFullYear() - 5}
