@@ -168,6 +168,9 @@ function EventForm({ event, onSave, onCancel }: { event?: Event, onSave: (data: 
                     onSelect={field.onChange}
                     initialFocus
                     defaultMonth={field.value || new Date()}
+                    captionLayout="dropdown-buttons"
+                    fromYear={new Date().getFullYear() - 5}
+                    toYear={new Date().getFullYear() + 5}
                 />
                 </PopoverContent>
             </Popover>
