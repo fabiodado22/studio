@@ -58,6 +58,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="it" className={`${inter.variable} ${spaceGrotesk.variable} dark`} style={{ colorScheme: 'dark' }} suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
+      </head>
       <body className="font-body antialiased">
         <Script 
           src="https://www.googletagmanager.com/gtag/js?id=G-CCFJL0K527"

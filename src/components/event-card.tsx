@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,8 @@ export function EventCard({ event, onBookNow, onOpenChat, priority }: EventCardP
           fill
           className="object-cover"
           priority={priority}
+          // @ts-ignore - fetchPriority is supported in recent React versions but might not be in the current types
+          fetchPriority={priority ? "high" : "auto"}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
       </div>

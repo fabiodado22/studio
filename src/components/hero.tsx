@@ -1,6 +1,7 @@
+
 export function Hero() {
   return (
-    <section className="w-full py-20 md:py-32 lg:py-40">
+    <section className="w-full py-12 md:py-20 lg:py-24">
       <div className="container px-4 md:px-6">
         <div className="flex flex-col items-center space-y-4 text-center">
           <div className="space-y-2">
