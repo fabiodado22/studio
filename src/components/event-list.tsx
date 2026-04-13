@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { EventCard } from "./event-card";
@@ -12,6 +12,9 @@ interface EventListProps {
   onBookNow: (event: Event) => void;
   onOpenChat: (event: Event) => void;
 }
+
+// Memoizzazione della lista per evitare re-render costosi
+const MemoizedEventCard = React.memo(EventCard);
 
 export function EventList({ onBookNow, onOpenChat }: EventListProps) {
   const firestore = useFirestore();
@@ -54,13 +57,10 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
         };
       })
       .filter(event => {
-        const eventDate = new Date(event.dateObj);
-        const endDateTime = getEndDateTime(event, eventDate);
+        const endDateTime = getEndDateTime(event, event.dateObj);
         return endDateTime.getTime() >= now.getTime();
       })
-      .sort((a, b) => {
-        return a.dateObj.getTime() - b.dateObj.getTime();
-      });
+      .sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime());
   }, [events]);
 
 
@@ -69,9 +69,7 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
       <section id="events" className="w-full py-12 md:py-24 lg:py-32 bg-background/50">
         <div className="px-4 md:px-6">
           <div className="grid gap-6 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-            <Skeleton className="h-[500px] w-full" />
-            <Skeleton className="h-[500px] w-full" />
-            <Skeleton className="h-[500px] w-full" />
+            {[1,2,3].map(i => <Skeleton key={i} className="h-[500px] w-full" />)}
           </div>
         </div>
       </section>
@@ -84,12 +82,17 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
         {sortedEvents.length > 0 ? (
           <div className="grid gap-6 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
             {sortedEvents.map((event) => (
-              <EventCard key={`${event.id}-${event.date}`} event={event as Event} onBookNow={onBookNow} onOpenChat={onOpenChat} />
+              <MemoizedEventCard 
+                key={`${event.id}-${event.date}`} 
+                event={event as Event} 
+                onBookNow={onBookNow} 
+                onOpenChat={onOpenChat} 
+              />
             ))}
           </div>
         ) : (
           <div className="text-center text-muted-foreground py-16">
-            <p>Nessun evento futuro in programma al momento. Torna a trovarci!</p>
+            <p>Nessun evento futuro in programma al momento.</p>
           </div>
         )}
       </div>
