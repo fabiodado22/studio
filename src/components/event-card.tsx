@@ -12,9 +12,10 @@ interface EventCardProps {
   event: Event;
   onBookNow: (event: Event) => void;
   onOpenChat: (event: Event) => void;
+  priority?: boolean;
 }
 
-export function EventCard({ event, onBookNow, onOpenChat }: EventCardProps) {
+export function EventCard({ event, onBookNow, onOpenChat, priority }: EventCardProps) {
     const mapsQuery = encodeURIComponent(event.location);
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
     const displayDate = `${format(parseISO(event.date), "PPP", { locale: it })}, ${event.startTime} - ${event.endTime}`;
@@ -28,6 +29,8 @@ export function EventCard({ event, onBookNow, onOpenChat }: EventCardProps) {
           alt={event.name}
           fill
           className="object-cover"
+          priority={priority}
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
       </div>
       <CardHeader>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useMemo } from 'react';
@@ -86,12 +85,13 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
         </div>
         {sortedEvents.length > 0 ? (
           <div className="grid gap-6 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-            {sortedEvents.map((event) => (
+            {sortedEvents.map((event, index) => (
               <MemoizedEventCard 
                 key={`${event.id}-${event.date}`} 
                 event={event as Event} 
                 onBookNow={onBookNow} 
                 onOpenChat={onOpenChat} 
+                priority={index === 0}
               />
             ))}
           </div>
