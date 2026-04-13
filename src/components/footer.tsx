@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -87,33 +88,39 @@ export function Footer() {
           <h3 className="text-xl font-bold">Iscriviti alla nostra Newsletter</h3>
           <p className="text-muted-foreground">Rimani aggiornato sui prossimi eventi a Fano e dintorni.</p>
         </div>
-        {isClient ? (
-            <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="flex w-full max-w-sm items-start space-x-2">
-                <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                    <FormItem className="flex-1">
-                    <FormControl>
-                        <Input type="email" placeholder="La tua email" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <Button type="submit" disabled={form.formState.isSubmitting} className="bg-primary text-primary-foreground hover:bg-primary/90">
-                {form.formState.isSubmitting ? (
-                    <LoaderCircle className="animate-spin" />
-                ) : (
-                    "Iscriviti"
-                )}
-                </Button>
-            </form>
-            </Form>
-        ) : (
-            <div className="flex w-full max-w-sm items-start space-x-2 h-10" />
-        )}
+        
+        <div className="flex w-full max-w-sm flex-col min-h-[60px]">
+          {isClient ? (
+              <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="flex w-full items-start space-x-2">
+                  <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                      <FormItem className="flex-1">
+                      <FormControl>
+                          <Input type="email" placeholder="La tua email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+                  />
+                  <Button type="submit" disabled={form.formState.isSubmitting} className="bg-primary text-primary-foreground hover:bg-primary/90">
+                  {form.formState.isSubmitting ? (
+                      <LoaderCircle className="animate-spin" />
+                  ) : (
+                      "Iscriviti"
+                  )}
+                  </Button>
+              </form>
+              </Form>
+          ) : (
+              <div className="flex w-full items-start space-x-2">
+                  <Input disabled placeholder="La tua email" className="flex-1" />
+                  <Button disabled className="bg-primary/50">Iscriviti</Button>
+              </div>
+          )}
+        </div>
         
         <div className="max-w-md text-center">
             <p className="text-xs text-muted-foreground leading-relaxed">
