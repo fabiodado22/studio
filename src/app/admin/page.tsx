@@ -714,7 +714,7 @@ export default function AdminPage() {
         onLoad={() => setMapsScriptLoaded(true)}
       />
       <div className="flex min-h-screen flex-col bg-background">
-        <Header showInstallButton={false}>
+        <Header>
             {auth && (
                  <Button variant="ghost" onClick={handleLogout}>
                     <LogOut className="mr-2 h-4 w-4" />
