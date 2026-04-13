@@ -5,7 +5,6 @@ import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, Auth } from 'firebase/auth';
 import { getFirestore, Firestore } from 'firebase/firestore';
 import { getStorage, FirebaseStorage } from 'firebase/storage';
-import { type Messaging } from 'firebase/messaging';
 
 // --- Type Definitions ---
 interface FirebaseServices {
@@ -13,7 +12,6 @@ interface FirebaseServices {
   auth: Auth;
   firestore: Firestore;
   storage: FirebaseStorage;
-  messaging: Messaging | null; // Messaging can be unavailable
 }
 
 // --- Singleton for Firebase Services ---
@@ -55,17 +53,12 @@ export function initializeFirebase(): FirebaseServices {
   const firestore = getFirestore(app);
   const storage = getStorage(app);
 
-  // NOTE: Messaging is NOT initialized here anymore.
-  // It will be initialized asynchronously in FirebaseProvider to check for browser support.
-  const messaging: Messaging | null = null;
-
   // Store services in the singleton
   firebaseServices = {
     firebaseApp: app,
     auth,
     firestore,
     storage,
-    messaging,
   };
 
   return firebaseServices;
