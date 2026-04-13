@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useMemo } from 'react';
@@ -79,6 +80,10 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
   return (
     <section id="events" className="w-full py-12 md:py-24 lg:py-32 bg-background/50">
       <div className="px-4 md:px-6">
+        <div className="flex flex-col items-center mb-12 text-center">
+            <h2 className="text-3xl font-bold font-headline text-primary mb-4">Eventi in Programma a Fano</h2>
+            <div className="h-1.5 w-24 bg-accent rounded-full"></div>
+        </div>
         {sortedEvents.length > 0 ? (
           <div className="grid gap-6 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
             {sortedEvents.map((event) => (
