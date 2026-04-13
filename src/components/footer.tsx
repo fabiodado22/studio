@@ -83,10 +83,10 @@ export function Footer() {
 
   return (
     <footer className="py-8 md:py-12 mt-auto border-t">
-      <div className="container mx-auto flex flex-col items-center justify-center gap-8">
+      <div className="container mx-auto flex flex-col items-center justify-center gap-8 px-4">
         <div className="flex flex-col items-center space-y-2 text-center">
           <h3 className="text-xl font-bold">Iscriviti alla nostra Newsletter</h3>
-          <p className="text-muted-foreground">Rimani aggiornato sui nostri prossimi eventi.</p>
+          <p className="text-muted-foreground">Rimani aggiornato sui prossimi eventi a Fano e dintorni.</p>
         </div>
         {isClient ? (
             <Form {...form}>
@@ -116,6 +116,12 @@ export function Footer() {
             <div className="flex w-full max-w-sm items-start space-x-2 h-10" />
         )}
         
+        <div className="max-w-md text-center">
+            <p className="text-xs text-muted-foreground leading-relaxed">
+                FAN EVENTI è la tua guida definitiva per scoprire <strong>cosa fare a Fano</strong>. Dai concerti dal vivo agli aperitivi in spiaggia, gestiamo le tue prenotazioni per rendere ogni tua serata speciale. Non perdere i migliori <strong>eventi a Fano</strong>.
+            </p>
+        </div>
+
         <div className="flex flex-col items-center gap-4">
             <div className="flex items-center gap-4">
                 <Link href="https://www.instagram.com/faneventi/" target="_blank" aria-label="Instagram" className="text-foreground/80 hover:text-primary transition-colors">
@@ -129,7 +135,7 @@ export function Footer() {
         </div>
 
         <p className="text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} FAN EVENTI. All rights reserved.
+          © {new Date().getFullYear()} FAN EVENTI - Il punto di riferimento per gli <strong>eventi Fano</strong>.
         </p>
       </div>
     </footer>

@@ -5,9 +5,23 @@ import { FirebaseClientProvider } from '@/firebase';
 import Script from 'next/script';
 
 export const metadata: Metadata = {
-  title: 'FAN EVENTI',
-  description: 'Prenota il tuo evento',
-  manifest: '/manifest.json', // Assicurati che il manifest sia ancora necessario/voluto
+  title: 'FAN EVENTI | Eventi a Fano e Dintorni',
+  description: 'Scopri i migliori eventi a Fano. Prenota il tuo posto per serate, aperitivi e concerti. La tua guida alla movida di Fano.',
+  keywords: ['eventi a Fano', 'Fano eventi', 'cosa fare a Fano', 'movida Fano', 'prenotazione tavoli Fano', 'aperitivi Fano'],
+  manifest: '/manifest.json',
+  openGraph: {
+    title: 'FAN EVENTI | Il Punto di Riferimento per gli Eventi a Fano',
+    description: 'Rimani aggiornato su tutti gli eventi a Fano. Prenotazioni facili e veloci.',
+    url: 'https://faneventi.it',
+    siteName: 'FAN EVENTI',
+    locale: 'it_IT',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'FAN EVENTI | Eventi a Fano',
+    description: 'Tutti gli eventi di Fano in un unico posto.',
+  },
 };
 
 export const viewport: Viewport = {
@@ -23,13 +37,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" style={{ colorScheme: 'dark' }} suppressHydrationWarning>
+    <html lang="it" className="dark" style={{ colorScheme: 'dark' }} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet" />
-        
       </head>
       <body className="font-body antialiased">
         <Script async src="https://www.googletagmanager.com/gtag/js?id=G-CCFJL0K527"></Script>

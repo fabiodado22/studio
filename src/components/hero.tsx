@@ -5,10 +5,10 @@ export function Hero() {
         <div className="flex flex-col items-center space-y-4 text-center">
           <div className="space-y-2">
             <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl font-headline text-primary">
-              Prenotati nei nostri eventi
+              I Migliori Eventi a Fano
             </h1>
             <p className="mx-auto max-w-[700px] text-foreground/80 md:text-xl">
-              Prenota ora e assicurati un posto in prima fila per un'esperienza indimenticabile.
+              Scopri la movida fanese. Prenota ora e assicurati un posto in prima fila per un'esperienza indimenticabile a Fano.
             </p>
           </div>
         </div>
