@@ -1,3 +1,4 @@
+
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
@@ -8,7 +9,6 @@ export const metadata: Metadata = {
   title: 'FAN EVENTI | Eventi a Fano e Dintorni',
   description: 'Scopri i migliori eventi a Fano. Prenota il tuo posto per serate, aperitivi e concerti. La tua guida definitiva alla movida di Fano. Trova cosa fare a Fano stasera.',
   keywords: ['eventi a Fano', 'Fano eventi', 'cosa fare a Fano', 'movida Fano', 'prenotazione tavoli Fano', 'aperitivi Fano', 'eventi Marche'],
-  manifest: '/manifest.json',
   metadataBase: new URL('https://faneventi.it'),
   alternates: {
     canonical: '/',
@@ -33,7 +33,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000004",
   width: 'device-width',
   initialScale: 1,
   interactiveWidget: 'resizes-content',
@@ -54,11 +53,10 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <Script 
-          async 
           src="https://www.googletagmanager.com/gtag/js?id=G-CCFJL0K527"
-          strategy="lazyOnload"
+          strategy="afterInteractive"
         />
-        <Script id="google-analytics" strategy="lazyOnload">
+        <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
