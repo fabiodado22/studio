@@ -6,12 +6,20 @@ import Script from 'next/script';
 
 export const metadata: Metadata = {
   title: 'FAN EVENTI | Eventi a Fano e Dintorni',
-  description: 'Scopri i migliori eventi a Fano. Prenota il tuo posto per serate, aperitivi e concerti. La tua guida alla movida di Fano.',
-  keywords: ['eventi a Fano', 'Fano eventi', 'cosa fare a Fano', 'movida Fano', 'prenotazione tavoli Fano', 'aperitivi Fano'],
+  description: 'Scopri i migliori eventi a Fano. Prenota il tuo posto per serate, aperitivi e concerti. La tua guida definitiva alla movida di Fano. Trova cosa fare a Fano stasera.',
+  keywords: ['eventi a Fano', 'Fano eventi', 'cosa fare a Fano', 'movida Fano', 'prenotazione tavoli Fano', 'aperitivi Fano', 'eventi Marche'],
   manifest: '/manifest.json',
+  metadataBase: new URL('https://faneventi.it'),
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   openGraph: {
     title: 'FAN EVENTI | Il Punto di Riferimento per gli Eventi a Fano',
-    description: 'Rimani aggiornato su tutti gli eventi a Fano. Prenotazioni facili e veloci.',
+    description: 'Rimani aggiornato su tutti gli eventi a Fano. Prenotazioni facili e veloci per tavoli e serate.',
     url: 'https://faneventi.it',
     siteName: 'FAN EVENTI',
     locale: 'it_IT',
@@ -20,7 +28,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'FAN EVENTI | Eventi a Fano',
-    description: 'Tutti gli eventi di Fano in un unico posto.',
+    description: 'Tutti gli eventi di Fano in un unico posto. Scopri la movida fanese.',
   },
 };
 
