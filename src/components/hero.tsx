@@ -33,9 +33,6 @@ export function Hero() {
         {/* Info List with Icons */}
         <div className="w-full flex flex-col gap-3 text-sm md:text-base text-white/90 font-medium mb-12">
           <div className="flex items-center gap-3">
-            <span className="text-white/40">Eventi • Club • Aperitivi</span>
-          </div>
-          <div className="flex items-center gap-3">
             <MapPin className="w-4 h-4 text-red-500 fill-red-500/20" />
             <span className="tracking-wide">Fano / Marche</span>
           </div>
