@@ -49,7 +49,7 @@ export default function ContactsPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-background hero-glow">
+    <div className="flex flex-col min-h-screen bg-transparent">
       <Header>
         <Link href="/" className="text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
            <ArrowLeft className="h-4 w-4" /> Home
@@ -64,7 +64,7 @@ export default function ContactsPage() {
           </h1>
 
           {/* Contact Form Card */}
-          <div className="glass-card rounded-[3rem] p-10 mb-8 border-white/10 shadow-2xl">
+          <div className="glass-card rounded-[3rem] p-10 mb-8 border-white/5 shadow-2xl">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 <FormField

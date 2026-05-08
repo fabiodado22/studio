@@ -40,7 +40,7 @@ export default function GalleryPage() {
   const { data: photos, isLoading: isLoadingPhotos } = useCollection<Omit<EventPhoto, 'id'>>(photosQuery as Query<Omit<EventPhoto, 'id'>> | null);
 
   return (
-    <div className="flex flex-col min-h-screen bg-background hero-glow">
+    <div className="flex flex-col min-h-screen bg-transparent">
       <Header>
         <Link href="/" className="text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
            <ArrowLeft className="h-4 w-4" /> Home
@@ -55,7 +55,7 @@ export default function GalleryPage() {
           </h1>
 
           {/* Photo Album Selection Card */}
-          <div className="glass-card rounded-[2.5rem] p-8 mb-12">
+          <div className="glass-card rounded-[2.5rem] p-8 mb-12 border-white/5">
             <div className="flex items-center gap-2 text-[10px] font-bold tracking-[0.3em] text-white/40 uppercase mb-2">
               <span>HAVANA STAFF</span>
               <span className="text-primary">✦</span>

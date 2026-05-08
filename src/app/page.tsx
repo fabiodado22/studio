@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, Suspense } from "react";
@@ -53,7 +54,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex flex-col min-h-screen bg-transparent">
       <Header />
       <main className="flex-1">
         <Hero />
@@ -65,7 +66,7 @@ export default function Home() {
 
       {/* Booking Dialog */}
       <Dialog open={!!selectedEventForBooking} onOpenChange={(open) => !open && handleCloseForms()}>
-        <DialogContent className="max-w-lg rounded-3xl glass-card">
+        <DialogContent className="max-w-lg rounded-3xl glass-card border-white/5">
           {selectedEventForBooking && (
             <>
               <DialogHeader>
@@ -86,7 +87,7 @@ export default function Home() {
       
       {/* Chat Dialog */}
       <Dialog open={!!selectedEventForChat} onOpenChange={(open) => !open && handleCloseForms()}>
-        <DialogContent className="flex flex-col h-[80vh] max-w-lg rounded-3xl glass-card">
+        <DialogContent className="flex flex-col h-[80vh] max-w-lg rounded-3xl glass-card border-white/5">
           {selectedEventForChat && (
               <Suspense fallback={<LoaderCircle className="animate-spin mx-auto" />}>
                 <EventChat event={selectedEventForChat} onOpenPrivateChat={handleOpenPrivateChat} />
@@ -97,7 +98,7 @@ export default function Home() {
       
       {/* Private Chat Dialog */}
       <Dialog open={!!selectedPrivateChat} onOpenChange={(open) => !open && handleCloseForms()}>
-        <DialogContent className="flex flex-col h-[80vh] max-w-lg rounded-3xl glass-card">
+        <DialogContent className="flex flex-col h-[80vh] max-w-lg rounded-3xl glass-card border-white/5">
           {selectedPrivateChat && (
             <>
               <DialogHeader>
