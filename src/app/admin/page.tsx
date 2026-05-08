@@ -169,16 +169,16 @@ export default function AdminPage() {
       <div className="flex min-h-screen flex-col bg-zinc-950 text-white pb-20">
         {/* Header Admin */}
         <header className="sticky top-0 z-40 w-full bg-zinc-950 border-b border-white/5 backdrop-blur-md">
-          <div className="container mx-auto h-24 px-4 md:px-6 flex items-center justify-between">
+          <div className="container mx-auto h-20 px-4 md:px-6 flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Link href="/">
-                <Logo className="w-12 h-12" />
+                <Logo className="w-10 h-10" />
               </Link>
-              <h1 className="text-2xl font-black uppercase tracking-tighter font-headline">Gestione Eventi</h1>
+              <h1 className="text-xl font-black uppercase tracking-tighter font-headline">Gestione Eventi</h1>
             </div>
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="icon" onClick={handleLogout} className="rounded-full text-white/40 hover:text-white transition-colors">
-                <LogOut className="h-6 w-6" />
+                <LogOut className="h-5 w-5" />
               </Button>
             </div>
           </div>
@@ -191,15 +191,15 @@ export default function AdminPage() {
                 {[1,2,3].map(i => <Card key={i} className="h-96 animate-pulse bg-white/5 rounded-[2.5rem] border-none" />)}
             </div>
             ) : (
-            <div className="space-y-12">
+            <div className="space-y-10">
                 {/* Pulsante Aggiungi Evento */}
                 <div className="pb-4 flex justify-center lg:justify-start">
                     <Button 
                         onClick={() => { setEditingEvent(undefined); setFormOpen(true); }} 
                         disabled={!isMapsScriptLoaded}
-                        className="w-full lg:w-80 h-16 rounded-full bg-primary text-black font-black uppercase tracking-[0.3em] text-xs hover:scale-[1.02] active:scale-[0.98] transition-all shadow-2xl"
+                        className="w-full lg:w-72 h-14 rounded-full bg-primary text-black font-black uppercase tracking-[0.3em] text-[10px] hover:scale-[1.02] active:scale-[0.98] transition-all shadow-2xl"
                     >
-                        {!isMapsScriptLoaded ? <LoaderCircle className="animate-spin" /> : <Plus className="mr-3 h-5 w-5" />}
+                        {!isMapsScriptLoaded ? <LoaderCircle className="animate-spin" /> : <Plus className="mr-3 h-4 w-4" />}
                         Aggiungi Nuovo Evento
                     </Button>
                 </div>
@@ -207,28 +207,28 @@ export default function AdminPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {formattedEvents?.map(event => (
                 <Card key={event.id} className="glass-card rounded-[2.5rem] border-white/5 flex flex-col overflow-hidden bg-zinc-900/40 shadow-2xl h-full">
-                    <CardHeader className="pt-10 px-8 pb-4">
-                        <CardTitle className="text-2xl font-black font-headline uppercase tracking-tighter leading-none min-h-[3rem]">{event.name}</CardTitle>
+                    <CardHeader className="pt-8 px-6 pb-4">
+                        <CardTitle className="text-xl font-black font-headline uppercase tracking-tighter leading-none min-h-[2.5rem]">{event.name}</CardTitle>
                     </CardHeader>
-                    <CardContent className="px-8 space-y-3 flex-1">
-                        <div className="flex items-center gap-3 text-white/50 text-[10px] font-bold uppercase tracking-[0.2em]">
-                            <Calendar className="h-4 w-4" />
+                    <CardContent className="px-6 space-y-2 flex-1">
+                        <div className="flex items-center gap-3 text-white/50 text-[9px] font-bold uppercase tracking-[0.2em]">
+                            <Calendar className="h-3.5 w-3.5" />
                             {event.displayDate}
                         </div>
-                        <div className="flex items-start gap-3 text-white/50 text-[10px] font-bold uppercase tracking-[0.2em] leading-relaxed">
-                            <MapPin className="h-4 w-4 mt-0.5 shrink-0" />
+                        <div className="flex items-start gap-3 text-white/50 text-[9px] font-bold uppercase tracking-[0.2em] leading-relaxed">
+                            <MapPin className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                             <span>{event.location}</span>
                         </div>
                     </CardContent>
                     
-                    <CardFooter className="flex flex-col gap-6 pt-6 pb-10 px-8">
+                    <CardFooter className="flex flex-col gap-5 pt-4 pb-8 px-6">
                       {/* Grid Pulsanti Gestione */}
-                      <div className="grid grid-cols-2 gap-3 w-full">
+                      <div className="grid grid-cols-2 gap-2.5 w-full">
                           <Button 
                             variant="outline" 
                             size="sm" 
                             onClick={() => setViewingBookingsEvent(event as Event)} 
-                            className="h-14 rounded-full border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-[0.15em] hover:bg-white/10"
+                            className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10"
                           >
                               Prenotazioni
                           </Button>
@@ -236,9 +236,9 @@ export default function AdminPage() {
                             variant="outline" 
                             size="sm" 
                             onClick={() => setViewingAlbumEvent(event as Event)} 
-                            className="h-14 rounded-full border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-[0.15em] hover:bg-white/10"
+                            className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10"
                           >
-                              <Images className="mr-2 h-4 w-4" />
+                              <Images className="mr-2 h-3.5 w-3.5" />
                               Album
                           </Button>
                           <Button 
@@ -246,7 +246,7 @@ export default function AdminPage() {
                             size="sm" 
                             onClick={() => { setEditingEvent(event as Event); setFormOpen(true); }} 
                             disabled={!isMapsScriptLoaded} 
-                            className="h-14 rounded-full border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-[0.15em] hover:bg-white/10"
+                            className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10"
                           >
                               Modifica
                           </Button>
@@ -255,19 +255,19 @@ export default function AdminPage() {
                             size="sm" 
                             onClick={() => setViewingLeaderboardEvent(event as Event)} 
                             disabled={!event.chatMode || event.chatMode === 'none'}
-                            className="h-14 rounded-full border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-[0.15em] hover:bg-white/10"
+                            className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10"
                           >
-                              <Trophy className="mr-2 h-4 w-4" />
+                              <Trophy className="mr-2 h-3.5 w-3.5" />
                               Classifica
                           </Button>
                       </div>
 
                       {/* Azioni di Manutenzione */}
-                      <div className="w-full flex flex-col gap-2 mt-2">
+                      <div className="w-full flex flex-col gap-2 mt-1">
                           <div className="grid grid-cols-2 gap-2">
                             <AlertDialog>
                                 <AlertDialogTrigger asChild>
-                                    <Button variant="ghost" size="sm" className='w-full justify-center h-10 px-2 text-[10px] font-bold text-white/40 hover:text-white uppercase tracking-[0.1em]'><Eraser className="mr-2 h-4 w-4" /> Prenotazioni</Button>
+                                    <Button variant="ghost" size="sm" className='w-full justify-center h-8 px-2 text-[9px] font-bold text-white/40 hover:text-white uppercase tracking-[0.1em]'><Eraser className="mr-1.5 h-3.5 w-3.5" /> Prenotazioni</Button>
                                 </AlertDialogTrigger>
                                 <AlertDialogContent className="bg-zinc-950 border-white/10 rounded-[2rem]">
                                     <AlertDialogHeader>
@@ -282,7 +282,7 @@ export default function AdminPage() {
                             </AlertDialog>
                             <AlertDialog>
                                 <AlertDialogTrigger asChild>
-                                     <Button variant="ghost" size="sm" className='w-full justify-center h-10 px-2 text-[10px] font-bold text-white/40 hover:text-white uppercase tracking-[0.1em]'><Eraser className="mr-2 h-4 w-4" /> Reset Chat</Button>
+                                     <Button variant="ghost" size="sm" className='w-full justify-center h-8 px-2 text-[9px] font-bold text-white/40 hover:text-white uppercase tracking-[0.1em]'><Eraser className="mr-1.5 h-3.5 w-3.5" /> Reset Chat</Button>
                                 </AlertDialogTrigger>
                                 <AlertDialogContent className="bg-zinc-950 border-white/10 rounded-[2rem]">
                                     <AlertDialogHeader>
@@ -301,9 +301,9 @@ export default function AdminPage() {
                                   <Button 
                                     variant="destructive" 
                                     size="sm" 
-                                    className='w-full mt-4 h-16 rounded-full font-black text-xs uppercase tracking-[0.3em] bg-red-900/60 hover:bg-red-800 transition-all border border-red-500/20'
+                                    className='w-full mt-3 h-14 rounded-full font-black text-[10px] uppercase tracking-[0.3em] bg-red-900/60 hover:bg-red-800 transition-all border border-red-500/20'
                                   >
-                                    <Trash2 className="mr-3 h-5 w-5" /> Elimina Evento
+                                    <Trash2 className="mr-3 h-4 w-4" /> Elimina Evento
                                   </Button>
                               </AlertDialogTrigger>
                               <AlertDialogContent className="bg-zinc-950 border-white/10 rounded-[2rem]">
@@ -331,8 +331,8 @@ export default function AdminPage() {
         <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
           <DialogContent className="h-full bg-zinc-950 border-none max-w-4xl mx-auto">
             <DialogHeader className="pt-6 px-4">
-              <DialogTitle className="text-3xl font-black uppercase tracking-tighter">{editingEvent ? "Modifica Evento" : "Nuovo Evento"}</DialogTitle>
-              <DialogDescription className="text-lg">Compila i campi per {editingEvent ? "aggiornare" : "pubblicare"} l'evento.</DialogDescription>
+              <DialogTitle className="text-2xl font-black uppercase tracking-tighter">{editingEvent ? "Modifica Evento" : "Nuovo Evento"}</DialogTitle>
+              <DialogDescription className="text-base">Compila i campi per {editingEvent ? "aggiornare" : "pubblicare"} l'evento.</DialogDescription>
             </DialogHeader>
             <div className="px-4 pb-12 overflow-y-auto">
               <EventForm 
