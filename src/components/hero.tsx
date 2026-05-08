@@ -12,8 +12,8 @@ export function Hero() {
   };
 
   return (
-    <section className="relative h-screen flex flex-col overflow-hidden bg-black">
-      {/* Contenitore Centrale: Titolo e Sottotitolo allineati a sinistra */}
+    <section className="relative h-screen flex flex-col overflow-hidden bg-transparent">
+      {/* Contenitore Centrale: Titolo e Sottotitolo centrati verticalmente e allineati a sinistra */}
       <div className="flex-1 flex flex-col items-start justify-center text-left px-6 md:px-16 lg:px-24 z-10 w-full container mx-auto">
         <h1 className="text-7xl md:text-8xl lg:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-[0.8] mb-6">
           FAN<br />EVENTI
@@ -51,7 +51,7 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Elementi di sfondo visivi */}
+      {/* Elementi di sfondo visivi per profondità */}
       <div className="absolute inset-0 pointer-events-none opacity-30" aria-hidden="true">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[160px]" />
           <div className="absolute -bottom-20 -left-20 w-96 h-96 bg-primary/5 rounded-full blur-[120px]" />
