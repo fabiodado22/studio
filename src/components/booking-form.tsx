@@ -235,7 +235,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
                     </Button>
                   </FormControl>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 bg-zinc-950 border-white/10 shadow-2xl" align="start">
+                <PopoverContent className="w-auto p-0 bg-zinc-950 border-white/20 shadow-2xl" align="start">
                   <Calendar
                     mode="single"
                     selected={field.value}

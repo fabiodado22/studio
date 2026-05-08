@@ -25,7 +25,7 @@ function Calendar({
         month: "space-y-3",
         caption: "flex justify-center pt-1 relative items-center gap-2 mb-2",
         caption_label: "text-[10px] font-bold tracking-widest uppercase",
-        caption_dropdowns: "flex justify-center gap-1",
+        caption_dropdowns: "flex justify-center gap-2",
         nav: "space-x-1 flex items-center",
         nav_button: cn(
           buttonVariants({ variant: "outline" }),
@@ -51,7 +51,7 @@ function Calendar({
         day_range_middle:
           "aria-selected:bg-accent aria-selected:text-accent-foreground",
         day_hidden: "invisible",
-        dropdown: "bg-zinc-950 border border-white/10 rounded-md px-1 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white outline-none focus:border-primary/50",
+        dropdown: "bg-black border border-white/20 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-widest text-white outline-none cursor-pointer hover:border-primary/50",
         dropdown_month: "flex-1",
         dropdown_year: "flex-1",
         vhidden: "hidden",
