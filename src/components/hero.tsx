@@ -13,7 +13,7 @@ export function Hero() {
   };
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center pt-40 pb-12 overflow-hidden">
+    <section className="relative min-h-[80vh] flex flex-col items-center pt-48 pb-12 overflow-hidden">
       <div className="container px-6 flex flex-col items-center max-w-lg mx-auto z-10">
         
         {/* Main Title Section */}
@@ -37,27 +37,6 @@ export function Hero() {
           <div className="flex items-center gap-3">
             <Wine className="w-4 h-4 text-primary fill-primary/20" />
             <span className="tracking-wide">Prenotazione Tavoli</span>
-          </div>
-        </div>
-
-        {/* Interactive Glass Cards */}
-        <div className="w-full space-y-4 mb-10">
-          <div 
-            onClick={scrollToEvents}
-            className="glass-card w-full p-8 rounded-[1.5rem] relative group border-white/5 hover:bg-white/10 transition-all cursor-pointer"
-          >
-            <h3 className="text-2xl font-black text-white tracking-widest mb-1 uppercase">EVENTI</h3>
-            <p className="text-[10px] tracking-[0.3em] text-white/40 uppercase font-bold">COSA FARE OGGI</p>
-          </div>
-          
-          <div className="glass-card w-full p-8 rounded-[1.5rem] relative group border-white/5 hover:bg-white/10 transition-all cursor-pointer">
-            <h3 className="text-2xl font-black text-white tracking-widest mb-1 uppercase text-white/90">FANO</h3>
-            <p className="text-[10px] tracking-[0.3em] text-white/40 uppercase font-bold">MOVIDA LOCALE</p>
-          </div>
-
-          <div className="glass-card w-full p-8 rounded-[1.5rem] relative group border-white/5 hover:bg-white/10 transition-all cursor-pointer">
-            <h3 className="text-2xl font-black text-white tracking-widest mb-1 uppercase text-white/90">VIP</h3>
-            <p className="text-[10px] tracking-[0.3em] text-white/40 uppercase font-bold">TAVOLI & LISTE</p>
           </div>
         </div>
 
