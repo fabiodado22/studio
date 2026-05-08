@@ -13,7 +13,6 @@ interface EventListProps {
   onOpenChat: (event: Event) => void;
 }
 
-// Memoizzazione della lista per evitare re-render costosi
 const MemoizedEventCard = React.memo(EventCard);
 
 export function EventList({ onBookNow, onOpenChat }: EventListProps) {
@@ -68,7 +67,7 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
     return (
       <section id="events" className="w-full py-20">
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {[1,2,3].map(i => <Skeleton key={i} className="aspect-[9/16] w-full rounded-2xl bg-white/5" />)}
+          {[1,2,3].map(i => <Skeleton key={i} className="aspect-[4/5] w-full rounded-3xl bg-white/5" />)}
         </div>
       </section>
     );
@@ -76,13 +75,13 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
 
   return (
     <section id="events" className="w-full py-20">
-      <div className="flex flex-col items-center mb-16 text-center">
-          <div className="w-1.5 h-1.5 rounded-full bg-primary mb-4 shadow-[0_0_8px_rgba(212,175,55,0.8)]" />
-          <h2 className="text-3xl font-black font-headline text-white tracking-tight uppercase mb-2">Prossimi Eventi</h2>
-          <p className="text-sm text-white/40 tracking-[0.2em] uppercase">Non mancare agli appuntamenti della Riviera</p>
+      <div className="flex flex-col items-start mb-12">
+          <h2 className="text-4xl md:text-5xl font-black font-headline text-white tracking-tighter uppercase">Prossimi Eventi</h2>
+          <div className="accent-line" />
       </div>
+      
       {sortedEvents.length > 0 ? (
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:gap-12">
           {sortedEvents.map((event, index) => (
             <MemoizedEventCard 
               key={`${event.id}-${event.date}`} 
@@ -94,8 +93,8 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
           ))}
         </div>
       ) : (
-        <div className="text-center text-white/40 py-20 glass-card rounded-3xl">
-          <p>Nessun evento futuro in programma al momento.</p>
+        <div className="text-center text-white/40 py-32 glass-card rounded-[2.5rem]">
+          <p className="text-lg tracking-widest uppercase">Nessun evento in programma</p>
         </div>
       )}
     </section>
