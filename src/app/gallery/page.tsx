@@ -9,7 +9,7 @@ import { Footer } from '@/components/footer';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, Query } from 'firebase/firestore';
 import { Event, EventPhoto } from '@/lib/types';
-import { ArrowLeft, LoaderCircle, ImageIcon, X, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { ArrowLeft, LoaderCircle, ImageIcon, Download, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -56,7 +56,6 @@ export default function GalleryPage() {
       window.URL.revokeObjectURL(blobUrl);
     } catch (error) {
       console.error("Download failed", error);
-      // Fallback: apri in una nuova scheda se il download blob fallisce
       window.open(url, '_blank');
     }
   };
@@ -73,7 +72,6 @@ export default function GalleryPage() {
     }
   };
 
-  // Gestione tasti freccia per il lightbox
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (lightboxIndex === null) return;
@@ -95,12 +93,10 @@ export default function GalleryPage() {
 
       <main className="flex-1 pt-32 pb-20 px-4 md:px-6">
         <div className="container mx-auto max-w-lg">
-          {/* Main Title */}
           <h1 className="text-7xl md:text-8xl font-black font-headline text-white tracking-tighter uppercase leading-none text-center mb-12">
             GALLERY
           </h1>
 
-          {/* Photo Album Selection Card */}
           <div className="glass-card rounded-[2.5rem] p-8 mb-12 border-white/5">
             <div className="flex items-center gap-2 text-[10px] font-bold tracking-[0.3em] text-white/40 uppercase mb-2">
               <span>FAN EVENTI</span>
@@ -112,10 +108,6 @@ export default function GalleryPage() {
               PHOTO ALBUM
             </h2>
             <div className="accent-line mb-6" />
-
-            <p className="text-white/60 text-sm md:text-base leading-relaxed mb-8">
-              Scegli un evento per visualizzare le foto ufficiali. Caricate direttamente dallo staff.
-            </p>
 
             {isLoadingEvents ? (
                 <div className="flex justify-center py-4"><LoaderCircle className="animate-spin" /></div>
@@ -135,10 +127,11 @@ export default function GalleryPage() {
                     >
                     <div className="relative h-16 w-24 rounded-xl overflow-hidden">
                         <Image 
-                        src={event.image || ''} 
-                        alt={event.name} 
-                        fill 
-                        className="object-cover"
+                          src={event.image || ''} 
+                          alt={event.name} 
+                          fill 
+                          className="object-cover"
+                          sizes="96px"
                         />
                     </div>
                     <div>
@@ -153,7 +146,6 @@ export default function GalleryPage() {
             )}
           </div>
 
-          {/* Current Album View */}
           {activeEvent && (
             <div className="space-y-6">
                 <div className="flex justify-between items-end">
@@ -178,6 +170,8 @@ export default function GalleryPage() {
                                     alt={`Gallery photo ${i}`} 
                                     fill 
                                     className="object-cover group-hover:scale-105 transition-transform duration-500"
+                                    sizes="(max-width: 768px) 50vw, 30vw"
+                                    loading="lazy"
                                 />
                                 <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                   <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
@@ -198,15 +192,15 @@ export default function GalleryPage() {
         </div>
       </main>
 
-      {/* Lightbox Modal */}
       <Dialog open={lightboxIndex !== null} onOpenChange={(open) => !open && setLightboxIndex(null)}>
         <DialogContent className="p-0 border-none bg-black/95 max-w-none w-full h-full flex flex-col items-center justify-center">
           <DialogTitle className="sr-only">Visualizzazione Immagine</DialogTitle>
           <DialogDescription className="sr-only">Galleria fotografica dell'evento {activeEvent?.name}</DialogDescription>
+          
           {lightboxIndex !== null && photos && (
             <div className="relative w-full h-full flex items-center justify-center p-4">
-              {/* Top Controls */}
-              <div className="absolute top-6 left-0 w-full px-6 flex items-center justify-between z-50">
+              {/* Top Controls - Rimossa la X manuale poiché gestita dal componente DialogContent */}
+              <div className="absolute top-6 left-0 w-full px-16 flex items-center justify-between z-50">
                 <div className="text-white/60 text-[10px] font-bold tracking-[0.2em] uppercase">
                   {activeEvent?.name} • {lightboxIndex + 1} / {photos.length}
                 </div>
@@ -219,14 +213,6 @@ export default function GalleryPage() {
                   >
                     <Download className="w-6 h-6" />
                   </Button>
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    onClick={() => setLightboxIndex(null)}
-                    className="text-white hover:bg-white/10 rounded-full"
-                  >
-                    <X className="w-6 h-6" />
-                  </Button>
                 </div>
               </div>
 
@@ -238,6 +224,7 @@ export default function GalleryPage() {
                   fill
                   className="object-contain"
                   priority
+                  sizes="100vw"
                 />
               </div>
 
