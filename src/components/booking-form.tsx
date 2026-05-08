@@ -310,9 +310,13 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
           />
         )}
 
-        <Button type="submit" disabled={isSubmitting} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+        <Button 
+          type="submit" 
+          disabled={isSubmitting} 
+          className="w-full h-14 rounded-full bg-white text-black font-black text-sm tracking-[0.2em] uppercase hover:scale-[1.02] active:scale-[0.98] transition-all"
+        >
             {isSubmitting && <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />}
-          Conferma Prenotazione
+          CONFERMA PRENOTAZIONE
         </Button>
       </form>
     </Form>
