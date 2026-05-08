@@ -79,7 +79,6 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
           <h2 className="text-5xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase leading-none">
             PROSSIMI EVENTI
           </h2>
-          <div className="accent-line" />
       </div>
       
       {sortedEvents.length > 0 ? (
