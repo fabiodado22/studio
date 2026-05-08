@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { use, Suspense, useState, useEffect } from 'react';
@@ -141,7 +140,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-4 mt-8">
+                <div className="flex flex-row gap-4 mt-8">
                   <Button asChild className="flex-1 h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl">
                     <Link href={`/gallery?eventId=${id}`}>
                       <Images className="mr-2 h-4 w-4" /> Album Foto
