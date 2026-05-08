@@ -12,23 +12,25 @@ export function Hero() {
   };
 
   return (
-    <section className="relative h-screen flex flex-col overflow-hidden bg-transparent">
-      {/* Contenitore Centrale: Titolo e Sottotitolo centrati verticalmente e allineati a sinistra */}
-      <div className="flex-1 flex flex-col items-start justify-center text-left px-6 md:px-16 lg:px-24 z-10 w-full container mx-auto">
-        <h1 className="text-7xl md:text-8xl lg:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-[0.8] mb-6">
-          FAN<br />EVENTI
-        </h1>
-        <p className="text-[10px] md:text-xs font-bold tracking-[0.4em] text-white/40 uppercase ml-1">
-          MOVIDA • EVENTI • FANO
-        </p>
+    <section className="relative h-screen w-full flex flex-col overflow-hidden bg-transparent">
+      {/* Contenitore Centrale: Titolo e Sottotitolo perfettamente centrati verticalmente nel VH 100 */}
+      <div className="absolute inset-0 flex flex-col items-start justify-center px-6 md:px-16 lg:px-24 z-10 w-full container mx-auto pointer-events-none">
+        <div className="pointer-events-auto">
+            <h1 className="text-7xl md:text-8xl lg:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-[0.8] mb-6">
+            FAN<br />EVENTI
+            </h1>
+            <p className="text-[10px] md:text-xs font-bold tracking-[0.4em] text-white/40 uppercase ml-1">
+            MOVIDA • EVENTI • FANO
+            </p>
+        </div>
       </div>
 
-      {/* Contenitore Inferiore: Pulsanti d'azione */}
-      <div className="w-full max-w-2xl mx-auto px-6 pb-12 md:pb-16 z-10">
+      {/* Contenitore Inferiore: Pulsanti d'azione posizionati in basso */}
+      <div className="mt-auto w-full max-w-2xl mx-auto px-6 pb-12 md:pb-16 z-20">
         <div className="space-y-4">
           <button 
             onClick={scrollToEvents}
-            className="w-full py-5 md:py-6 rounded-full bg-white text-black font-black text-xs md:text-sm tracking-[0.3em] uppercase hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_10px_40px_rgba(255,255,255,0.15)]"
+            className="w-full py-5 md:py-4 rounded-full bg-white text-black font-black text-xs md:text-sm tracking-[0.3em] uppercase hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_10px_40px_rgba(255,255,255,0.15)]"
           >
             PROSSIMI EVENTI
           </button>
@@ -36,14 +38,14 @@ export function Hero() {
           <div className="grid grid-cols-2 gap-4">
             <Link 
               href="/gallery"
-              className="py-4 md:py-5 rounded-full bg-white/5 border border-white/10 text-white font-black text-[10px] md:text-xs tracking-[0.2em] uppercase hover:bg-white/10 transition-all text-center backdrop-blur-md"
+              className="py-4 md:py-3.5 rounded-full bg-white/5 border border-white/10 text-white font-black text-[10px] md:text-xs tracking-[0.2em] uppercase hover:bg-white/10 transition-all text-center backdrop-blur-md"
             >
               GALLERY
             </Link>
 
             <Link 
               href="/contacts"
-              className="py-4 md:py-5 rounded-full bg-white/5 border border-white/10 text-white font-black text-[10px] md:text-xs tracking-[0.2em] uppercase hover:bg-white/10 transition-all text-center backdrop-blur-md"
+              className="py-4 md:py-3.5 rounded-full bg-white/5 border border-white/10 text-white font-black text-[10px] md:text-xs tracking-[0.2em] uppercase hover:bg-white/10 transition-all text-center backdrop-blur-md"
             >
               CONTATTI
             </Link>
