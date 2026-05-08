@@ -35,17 +35,18 @@
     @apply bg-background text-foreground antialiased selection:bg-primary/30;
     background-color: #050505;
     background-image: 
-      radial-gradient(circle at 10% 10%, rgba(212, 175, 55, 0.08), transparent 30%),
-      radial-gradient(circle at 90% 20%, rgba(212, 175, 55, 0.05), transparent 40%),
-      radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.06), transparent 50%),
-      radial-gradient(circle at 20% 80%, rgba(212, 175, 55, 0.04), transparent 35%),
+      radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.12) 0%, transparent 35%),
+      radial-gradient(circle at 85% 25%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.06) 0%, transparent 55%),
+      radial-gradient(circle at 20% 85%, rgba(212, 175, 55, 0.07) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 35%),
       linear-gradient(to bottom, #0a0a0a, #050505);
     background-attachment: fixed;
   }
 }
 
 .glass-card {
-  @apply bg-white/[0.03] backdrop-blur-2xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.5)];
+  @apply bg-white/[0.03] backdrop-blur-2xl border border-white/5 shadow-[0_8px_32px_0_rgba(0,0,0,0.8)];
 }
 
 .text-gradient {

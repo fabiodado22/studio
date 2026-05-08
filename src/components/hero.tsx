@@ -9,12 +9,12 @@ export function Hero() {
   };
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center pt-32 pb-12 overflow-hidden hero-glow">
-      {/* Background Decorative Glows - Yellow Circles */}
-      <div className="absolute top-0 left-0 w-full h-full -z-10 overflow-hidden pointer-events-none opacity-40">
-        <div className="absolute top-1/4 -left-20 w-[600px] h-[600px] bg-primary/15 rounded-full blur-[150px]" />
-        <div className="absolute top-1/2 -right-40 w-[700px] h-[700px] bg-primary/10 rounded-full blur-[180px]" />
-        <div className="absolute -bottom-40 left-1/4 w-[800px] h-[600px] bg-primary/10 rounded-full blur-[200px]" />
+    <section className="relative min-h-screen flex flex-col items-center pt-32 pb-12 overflow-hidden">
+      {/* Background Decorative Glows - Targeted Circular Glows */}
+      <div className="absolute top-0 left-0 w-full h-full -z-10 overflow-hidden pointer-events-none">
+        <div className="absolute top-[10%] -left-[10%] w-[500px] h-[500px] bg-primary/20 rounded-full blur-[120px] opacity-40" />
+        <div className="absolute top-[40%] -right-[15%] w-[600px] h-[600px] bg-primary/15 rounded-full blur-[140px] opacity-30" />
+        <div className="absolute bottom-[10%] left-[20%] w-[700px] h-[700px] bg-primary/10 rounded-full blur-[160px] opacity-20" />
       </div>
 
       <div className="container px-6 flex flex-col items-center max-w-lg mx-auto">
