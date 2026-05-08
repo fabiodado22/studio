@@ -21,7 +21,6 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { Logo } from '@/components/icons';
 import Link from 'next/link';
 
-// Caricamento dinamico dei componenti pesanti
 const EventForm = dynamic(() => import('@/components/admin/event-form').then(mod => mod.EventForm), {
   loading: () => <div className="flex justify-center p-8"><LoaderCircle className="animate-spin text-primary" /></div>,
   ssr: false
@@ -169,7 +168,7 @@ export default function AdminPage() {
       />
       <div className="flex min-h-screen flex-col bg-zinc-950 text-white pb-20">
         {/* Header Admin */}
-        <header className="sticky top-0 z-40 w-full bg-zinc-950 border-b border-white/5">
+        <header className="sticky top-0 z-40 w-full bg-zinc-950 border-b border-white/5 backdrop-blur-md">
           <div className="container mx-auto h-24 px-4 md:px-6 flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Link href="/">
@@ -185,32 +184,33 @@ export default function AdminPage() {
           </div>
         </header>
 
-        <main className="container mx-auto flex-1 py-10 px-4 md:px-6 max-w-lg">
+        <main className="container mx-auto flex-1 py-10 px-4 md:px-6 max-w-6xl">
           <TooltipProvider>
             {isLoadingEvents ? (
-            <div className="space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {[1,2,3].map(i => <Card key={i} className="h-96 animate-pulse bg-white/5 rounded-[2.5rem] border-none" />)}
             </div>
             ) : (
             <div className="space-y-12">
-                {/* Pulsante Aggiungi Evento in alto */}
-                <div className="pb-4 flex justify-center">
+                {/* Pulsante Aggiungi Evento */}
+                <div className="pb-4 flex justify-center lg:justify-start">
                     <Button 
                         onClick={() => { setEditingEvent(undefined); setFormOpen(true); }} 
                         disabled={!isMapsScriptLoaded}
-                        className="w-full h-16 rounded-full bg-primary text-black font-black uppercase tracking-[0.3em] text-xs hover:scale-[1.02] active:scale-[0.98] transition-all shadow-2xl"
+                        className="w-full lg:w-80 h-16 rounded-full bg-primary text-black font-black uppercase tracking-[0.3em] text-xs hover:scale-[1.02] active:scale-[0.98] transition-all shadow-2xl"
                     >
                         {!isMapsScriptLoaded ? <LoaderCircle className="animate-spin" /> : <Plus className="mr-3 h-5 w-5" />}
                         Aggiungi Nuovo Evento
                     </Button>
                 </div>
 
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {formattedEvents?.map(event => (
-                <Card key={event.id} className="glass-card rounded-[2.5rem] border-white/5 flex flex-col overflow-hidden bg-zinc-900/40 shadow-2xl">
+                <Card key={event.id} className="glass-card rounded-[2.5rem] border-white/5 flex flex-col overflow-hidden bg-zinc-900/40 shadow-2xl h-full">
                     <CardHeader className="pt-10 px-8 pb-4">
-                        <CardTitle className="text-3xl font-black font-headline uppercase tracking-tighter leading-none">{event.name}</CardTitle>
+                        <CardTitle className="text-2xl font-black font-headline uppercase tracking-tighter leading-none min-h-[3rem]">{event.name}</CardTitle>
                     </CardHeader>
-                    <CardContent className="px-8 space-y-3">
+                    <CardContent className="px-8 space-y-3 flex-1">
                         <div className="flex items-center gap-3 text-white/50 text-[10px] font-bold uppercase tracking-[0.2em]">
                             <Calendar className="h-4 w-4" />
                             {event.displayDate}
@@ -264,42 +264,44 @@ export default function AdminPage() {
 
                       {/* Azioni di Manutenzione */}
                       <div className="w-full flex flex-col gap-2 mt-2">
-                          <AlertDialog>
-                              <AlertDialogTrigger asChild>
-                                  <Button variant="ghost" size="sm" className='w-full justify-start h-10 px-4 text-[11px] font-bold text-white/40 hover:text-white uppercase tracking-[0.2em]'><Eraser className="mr-3 h-5 w-5" /> Svuota Prenotazioni</Button>
-                              </AlertDialogTrigger>
-                              <AlertDialogContent className="bg-zinc-950 border-white/10 rounded-[2rem]">
-                                  <AlertDialogHeader>
-                                  <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
-                                  <AlertDialogDescription>Questa azione cancellerà tutte le prenotazioni per questo evento.</AlertDialogDescription>
-                                  </AlertDialogHeader>
-                                  <AlertDialogFooter>
-                                  <AlertDialogCancel className="rounded-full">Annulla</AlertDialogCancel>
-                                  <AlertDialogAction onClick={() => handleClearBookings(event.id)} className="bg-destructive text-white rounded-full">Svuota</AlertDialogAction>
-                                  </AlertDialogFooter>
-                              </AlertDialogContent>
-                          </AlertDialog>
-                          <AlertDialog>
-                              <AlertDialogTrigger asChild>
-                                   <Button variant="ghost" size="sm" className='w-full justify-start h-10 px-4 text-[11px] font-bold text-white/40 hover:text-white uppercase tracking-[0.2em]'><Eraser className="mr-3 h-5 w-5" /> Resetta Chat</Button>
-                              </AlertDialogTrigger>
-                              <AlertDialogContent className="bg-zinc-950 border-white/10 rounded-[2rem]">
-                                  <AlertDialogHeader>
-                                  <AlertDialogTitle>Resetta Chat?</AlertDialogTitle>
-                                  <AlertDialogDescription>Tutti i messaggi verranno eliminati permanentemente.</AlertDialogDescription>
-                                  </AlertDialogHeader>
-                                  <AlertDialogFooter>
-                                  <AlertDialogCancel className="rounded-full">Annulla</AlertDialogCancel>
-                                  <AlertDialogAction onClick={() => handleResetChat(event.id)} className="bg-destructive text-white rounded-full">Resetta</AlertDialogAction>
-                                  </AlertDialogFooter>
-                              </AlertDialogContent>
-                          </AlertDialog>
+                          <div className="grid grid-cols-2 gap-2">
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button variant="ghost" size="sm" className='w-full justify-center h-10 px-2 text-[10px] font-bold text-white/40 hover:text-white uppercase tracking-[0.1em]'><Eraser className="mr-2 h-4 w-4" /> Prenotazioni</Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent className="bg-zinc-950 border-white/10 rounded-[2rem]">
+                                    <AlertDialogHeader>
+                                    <AlertDialogTitle>Sei sicuro?</AlertDialogTitle>
+                                    <AlertDialogDescription>Questa azione cancellerà tutte le prenotazioni per questo evento.</AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                    <AlertDialogCancel className="rounded-full">Annulla</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleClearBookings(event.id)} className="bg-destructive text-white rounded-full">Svuota</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                     <Button variant="ghost" size="sm" className='w-full justify-center h-10 px-2 text-[10px] font-bold text-white/40 hover:text-white uppercase tracking-[0.1em]'><Eraser className="mr-2 h-4 w-4" /> Reset Chat</Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent className="bg-zinc-950 border-white/10 rounded-[2rem]">
+                                    <AlertDialogHeader>
+                                    <AlertDialogTitle>Resetta Chat?</AlertDialogTitle>
+                                    <AlertDialogDescription>Tutti i messaggi verranno eliminati permanentemente.</AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                    <AlertDialogCancel className="rounded-full">Annulla</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleResetChat(event.id)} className="bg-destructive text-white rounded-full">Resetta</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
                            <AlertDialog>
                               <AlertDialogTrigger asChild>
                                   <Button 
                                     variant="destructive" 
                                     size="sm" 
-                                    className='w-full mt-6 h-16 rounded-full font-black text-xs uppercase tracking-[0.3em] bg-red-900/60 hover:bg-red-800 transition-all border border-red-500/20'
+                                    className='w-full mt-4 h-16 rounded-full font-black text-xs uppercase tracking-[0.3em] bg-red-900/60 hover:bg-red-800 transition-all border border-red-500/20'
                                   >
                                     <Trash2 className="mr-3 h-5 w-5" /> Elimina Evento
                                   </Button>
@@ -319,6 +321,7 @@ export default function AdminPage() {
                     </CardFooter>
                 </Card>
                 ))}
+                </div>
             </div>
             )}
           </TooltipProvider>
@@ -326,12 +329,12 @@ export default function AdminPage() {
         
         {/* Modali Admin */}
         <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
-          <DialogContent className="h-full bg-zinc-950 border-none">
+          <DialogContent className="h-full bg-zinc-950 border-none max-w-4xl mx-auto">
             <DialogHeader className="pt-6 px-4">
-              <DialogTitle className="text-2xl font-black uppercase tracking-tighter">{editingEvent ? "Modifica Evento" : "Aggiungi Nuovo Evento"}</DialogTitle>
-              <DialogDescription>Inserisci i dettagli dell'evento e carica la locandina.</DialogDescription>
+              <DialogTitle className="text-3xl font-black uppercase tracking-tighter">{editingEvent ? "Modifica Evento" : "Nuovo Evento"}</DialogTitle>
+              <DialogDescription className="text-lg">Compila i campi per {editingEvent ? "aggiornare" : "pubblicare"} l'evento.</DialogDescription>
             </DialogHeader>
-            <div className="px-4 pb-8 overflow-y-auto">
+            <div className="px-4 pb-12 overflow-y-auto">
               <EventForm 
                 event={editingEvent} 
                 onSaveSuccess={handleSaveSuccess}
