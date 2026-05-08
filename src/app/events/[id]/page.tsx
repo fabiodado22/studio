@@ -60,25 +60,25 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="flex flex-col min-h-screen bg-black relative overflow-x-hidden">
-      {/* Background Poster Immersivo - Spostato in z-[-1] per non interferire con il footer */}
-      <div className="fixed inset-0 z-[-1]">
+      {/* Background Poster Immersivo */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
         <Image 
           src={event.image} 
           alt="" 
           fill 
-          className="object-cover opacity-50 blur-xl scale-110"
+          className="object-cover opacity-60 blur-md scale-110"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/95" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
       </div>
 
-      <Header>
-        <Link href="/" className="text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
-           <ArrowLeft className="h-4 w-4" /> Home
-        </Link>
-      </Header>
+      <div className="relative z-10 flex flex-col flex-1">
+        <Header>
+          <Link href="/" className="text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
+             <ArrowLeft className="h-4 w-4" /> Home
+          </Link>
+        </Header>
 
-      <div className="flex-1 relative z-10 flex flex-col">
         <main className="flex-1 pt-32 pb-20 px-4 md:px-6">
           <div className="container mx-auto max-w-5xl">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
