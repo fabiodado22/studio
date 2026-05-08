@@ -11,7 +11,7 @@ import { collection, query, orderBy, Query } from 'firebase/firestore';
 import { Event, EventPhoto } from '@/lib/types';
 import { ArrowLeft, LoaderCircle, ImageIcon, X, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 export default function GalleryPage() {
@@ -201,6 +201,8 @@ export default function GalleryPage() {
       {/* Lightbox Modal */}
       <Dialog open={lightboxIndex !== null} onOpenChange={(open) => !open && setLightboxIndex(null)}>
         <DialogContent className="p-0 border-none bg-black/95 max-w-none w-full h-full flex flex-col items-center justify-center">
+          <DialogTitle className="sr-only">Visualizzazione Immagine</DialogTitle>
+          <DialogDescription className="sr-only">Galleria fotografica dell'evento {activeEvent?.name}</DialogDescription>
           {lightboxIndex !== null && photos && (
             <div className="relative w-full h-full flex items-center justify-center p-4">
               {/* Top Controls */}
