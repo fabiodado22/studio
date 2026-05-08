@@ -54,7 +54,7 @@ const createFormSchema = (requiresGuests: boolean, requiresTime: boolean) =>
 
 function FormSkeleton() {
     return (
-        <div className="space-y-6">
+        <div className="space-y-4">
             <div className="space-y-2">
                 <Skeleton className="h-4 w-1/3" />
                 <Skeleton className="h-10 w-full" />
@@ -67,7 +67,7 @@ function FormSkeleton() {
                 <Skeleton className="h-4 w-1/3" />
                 <Skeleton className="h-10 w-full" />
             </div>
-            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-12 w-full" />
         </div>
     );
 }
@@ -175,17 +175,17 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
         <FormField
           control={form.control}
           name="instagram"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-[10px] font-bold tracking-[0.2em] text-white/50 uppercase ml-1">Instagram</FormLabel>
+              <FormLabel className="text-[9px] font-bold tracking-[0.2em] text-white/50 uppercase ml-1">Instagram</FormLabel>
               <div className="relative">
                 <Instagram className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
                 <FormControl>
-                  <Input placeholder="tuonome" {...field} className="h-14 rounded-2xl bg-black/40 border-transparent focus:border-white/20 text-white pl-12" />
+                  <Input placeholder="tuonome" {...field} className="h-12 rounded-xl bg-black/40 border-transparent focus:border-white/20 text-white pl-12" />
                 </FormControl>
               </div>
               <FormMessage />
@@ -198,11 +198,11 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
           name="phone"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-[10px] font-bold tracking-[0.2em] text-white/50 uppercase ml-1">Telefono</FormLabel>
+              <FormLabel className="text-[9px] font-bold tracking-[0.2em] text-white/50 uppercase ml-1">Telefono</FormLabel>
               <div className="relative">
                 <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
                 <FormControl>
-                  <Input type="tel" placeholder="333 123 4567" {...field} className="h-14 rounded-2xl bg-black/40 border-transparent focus:border-white/20 text-white pl-12" />
+                  <Input type="tel" placeholder="333 123 4567" {...field} className="h-12 rounded-xl bg-black/40 border-transparent focus:border-white/20 text-white pl-12" />
                 </FormControl>
               </div>
               <FormMessage />
@@ -215,14 +215,14 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
           name="dob"
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel className="text-[10px] font-bold tracking-[0.2em] text-white/50 uppercase ml-1">Data di nascita</FormLabel>
+              <FormLabel className="text-[9px] font-bold tracking-[0.2em] text-white/50 uppercase ml-1">Data di nascita</FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
                     <Button
                       variant={"outline"}
                       className={cn(
-                        "h-14 rounded-2xl bg-black/40 border-transparent hover:bg-black/50 hover:text-white focus:border-white/20 text-white px-4 text-left font-normal",
+                        "h-12 rounded-xl bg-black/40 border-transparent hover:bg-black/50 hover:text-white focus:border-white/20 text-white px-4 text-left font-normal",
                         !field.value && "text-white/40"
                       )}
                     >
@@ -263,11 +263,11 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
             name="guests"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-[10px] font-bold tracking-[0.2em] text-white/50 uppercase ml-1">Numero ospiti</FormLabel>
+                <FormLabel className="text-[9px] font-bold tracking-[0.2em] text-white/50 uppercase ml-1">Numero ospiti</FormLabel>
                  <div className="relative">
                   <Users className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
                   <FormControl>
-                    <Input type="number" min="1" placeholder="Es. 4" {...field} value={field.value ?? ''} className="h-14 rounded-2xl bg-black/40 border-transparent focus:border-white/20 text-white pl-12" />
+                    <Input type="number" min="1" placeholder="Es. 4" {...field} value={field.value ?? ''} className="h-12 rounded-xl bg-black/40 border-transparent focus:border-white/20 text-white pl-12" />
                   </FormControl>
                 </div>
                 <FormMessage />
@@ -282,12 +282,12 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
             name="time"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-[10px] font-bold tracking-[0.2em] text-white/50 uppercase ml-1">Orario</FormLabel>
+                <FormLabel className="text-[9px] font-bold tracking-[0.2em] text-white/50 uppercase ml-1">Orario</FormLabel>
                 <div className="relative">
                  <Clock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 z-10" />
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
-                      <SelectTrigger className="h-14 rounded-2xl bg-black/40 border-transparent focus:border-white/20 text-white pl-12">
+                      <SelectTrigger className="h-12 rounded-xl bg-black/40 border-transparent focus:border-white/20 text-white pl-12">
                         <SelectValue placeholder="Seleziona un orario" />
                       </SelectTrigger>
                     </FormControl>
@@ -309,7 +309,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
         <Button 
           type="submit" 
           disabled={isSubmitting} 
-          className="w-full h-16 mt-4 rounded-full bg-white text-black font-black text-sm tracking-[0.2em] uppercase hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl"
+          className="w-full h-14 mt-2 rounded-full bg-white text-black font-black text-xs tracking-[0.2em] uppercase hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl"
         >
             {isSubmitting ? (
               <LoaderCircle className="h-5 w-5 animate-spin" />
