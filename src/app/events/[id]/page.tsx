@@ -13,10 +13,9 @@ import { BookingForm } from '@/components/booking-form';
 import { EventChat } from '@/components/event-chat';
 import { PrivateChatView } from '@/components/private-chat';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { ArrowLeft, Calendar, MapPin, Clock, LoaderCircle, MessageSquare, ChevronRight, Images } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Clock, LoaderCircle, MessageSquare, ChevronRight, Images, Info } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
-import { cn } from '@/lib/utils';
 
 export default function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -32,7 +31,6 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
 
   const { data: event, isLoading } = useDoc<Omit<Event, 'id'>>(eventRef);
 
-  // SEO: Aggiorna il titolo del documento lato client
   useEffect(() => {
     if (event?.name) {
       document.title = `${event.name} | FAN EVENTI`;
@@ -67,7 +65,6 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="flex flex-col min-h-screen bg-black relative overflow-x-hidden">
-      {/* Background Poster Immersivo - SEO: Immagine di sfondo con aria-hidden */}
       <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
         <Image 
           src={event.image} 
@@ -90,21 +87,19 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
           <div className="container mx-auto max-w-5xl">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
               
-              {/* Left Column: Info & Booking */}
               <div className="space-y-8">
                 <div>
                   <div className="flex items-center gap-2 text-[10px] font-bold tracking-[0.4em] text-primary uppercase mb-3">
                     <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                     DETTAGLI EVENTO
                   </div>
-                  {/* SEO: H1 con il nome dell'evento */}
-                  <h1 className="text-5xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase leading-none mb-6 drop-shadow-2xl">
+                  <h1 className="text-5xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase leading-none mb-8 drop-shadow-2xl">
                     {event.name}
                   </h1>
                   
-                  <div className="space-y-4">
+                  <div className="space-y-6">
                     <div className="flex items-center gap-4 text-white/90">
-                      <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
+                      <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md shrink-0">
                         <Calendar className="w-5 h-5 text-primary" aria-hidden="true" />
                       </div>
                       <div>
@@ -114,7 +109,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                     </div>
 
                     <div className="flex items-center gap-4 text-white/90">
-                      <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
+                      <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md shrink-0">
                         <Clock className="w-5 h-5 text-primary" aria-hidden="true" />
                       </div>
                       <div>
@@ -124,7 +119,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                     </div>
 
                     <div className="flex items-center gap-4 text-white/90">
-                      <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
+                      <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md shrink-0">
                         <MapPin className="w-5 h-5 text-primary" aria-hidden="true" />
                       </div>
                       <div>
@@ -132,17 +127,19 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                         <p className="text-sm font-bold tracking-wide">{event.location}</p>
                       </div>
                     </div>
+
+                    <div className="flex items-start gap-4 text-white/90">
+                      <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md shrink-0">
+                        <Info className="w-5 h-5 text-primary" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase">DESCRIZIONE</p>
+                        <p className="text-sm font-bold tracking-wide leading-relaxed max-w-sm">{event.description}</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="glass-card rounded-[2.5rem] p-8 border-white/5 backdrop-blur-xl bg-black/40">
-                  <h2 className="text-xl font-black font-headline text-white tracking-widest uppercase mb-4">DESCRIZIONE</h2>
-                  <p className="text-white/70 text-sm leading-relaxed">
-                    {event.description}
-                  </p>
-                </div>
-
-                {/* Gallery & Chat Activation */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Link 
                     href={`/gallery?eventId=${id}`}
@@ -183,7 +180,6 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
 
               </div>
 
-              {/* Right Column: Booking Section */}
               <div className="glass-card rounded-[2.5rem] p-8 border-white/10 bg-black/60 backdrop-blur-2xl lg:sticky lg:top-32">
                  <div className="mb-6">
                     <h2 className="text-2xl font-black font-headline text-white tracking-widest uppercase">PRENOTA ORA</h2>
@@ -199,9 +195,10 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
         <Footer />
       </div>
 
-      {/* Chat Dialog - Full Screen */}
       <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
         <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950/95 backdrop-blur-2xl p-0">
+          <DialogTitle className="sr-only">Chat dell'evento {event.name}</DialogTitle>
+          <DialogDescription className="sr-only">Partecipa alla conversazione in tempo reale con gli altri partecipanti.</DialogDescription>
           <div className="flex flex-col h-full p-6 pt-12">
             <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
               <EventChat event={event as Event} onOpenPrivateChat={handleOpenPrivateChat} />
@@ -210,7 +207,6 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
         </DialogContent>
       </Dialog>
       
-      {/* Private Chat Dialog - Full Screen */}
       <Dialog open={!!selectedPrivateChat} onOpenChange={(open) => !open && setSelectedPrivateChat(null)}>
         <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950/95 backdrop-blur-2xl p-0">
           <div className="flex flex-col h-full p-6 pt-12">
