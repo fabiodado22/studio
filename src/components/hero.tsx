@@ -10,17 +10,17 @@ export function Hero() {
 
   return (
     <section className="relative min-h-screen flex flex-col items-center pt-32 pb-12 overflow-hidden hero-glow">
-      {/* Background Decorative Glows */}
-      <div className="absolute top-0 left-0 w-full h-full -z-10 overflow-hidden pointer-events-none opacity-60">
-        <div className="absolute top-1/4 -left-20 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[120px]" />
-        <div className="absolute top-1/2 -right-20 w-[500px] h-[500px] bg-pink-500/10 rounded-full blur-[120px]" />
-        <div className="absolute -bottom-20 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-[120px]" />
+      {/* Background Decorative Glows - Yellow Circles */}
+      <div className="absolute top-0 left-0 w-full h-full -z-10 overflow-hidden pointer-events-none opacity-40">
+        <div className="absolute top-1/4 -left-20 w-[600px] h-[600px] bg-primary/15 rounded-full blur-[150px]" />
+        <div className="absolute top-1/2 -right-40 w-[700px] h-[700px] bg-primary/10 rounded-full blur-[180px]" />
+        <div className="absolute -bottom-40 left-1/4 w-[800px] h-[600px] bg-primary/10 rounded-full blur-[200px]" />
       </div>
 
       <div className="container px-6 flex flex-col items-center max-w-lg mx-auto">
         {/* Nightlife Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/20 bg-white/5 backdrop-blur-md mb-12">
-          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+          <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_8px_rgba(212,175,55,0.8)]" />
           <span className="text-[10px] font-bold tracking-[0.3em] text-white/80 uppercase">
             NIGHTLIFE • EVENTS • GUEST LIST
           </span>
@@ -39,7 +39,7 @@ export function Hero() {
               <span>Night Culture</span>
             </div>
             <p className="text-sm font-medium text-white/70">
-              We <span className="text-cyan-400">create nights</span> <span className="text-pink-500">you remember</span>
+              We <span className="text-primary">create nights</span> <span className="text-white">you remember</span>
             </p>
           </div>
         </div>
