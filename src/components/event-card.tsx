@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -25,8 +24,8 @@ export function EventCard({ event, onBookNow, onOpenChat, priority }: EventCardP
       onClick={() => onBookNow(event)}
       className="group relative flex flex-col h-full overflow-hidden transition-all duration-700 hover:-translate-y-2 glass-card rounded-[2rem] border-white/5 cursor-pointer"
     >
-      {/* Immagine Poster */}
-      <div className="relative w-full aspect-[4/5] overflow-hidden">
+      {/* Immagine Poster - Aspect Ratio 9:16 */}
+      <div className="relative w-full aspect-[9/16] overflow-hidden">
         <Image
           src={event.image}
           alt={event.name}
@@ -37,19 +36,19 @@ export function EventCard({ event, onBookNow, onOpenChat, priority }: EventCardP
           fetchPriority={priority ? "high" : "auto"}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
-        {/* Overlay sfumato più scuro per migliorare la leggibilità */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+        {/* Overlay sfumato più scuro per migliorare la leggibilità dei testi in basso */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent" />
       </div>
 
-      {/* Footer Card - Stile Havana */}
+      {/* Footer Card */}
       <div className="absolute bottom-0 left-0 w-full p-8 pt-12 flex flex-col gap-2">
-        <div className="flex items-center gap-2 text-[10px] md:text-[11px] font-bold tracking-[0.25em] text-white/80">
+        <div className="flex items-center gap-2 text-[10px] md:text-[11px] font-bold tracking-[0.25em] text-white/90">
           <span>{displayDate}</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-primary/60" />
+          <span className="w-1.5 h-1.5 rounded-full bg-primary" />
           <span>{location}</span>
         </div>
         
-        <h3 className="text-2xl md:text-3xl font-black font-headline text-white tracking-tighter uppercase leading-none mb-4 drop-shadow-md">
+        <h3 className="text-2xl md:text-3xl font-black font-headline text-white tracking-tighter uppercase leading-none mb-4 drop-shadow-lg">
           {event.name}
         </h3>
 

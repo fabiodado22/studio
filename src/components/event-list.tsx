@@ -67,7 +67,7 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
     return (
       <section id="events" className="w-full py-20">
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {[1,2,3].map(i => <Skeleton key={i} className="aspect-[4/5] w-full rounded-3xl bg-white/5" />)}
+          {[1,2,3].map(i => <Skeleton key={i} className="aspect-[9/16] w-full rounded-3xl bg-white/5" />)}
         </div>
       </section>
     );
