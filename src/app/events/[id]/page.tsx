@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { use, Suspense, useState, useEffect } from 'react';
@@ -22,7 +23,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   const firestore = useFirestore();
   
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const [selectedPrivateChat, setSelectedPrivateChat] = useState<{ otherUser: { id: string; name: string }, eventId: string } | null>(null);
+  const [selectedPrivateChat, setSelectedPrivateChat] = useState<{ otherUser: { id: string; name: string }, eventId: string, eventImage: string } | null>(null);
 
   const eventRef = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -59,7 +60,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   const displayDate = format(parseISO(event.date), "EEEE d MMMM yyyy", { locale: it }).toUpperCase();
 
   const handleOpenPrivateChat = (otherUser: { id: string; name: string }) => {
-    setSelectedPrivateChat({ otherUser, eventId: id });
+    setSelectedPrivateChat({ otherUser, eventId: id, eventImage: event.image });
     setIsChatOpen(false);
   };
 
@@ -175,10 +176,22 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
       </div>
 
       <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
-        <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950/95 backdrop-blur-2xl p-0">
+        <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden">
           <DialogTitle className="sr-only">Chat dell'evento {event.name}</DialogTitle>
           <DialogDescription className="sr-only">Partecipa alla conversazione in tempo reale con gli altri partecipanti.</DialogDescription>
-          <div className="flex flex-col h-full p-6 pt-12">
+          
+          <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+            <Image 
+              src={event.image} 
+              alt="" 
+              fill 
+              className="object-cover opacity-30 blur-md scale-110"
+              priority
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
+          </div>
+          
+          <div className="relative z-10 flex flex-col h-full p-6 pt-12 backdrop-blur-xl">
             <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
               <EventChat event={event as Event} onOpenPrivateChat={handleOpenPrivateChat} />
             </Suspense>
@@ -187,22 +200,40 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
       </Dialog>
       
       <Dialog open={!!selectedPrivateChat} onOpenChange={(open) => !open && setSelectedPrivateChat(null)}>
-        <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950/95 backdrop-blur-2xl p-0">
-          <div className="flex flex-col h-full p-6 pt-12">
+        <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden">
+          <div className="flex flex-col h-full">
             {selectedPrivateChat && (
               <>
-                <DialogHeader>
-                  <DialogTitle className="text-white">Chat con {selectedPrivateChat.otherUser.name}</DialogTitle>
-                  <DialogDescription className="text-white/60">
-                    Questa è una conversazione privata.
-                  </DialogDescription>
-                </DialogHeader>
-                <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
-                  <PrivateChatView
-                    eventId={selectedPrivateChat.eventId}
-                    otherUser={selectedPrivateChat.otherUser}
+                <DialogTitle className="sr-only">Chat con {selectedPrivateChat.otherUser.name}</DialogTitle>
+                <DialogDescription className="sr-only">
+                  Questa è una conversazione privata.
+                </DialogDescription>
+                
+                <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+                  <Image 
+                    src={selectedPrivateChat.eventImage} 
+                    alt="" 
+                    fill 
+                    className="object-cover opacity-30 blur-md scale-110"
+                    priority
                   />
-                </Suspense>
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
+                </div>
+                
+                <div className="relative z-10 flex flex-col h-full p-6 pt-12 backdrop-blur-xl">
+                  <DialogHeader className="mb-4">
+                    <DialogTitle className="text-white">Chat con {selectedPrivateChat.otherUser.name}</DialogTitle>
+                    <DialogDescription className="text-white/60">
+                      Conversazione riservata.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
+                    <PrivateChatView
+                      eventId={selectedPrivateChat.eventId}
+                      otherUser={selectedPrivateChat.otherUser}
+                    />
+                  </Suspense>
+                </div>
               </>
             )}
           </div>
