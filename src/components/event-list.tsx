@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useMemo } from 'react';
@@ -6,7 +7,7 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { EventCard } from "./event-card";
 import type { Event } from "@/lib/types";
 import { Skeleton } from '@/components/ui/skeleton';
-import { parse, parseISO, addWeeks, isPast, addDays, isBefore } from 'date-fns';
+import { parse, parseISO, addWeeks, isPast, addDays, isBefore, startOfDay, endOfDay } from 'date-fns';
 
 interface EventListProps {
   onBookNow: (event: Event) => void;
@@ -29,8 +30,10 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
     if (!events) return [];
 
     const now = new Date();
+    const today = startOfDay(now);
 
     const getEndDateTime = (eventData: Omit<Event, 'id'>, date: Date): Date => {
+        // Assume date is start of day
         const startTime = parse(eventData.startTime, 'HH:mm', date);
         let endTime = parse(eventData.endTime, 'HH:mm', date);
         if (isBefore(endTime, startTime)) {
@@ -41,9 +44,11 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
 
     return [...events]
       .map(event => {
+        // event.date should be YYYY-MM-DD
         let eventDate = parseISO(event.date);
         
         if (event.recurrence === 'weekly') {
+          // Advance the date by weeks until the event's occurrence ends in the future
           while (isPast(getEndDateTime(event, eventDate))) {
             eventDate = addWeeks(eventDate, 1);
           }
@@ -51,11 +56,12 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
         
         return { 
           ...event, 
-          date: eventDate.toISOString(),
+          date: event.date, // keep original string
           dateObj: eventDate 
         };
       })
       .filter(event => {
+        // Show events that haven't ended yet
         const endDateTime = getEndDateTime(event, event.dateObj);
         return endDateTime.getTime() >= now.getTime();
       })
@@ -87,7 +93,6 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
             <MemoizedEventCard 
               key={`${event.id}-${event.date}`} 
               event={event as Event} 
-              onBookNow={onBookNow} 
               onOpenChat={onOpenChat} 
               priority={index === 0}
             />

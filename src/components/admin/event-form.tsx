@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -106,12 +107,12 @@ export function EventForm({ event, onSaveSuccess, onCancel }: { event?: Event, o
 
       const eventData = {
           name: data.name,
-          date: data.date.toISOString(),
+          date: format(data.date, "yyyy-MM-dd"),
           startTime: data.startTime,
           endTime: data.endTime,
           location: data.location,
           description: data.description,
-          image: imageUrl,
+          image: imageUrl || '',
           requiresGuests: data.requiresGuests,
           requiresTime: data.requiresTime,
           recurrence: data.recurrence ?? 'none',
@@ -128,6 +129,7 @@ export function EventForm({ event, onSaveSuccess, onCancel }: { event?: Event, o
       }
       onSaveSuccess();
     } catch (error) {
+      console.error("Error saving event:", error);
       toast({ title: "Errore nel salvataggio", variant: "destructive" });
     }
   };
