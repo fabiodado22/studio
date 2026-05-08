@@ -7,7 +7,7 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { EventCard } from "./event-card";
 import type { Event } from "@/lib/types";
 import { Skeleton } from '@/components/ui/skeleton';
-import { parse, parseISO, addWeeks, isPast, addDays, isBefore, startOfDay, endOfDay } from 'date-fns';
+import { parse, parseISO, addWeeks, isPast, addDays, isBefore, startOfDay } from 'date-fns';
 
 interface EventListProps {
   onBookNow: (event: Event) => void;
@@ -26,14 +26,12 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
   
   const { data: events, isLoading } = useCollection<Omit<Event, 'id'>>(eventsCollection);
 
-  const sortedEvents = useMemo(() => {
-    if (!events) return [];
+  const { upcomingEvents, pastEvents } = useMemo(() => {
+    if (!events) return { upcomingEvents: [], pastEvents: [] };
 
     const now = new Date();
-    const today = startOfDay(now);
 
     const getEndDateTime = (eventData: Omit<Event, 'id'>, date: Date): Date => {
-        // Assume date is start of day
         const startTime = parse(eventData.startTime, 'HH:mm', date);
         let endTime = parse(eventData.endTime, 'HH:mm', date);
         if (isBefore(endTime, startTime)) {
@@ -42,13 +40,11 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
         return endTime;
     };
 
-    return [...events]
-      .map(event => {
-        // event.date should be YYYY-MM-DD
+    const processedEvents = [...events].map(event => {
         let eventDate = parseISO(event.date);
         
+        // Per gli eventi ricorrenti, calcoliamo la prossima occorrenza
         if (event.recurrence === 'weekly') {
-          // Advance the date by weeks until the event's occurrence ends in the future
           while (isPast(getEndDateTime(event, eventDate))) {
             eventDate = addWeeks(eventDate, 1);
           }
@@ -56,16 +52,21 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
         
         return { 
           ...event, 
-          date: event.date, // keep original string
-          dateObj: eventDate 
+          dateObj: eventDate,
+          endDateTime: getEndDateTime(event, eventDate)
         };
-      })
-      .filter(event => {
-        // Show events that haven't ended yet
-        const endDateTime = getEndDateTime(event, event.dateObj);
-        return endDateTime.getTime() >= now.getTime();
-      })
+    });
+
+    const upcoming = processedEvents
+      .filter(event => event.endDateTime.getTime() >= now.getTime())
       .sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime());
+
+    const concluded = processedEvents
+      .filter(event => event.endDateTime.getTime() < now.getTime())
+      .sort((a, b) => b.dateObj.getTime() - a.dateObj.getTime()) // Più recenti prima
+      .slice(0, 2);
+
+    return { upcomingEvents: upcoming, pastEvents: concluded };
   }, [events]);
 
 
@@ -80,29 +81,57 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
   }
 
   return (
-    <section id="events" className="w-full py-20">
-      <div className="flex flex-col items-start mb-16">
-          <h2 className="text-5xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase leading-none">
-            PROSSIMI EVENTI
-          </h2>
-      </div>
-      
-      {sortedEvents.length > 0 ? (
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-3 xl:gap-16">
-          {sortedEvents.map((event, index) => (
-            <MemoizedEventCard 
-              key={`${event.id}-${event.date}`} 
-              event={event as Event} 
-              onOpenChat={onOpenChat} 
-              priority={index === 0}
-            />
-          ))}
+    <div className="space-y-24 py-20">
+      {/* Sezione Prossimi Eventi */}
+      <section id="events" className="w-full">
+        <div className="flex flex-col items-start mb-16">
+            <h2 className="text-5xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase leading-none">
+              PROSSIMI EVENTI
+            </h2>
         </div>
-      ) : (
-        <div className="text-center text-white/40 py-32 glass-card rounded-[2.5rem]">
-          <p className="text-lg tracking-widest uppercase">Nessun evento in programma</p>
-        </div>
+        
+        {upcomingEvents.length > 0 ? (
+          <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-3 xl:gap-16">
+            {upcomingEvents.map((event, index) => (
+              <MemoizedEventCard 
+                key={`${event.id}-${event.date}`} 
+                event={event as Event} 
+                onOpenChat={onOpenChat} 
+                priority={index === 0}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center text-white/40 py-32 glass-card rounded-[2.5rem]">
+            <p className="text-lg tracking-widest uppercase">Nessun evento in programma</p>
+          </div>
+        )}
+      </section>
+
+      {/* Sezione Eventi Conclusi */}
+      {pastEvents.length > 0 && (
+        <section className="w-full opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-700">
+          <div className="flex flex-col items-start mb-16">
+              <h2 className="text-4xl md:text-5xl font-black font-headline text-white/40 tracking-tighter uppercase leading-none">
+                EVENTI CONCLUSI
+              </h2>
+          </div>
+          
+          <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-3 xl:gap-16">
+            {pastEvents.map((event) => (
+              <div key={`${event.id}-${event.date}`} className="relative">
+                <div className="absolute top-8 left-8 z-20 bg-black/80 text-white text-[10px] font-black uppercase tracking-[0.2em] px-4 py-2 rounded-full border border-white/10 backdrop-blur-md">
+                   CONCLUSO
+                </div>
+                <MemoizedEventCard 
+                  event={event as Event} 
+                  onOpenChat={onOpenChat} 
+                />
+              </div>
+            ))}
+          </div>
+        </section>
       )}
-    </section>
+    </div>
   );
 }
