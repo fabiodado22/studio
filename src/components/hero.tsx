@@ -15,7 +15,7 @@ export function Hero() {
   return (
     <section className="relative min-h-screen flex flex-col items-center pt-32 pb-12 overflow-hidden">
       <div className="container px-6 flex flex-col items-center max-w-lg mx-auto z-10">
-        {/* Nightlife Badge */}
+        {/* Movida Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/20 bg-white/5 backdrop-blur-md mb-12">
           <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_8px_rgba(212,175,55,0.8)]" />
           <span className="text-[10px] font-bold tracking-[0.3em] text-white/80 uppercase">
@@ -25,20 +25,9 @@ export function Hero() {
 
         {/* Main Title Section */}
         <div className="w-full text-left mb-8">
-          <h1 className="text-7xl md:text-8xl font-black font-headline text-white tracking-tighter uppercase leading-[0.85] mb-6">
+          <h1 className="text-7xl md:text-8xl font-black font-headline text-white tracking-tighter uppercase leading-[0.85] mb-12">
             FAN<br />EVENTI
           </h1>
-          
-          <div className="flex flex-col gap-1 mb-10">
-            <div className="flex items-center gap-2 text-sm font-bold text-white/90 uppercase tracking-widest">
-              <span>FAN EVENTI</span>
-              <span className="text-primary text-xs">✦</span>
-              <span>City Culture</span>
-            </div>
-            <p className="text-sm font-medium text-white/70">
-              Scopri il lato migliore di Fano
-            </p>
-          </div>
         </div>
 
         {/* Info List with Icons */}
@@ -58,7 +47,10 @@ export function Hero() {
 
         {/* Interactive Glass Cards */}
         <div className="w-full space-y-4 mb-10">
-          <div className="glass-card w-full p-8 rounded-[1.5rem] relative group border-white/5 hover:bg-white/10 transition-all cursor-pointer">
+          <div 
+            onClick={scrollToEvents}
+            className="glass-card w-full p-8 rounded-[1.5rem] relative group border-white/5 hover:bg-white/10 transition-all cursor-pointer"
+          >
             <h3 className="text-2xl font-black text-white tracking-widest mb-1 uppercase">EVENTI</h3>
             <p className="text-[10px] tracking-[0.3em] text-white/40 uppercase font-bold">COSA FARE OGGI</p>
           </div>
