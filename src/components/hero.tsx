@@ -19,7 +19,7 @@ export function Hero() {
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/20 bg-white/5 backdrop-blur-md mb-12">
           <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_8px_rgba(212,175,55,0.8)]" />
           <span className="text-[10px] font-bold tracking-[0.3em] text-white/80 uppercase">
-            NIGHTLIFE • EVENTS • FANO
+            MOVIDA • EVENTI • FANO
           </span>
         </div>
 
