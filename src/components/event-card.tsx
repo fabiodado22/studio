@@ -3,7 +3,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import type { Event } from "@/lib/types";
@@ -13,9 +12,10 @@ import { it } from 'date-fns/locale';
 interface EventCardProps {
   event: Event;
   priority?: boolean;
+  onOpenChat?: (event: Event) => void;
 }
 
-export function EventCard({ event, priority }: EventCardProps) {
+export function EventCard({ event, priority, onOpenChat }: EventCardProps) {
     const displayDate = format(parseISO(event.date), "dd MMM yyyy", { locale: it }).toUpperCase();
     const location = event.location.split(',')[0].toUpperCase();
 
@@ -58,9 +58,16 @@ export function EventCard({ event, priority }: EventCardProps) {
               </span>
               
               {event.chatMode && event.chatMode !== 'none' && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold tracking-[0.1em] text-white uppercase">
+                  <button 
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onOpenChat?.(event);
+                    }}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold tracking-[0.1em] text-white uppercase hover:bg-white/20 transition-all"
+                  >
                       <MessageCircle className="h-3 w-3" /> Chat
-                  </div>
+                  </button>
               )}
           </div>
         </div>
