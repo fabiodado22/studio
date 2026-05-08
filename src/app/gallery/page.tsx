@@ -1,9 +1,10 @@
 
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
@@ -14,9 +15,12 @@ import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
-export default function GalleryPage() {
+function GalleryContent() {
   const firestore = useFirestore();
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const initialEventId = searchParams.get('eventId');
+  
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(initialEventId);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   // Recupera tutti gli eventi per mostrare gli album
@@ -27,7 +31,14 @@ export default function GalleryPage() {
 
   const { data: events, isLoading: isLoadingEvents } = useCollection<Omit<Event, 'id'>>(eventsQuery);
 
-  // Seleziona automaticamente il primo evento se non ce n'è uno selezionato
+  // Sincronizza lo stato se il parametro URL cambia
+  useEffect(() => {
+    if (initialEventId) {
+      setSelectedEventId(initialEventId);
+    }
+  }, [initialEventId]);
+
+  // Seleziona automaticamente il primo evento se non ce n'è uno selezionato o via URL
   const activeEvent = useMemo(() => {
     if (!events || events.length === 0) return null;
     if (selectedEventId) return events.find(e => e.id === selectedEventId) || events[0];
@@ -199,7 +210,6 @@ export default function GalleryPage() {
           
           {lightboxIndex !== null && photos && (
             <div className="relative w-full h-full flex items-center justify-center p-4">
-              {/* Top Controls - Rimossa la X manuale poiché gestita dal componente DialogContent */}
               <div className="absolute top-6 left-0 w-full px-16 flex items-center justify-between z-50">
                 <div className="text-white/60 text-[10px] font-bold tracking-[0.2em] uppercase">
                   {activeEvent?.name} • {lightboxIndex + 1} / {photos.length}
@@ -216,7 +226,6 @@ export default function GalleryPage() {
                 </div>
               </div>
 
-              {/* Main Image */}
               <div className="relative w-full h-full max-w-4xl flex items-center justify-center">
                 <Image 
                   src={photos[lightboxIndex].url} 
@@ -228,7 +237,6 @@ export default function GalleryPage() {
                 />
               </div>
 
-              {/* Navigation Arrows */}
               {lightboxIndex > 0 && (
                 <Button 
                   variant="ghost" 
@@ -256,5 +264,13 @@ export default function GalleryPage() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function GalleryPage() {
+  return (
+    <Suspense fallback={<div className="flex h-screen items-center justify-center"><LoaderCircle className="animate-spin text-primary" /></div>}>
+      <GalleryContent />
+    </Suspense>
   );
 }
