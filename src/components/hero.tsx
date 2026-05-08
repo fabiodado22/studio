@@ -1,3 +1,4 @@
+
 "use client";
 
 import { MapPin, Wine } from "lucide-react";
@@ -15,7 +16,7 @@ export function Hero() {
     <section className="relative min-h-[80vh] flex flex-col items-center pt-32 pb-12 overflow-hidden">
       <div className="container px-6 flex flex-col items-center max-w-lg mx-auto z-10">
         
-        {/* Main Title Section */}
+        {/* Main Title Section - SEO: H1 descrittivo per la Home */}
         <div className="w-full text-left mb-12">
           <h1 className="text-7xl md:text-8xl font-black font-headline text-white tracking-tighter uppercase leading-[0.85] mb-4">
             FAN<br />EVENTI
@@ -30,11 +31,11 @@ export function Hero() {
         {/* Info List with Icons */}
         <div className="w-full flex flex-col gap-3 text-sm md:text-base text-white/90 font-medium mb-12">
           <div className="flex items-center gap-3">
-            <MapPin className="w-4 h-4 text-red-500 fill-red-500/20" />
+            <MapPin className="w-4 h-4 text-red-500 fill-red-500/20" aria-hidden="true" />
             <span className="tracking-wide">Fano / Marche</span>
           </div>
           <div className="flex items-center gap-3">
-            <Wine className="w-4 h-4 text-primary fill-primary/20" />
+            <Wine className="w-4 h-4 text-primary fill-primary/20" aria-hidden="true" />
             <span className="tracking-wide">Prenotazione Eventi</span>
           </div>
         </div>

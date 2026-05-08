@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { use, Suspense, useState } from 'react';
+import React, { use, Suspense, useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Header } from '@/components/header';
@@ -32,6 +32,13 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
 
   const { data: event, isLoading } = useDoc<Omit<Event, 'id'>>(eventRef);
 
+  // SEO: Aggiorna il titolo del documento lato client
+  useEffect(() => {
+    if (event?.name) {
+      document.title = `${event.name} | FAN EVENTI`;
+    }
+  }, [event]);
+
   if (isLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
@@ -43,9 +50,9 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   if (!event) {
     return (
       <div className="flex h-screen flex-col items-center justify-center text-white">
-        <h1 className="text-4xl font-black mb-4">EVENTO NON TROVATO</h1>
-        <Link href="/" className="text-primary hover:underline flex items-center gap-2">
-          <ArrowLeft size={20} /> Torna alla home
+        <h1 className="text-4xl font-black mb-4 uppercase">EVENTO NON TROVATO</h1>
+        <Link href="/" className="text-primary hover:underline flex items-center gap-2 font-bold uppercase tracking-widest text-sm">
+          <ArrowLeft size={16} /> Torna alla home
         </Link>
       </div>
     );
@@ -60,8 +67,8 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="flex flex-col min-h-screen bg-black relative overflow-x-hidden">
-      {/* Background Poster Immersivo */}
-      <div className="fixed inset-0 z-0 pointer-events-none">
+      {/* Background Poster Immersivo - SEO: Immagine di sfondo con aria-hidden */}
+      <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
         <Image 
           src={event.image} 
           alt="" 
@@ -90,6 +97,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                     <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                     DETTAGLI EVENTO
                   </div>
+                  {/* SEO: H1 con il nome dell'evento */}
                   <h1 className="text-5xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase leading-none mb-6 drop-shadow-2xl">
                     {event.name}
                   </h1>
@@ -97,7 +105,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                   <div className="space-y-4">
                     <div className="flex items-center gap-4 text-white/90">
                       <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
-                        <Calendar className="w-5 h-5 text-primary" />
+                        <Calendar className="w-5 h-5 text-primary" aria-hidden="true" />
                       </div>
                       <div>
                         <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase">DATA</p>
@@ -107,7 +115,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
 
                     <div className="flex items-center gap-4 text-white/90">
                       <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
-                        <Clock className="w-5 h-5 text-primary" />
+                        <Clock className="w-5 h-5 text-primary" aria-hidden="true" />
                       </div>
                       <div>
                         <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase">ORARIO</p>
@@ -117,7 +125,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
 
                     <div className="flex items-center gap-4 text-white/90">
                       <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
-                        <MapPin className="w-5 h-5 text-primary" />
+                        <MapPin className="w-5 h-5 text-primary" aria-hidden="true" />
                       </div>
                       <div>
                         <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase">LOCATION</p>
@@ -128,7 +136,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                 </div>
 
                 <div className="glass-card rounded-[2.5rem] p-8 border-white/5 backdrop-blur-xl bg-black/40">
-                  <h3 className="text-xl font-black font-headline text-white tracking-widest uppercase mb-4">DESCRIZIONE</h3>
+                  <h2 className="text-xl font-black font-headline text-white tracking-widest uppercase mb-4">DESCRIZIONE</h2>
                   <p className="text-white/70 text-sm leading-relaxed">
                     {event.description}
                   </p>
@@ -139,6 +147,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                   <button 
                     onClick={() => setIsChatOpen(true)}
                     className="w-full flex items-center justify-between p-6 rounded-3xl glass-card border-white/10 hover:bg-white/10 transition-all group backdrop-blur-xl bg-black/40"
+                    aria-label="Apri chat dell'evento"
                   >
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
@@ -149,7 +158,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                         <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest">Partecipa alla conversazione</p>
                       </div>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-white/20 group-hover:text-primary transition-colors" />
+                    <ChevronRight className="w-5 h-5 text-white/20 group-hover:text-primary transition-colors" aria-hidden="true" />
                   </button>
                 )}
 
