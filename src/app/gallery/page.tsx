@@ -57,7 +57,7 @@ export default function GalleryPage() {
           {/* Photo Album Selection Card */}
           <div className="glass-card rounded-[2.5rem] p-8 mb-12 border-white/5">
             <div className="flex items-center gap-2 text-[10px] font-bold tracking-[0.3em] text-white/40 uppercase mb-2">
-              <span>HAVANA STAFF</span>
+              <span>FAN EVENTI</span>
               <span className="text-primary">✦</span>
               <span>ALBUM</span>
             </div>

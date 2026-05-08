@@ -1,3 +1,4 @@
+
 "use client";
 
 import { MapPin, Wine } from "lucide-react";
@@ -18,24 +19,24 @@ export function Hero() {
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/20 bg-white/5 backdrop-blur-md mb-12">
           <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_8px_rgba(212,175,55,0.8)]" />
           <span className="text-[10px] font-bold tracking-[0.3em] text-white/80 uppercase">
-            NIGHTLIFE • EVENTS • GUEST LIST
+            NIGHTLIFE • EVENTS • FANO
           </span>
         </div>
 
         {/* Main Title Section */}
         <div className="w-full text-left mb-8">
           <h1 className="text-7xl md:text-8xl font-black font-headline text-white tracking-tighter uppercase leading-[0.85] mb-6">
-            HAVANA<br />STAFF
+            FAN<br />EVENTI
           </h1>
           
           <div className="flex flex-col gap-1 mb-10">
             <div className="flex items-center gap-2 text-sm font-bold text-white/90 uppercase tracking-widest">
-              <span>HAVANA STAFF</span>
+              <span>FAN EVENTI</span>
               <span className="text-primary text-xs">✦</span>
-              <span>Night Culture</span>
+              <span>City Culture</span>
             </div>
             <p className="text-sm font-medium text-white/70">
-              We create nights you remember
+              Scopri il lato migliore di Fano
             </p>
           </div>
         </div>
@@ -43,33 +44,33 @@ export function Hero() {
         {/* Info List with Icons */}
         <div className="w-full flex flex-col gap-3 text-sm md:text-base text-white/90 font-medium mb-12">
           <div className="flex items-center gap-3">
-            <span className="text-white/40">Events • Clubs • Experiences</span>
+            <span className="text-white/40">Eventi • Club • Aperitivi</span>
           </div>
           <div className="flex items-center gap-3">
             <MapPin className="w-4 h-4 text-red-500 fill-red-500/20" />
-            <span className="tracking-wide">Pesaro / Riviera</span>
+            <span className="tracking-wide">Fano / Marche</span>
           </div>
           <div className="flex items-center gap-3">
             <Wine className="w-4 h-4 text-primary fill-primary/20" />
-            <span className="tracking-wide">Tables & Guest List</span>
+            <span className="tracking-wide">Prenotazione Tavoli</span>
           </div>
         </div>
 
         {/* Interactive Glass Cards */}
         <div className="w-full space-y-4 mb-10">
           <div className="glass-card w-full p-8 rounded-[1.5rem] relative group border-white/5 hover:bg-white/10 transition-all cursor-pointer">
-            <h3 className="text-2xl font-black text-white tracking-widest mb-1 uppercase">EVENTS</h3>
-            <p className="text-[10px] tracking-[0.3em] text-white/40 uppercase font-bold">CLUBS & ESPERIENZE</p>
+            <h3 className="text-2xl font-black text-white tracking-widest mb-1 uppercase">EVENTI</h3>
+            <p className="text-[10px] tracking-[0.3em] text-white/40 uppercase font-bold">COSA FARE OGGI</p>
           </div>
           
           <div className="glass-card w-full p-8 rounded-[1.5rem] relative group border-white/5 hover:bg-white/10 transition-all cursor-pointer">
-            <h3 className="text-2xl font-black text-white tracking-widest mb-1 uppercase text-white/90">PESARO</h3>
-            <p className="text-[10px] tracking-[0.3em] text-white/40 uppercase font-bold">RIVIERA MOOD</p>
+            <h3 className="text-2xl font-black text-white tracking-widest mb-1 uppercase text-white/90">FANO</h3>
+            <p className="text-[10px] tracking-[0.3em] text-white/40 uppercase font-bold">MOVIDA LOCALE</p>
           </div>
 
           <div className="glass-card w-full p-8 rounded-[1.5rem] relative group border-white/5 hover:bg-white/10 transition-all cursor-pointer">
             <h3 className="text-2xl font-black text-white tracking-widest mb-1 uppercase text-white/90">VIP</h3>
-            <p className="text-[10px] tracking-[0.3em] text-white/40 uppercase font-bold">TABLES / GUEST LIST</p>
+            <p className="text-[10px] tracking-[0.3em] text-white/40 uppercase font-bold">TAVOLI & LISTE</p>
           </div>
         </div>
 
