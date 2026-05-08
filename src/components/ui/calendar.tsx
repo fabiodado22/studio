@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -18,39 +19,39 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-3", className)}
+      className={cn("p-4", className)}
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
         month: "space-y-4",
-        caption: "flex justify-center pt-1 relative items-center gap-1",
-        caption_label: "text-sm font-medium",
-        caption_dropdowns: "flex justify-center gap-1",
+        caption: "flex justify-center pt-1 relative items-center gap-2 mb-2",
+        caption_label: "text-sm font-bold tracking-widest uppercase",
+        caption_dropdowns: "flex justify-center gap-2",
         nav: "space-x-1 flex items-center",
         nav_button: cn(
           buttonVariants({ variant: "outline" }),
-          "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100"
+          "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100 border-white/10"
         ),
         nav_button_previous: "absolute left-1",
         nav_button_next: "absolute right-1",
         table: "w-full border-collapse space-y-1",
         head_row: "flex",
         head_cell:
-          "text-muted-foreground rounded-md w-9 font-normal text-[0.8rem]",
+          "text-white/40 rounded-md w-9 font-bold text-[0.7rem] uppercase tracking-tighter",
         row: "flex w-full mt-2",
         cell: "h-9 w-9 text-center text-sm p-0 relative [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
         day: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-9 w-9 p-0 font-normal aria-selected:opacity-100"
+          "h-9 w-9 p-0 font-medium aria-selected:opacity-100 text-white hover:bg-white/10"
         ),
         day_selected:
-          "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
-        day_today: "bg-accent text-accent-foreground",
-        day_outside: "text-muted-foreground opacity-50",
-        day_disabled: "text-muted-foreground opacity-50",
+          "bg-white text-black hover:bg-white/90 hover:text-black focus:bg-white focus:text-black",
+        day_today: "bg-white/5 text-primary border border-primary/20",
+        day_outside: "text-white/20 opacity-50",
+        day_disabled: "text-white/10 opacity-50 pointer-events-none",
         day_range_middle:
           "aria-selected:bg-accent aria-selected:text-accent-foreground",
         day_hidden: "invisible",
-        dropdown: "bg-background border border-white/10 rounded px-1 py-0.5 text-xs outline-none",
+        dropdown: "bg-zinc-900 border border-white/20 rounded-lg px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-white outline-none focus:border-primary/50",
         dropdown_month: "flex-1",
         dropdown_year: "flex-1",
         vhidden: "hidden",
