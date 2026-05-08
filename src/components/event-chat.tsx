@@ -8,7 +8,7 @@ import type { Event, ChatMessage } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { LoaderCircle, Send, Heart } from "lucide-react";
+import { LoaderCircle, Send, Heart, User } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback } from "./ui/avatar";
@@ -19,7 +19,6 @@ interface EventChatProps {
   onOpenPrivateChat: (otherUser: { id: string; name: string }) => void;
 }
 
-// Genera un avatar colorato in base all'ID utente
 const UserAvatar = ({ name, onClick }: { name: string; onClick?: () => void }) => {
     const getInitials = (name: string) => {
         return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
@@ -30,22 +29,22 @@ const UserAvatar = ({ name, onClick }: { name: string; onClick?: () => void }) =
             hash = name.charCodeAt(i) + ((hash << 5) - hash);
         }
         const h = hash % 360;
-        return `hsl(${h}, 60%, 80%)`;
+        return `hsl(${h}, 40%, 30%)`;
     }
 
     const avatarContent = (
-        <Avatar className={cn(onClick && "cursor-pointer")}>
-            <AvatarFallback style={{ backgroundColor: getAvatarColor(name) }}>
+        <Avatar className={cn("h-8 w-8 border border-white/10", onClick && "cursor-pointer hover:scale-105 transition-transform")}>
+            <AvatarFallback style={{ backgroundColor: getAvatarColor(name) }} className="text-[10px] font-black text-white/80">
                 {getInitials(name)}
             </AvatarFallback>
         </Avatar>
     );
     
     if (onClick) {
-        return <button onClick={onClick}>{avatarContent}</button>;
+        return <button onClick={onClick} className="shrink-0">{avatarContent}</button>;
     }
 
-    return avatarContent;
+    return <div className="shrink-0">{avatarContent}</div>;
 };
 
 
@@ -60,7 +59,6 @@ export function EventChat({ event, onOpenPrivateChat }: EventChatProps) {
   const [isSending, setIsSending] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
-  // Collezione dei messaggi
   const messagesCollection = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'events', event.id, 'messages'), orderBy('createdAt', 'asc'));
@@ -68,21 +66,14 @@ export function EventChat({ event, onOpenPrivateChat }: EventChatProps) {
 
   const { data: messages, isLoading: isLoadingMessages } = useCollection<Omit<ChatMessage, 'id'>>(messagesCollection);
 
-  // Effettua il login anonimo se l'utente non è loggato
   useEffect(() => {
     if (!isUserLoading && !user) {
       signInAnonymously(auth).catch((error) => {
         console.error("Anonymous sign-in failed:", error);
-        toast({
-          variant: "destructive",
-          title: "Errore di autenticazione",
-          description: "Impossibile partecipare alla chat. Riprova.",
-        });
       });
     }
-  }, [user, isUserLoading, auth, toast]);
+  }, [user, isUserLoading, auth]);
 
-  // Controlla se l'utente ha già un displayName, o se la chat è anonima
   useEffect(() => {
       if (event.chatMode === 'anonymous') {
         setDisplayName("Anonimo");
@@ -96,12 +87,10 @@ export function EventChat({ event, onOpenPrivateChat }: EventChatProps) {
           const storedTimestamp = localStorage.getItem(nameTimestampKey);
           
           if (storedName) {
-            // Check if the chat has been reset since the name was stored
             const chatResetTimestamp = event.chatResetAt as Timestamp | undefined;
             if (chatResetTimestamp && storedTimestamp) {
                 const nameSetAt = new Date(parseInt(storedTimestamp, 10));
                 if (chatResetTimestamp.toDate() > nameSetAt) {
-                    // Chat has been reset, clear the stored name
                     localStorage.removeItem(nameKey);
                     localStorage.removeItem(nameTimestampKey);
                     setDisplayName(null);
@@ -113,7 +102,6 @@ export function EventChat({ event, onOpenPrivateChat }: EventChatProps) {
       }
   }, [user, event]);
 
-  // Scrolla fino in fondo quando arrivano nuovi messaggi
   useEffect(() => {
     if (scrollAreaRef.current) {
         setTimeout(() => {
@@ -124,7 +112,6 @@ export function EventChat({ event, onOpenPrivateChat }: EventChatProps) {
     }
   }, [messages]);
 
-  // Gestisce l'ingresso in chat quando non è anonima
   const handleJoinChat = (e: React.FormEvent) => {
     e.preventDefault();
     const form = e.target as HTMLFormElement;
@@ -157,7 +144,7 @@ export function EventChat({ event, onOpenPrivateChat }: EventChatProps) {
     };
     
     const messagesColRef = collection(firestore, `events/${event.id}/messages`);
-    await addDocumentNonBlocking(messagesColRef, messageData);
+    addDocumentNonBlocking(messagesColRef, messageData);
 
     setNewMessage("");
     setIsSending(false);
@@ -171,117 +158,134 @@ export function EventChat({ event, onOpenPrivateChat }: EventChatProps) {
 
     try {
         if (userHasLiked) {
-            await updateDoc(messageRef, {
-                likes: arrayRemove(user.uid)
-            });
+            await updateDoc(messageRef, { likes: arrayRemove(user.uid) });
         } else {
-            await updateDoc(messageRef, {
-                likes: arrayUnion(user.uid)
-            });
+            await updateDoc(messageRef, { likes: arrayUnion(user.uid) });
         }
     } catch (error) {
         console.error("Error updating likes:", error);
-        toast({
-            variant: "destructive",
-            title: "Errore",
-            description: "Impossibile aggiornare il like. Riprova."
-        });
     }
   };
 
-  // Se l'utente non è ancora loggato (nemmeno anonimamente)
   if (isUserLoading || !user) {
-    return <div className="flex items-center justify-center h-full"><LoaderCircle className="animate-spin" /></div>;
+    return <div className="flex items-center justify-center h-full"><LoaderCircle className="animate-spin text-primary" /></div>;
   }
   
-  // Se l'utente non ha ancora impostato un nome per questa chat (e la chat non è anonima)
   if (!displayName) {
-    const placeholder = event.chatMode === 'table' ? "Nome del tuo tavolo" : "Il tuo nome";
-    const title = event.chatMode === 'table' ? "Entra nella chat del tavolo" : "Entra nella chat";
-    const description = event.chatMode === 'table' ? "Inserisci il nome del tuo tavolo per chattare con gli altri." : "Inserisci il tuo nome per partecipare alla conversazione.";
+    const placeholder = event.chatMode === 'table' ? "Nome Tavolo" : "Il tuo nome";
+    const title = event.chatMode === 'table' ? "ENTRA NEL TAVOLO" : "ENTRA IN CHAT";
 
     return (
         <div className="flex flex-col items-center justify-center h-full p-4">
-             <DialogHeader className="mb-8 text-center">
-                <DialogTitle className="text-2xl">{title}</DialogTitle>
-                <DialogDescription>{description}</DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleJoinChat} className="w-full max-w-sm flex items-center gap-2">
-                <Input name="displayName" placeholder={placeholder} required />
-                <Button type="submit" disabled={isJoining}>
-                    {isJoining ? <LoaderCircle className="animate-spin" /> : "Entra"}
+             <div className="mb-10 text-center">
+                <h2 className="text-3xl font-black font-headline text-white tracking-tighter uppercase mb-2">{title}</h2>
+                <p className="text-[10px] font-bold tracking-[0.2em] text-white/40 uppercase">Inserisci un identificativo per chattare</p>
+            </div>
+            <form onSubmit={handleJoinChat} className="w-full max-w-sm flex flex-col gap-4">
+                <Input 
+                  name="displayName" 
+                  placeholder={placeholder} 
+                  required 
+                  className="h-14 rounded-2xl bg-white/5 border-white/10 text-white text-center text-sm font-bold tracking-widest uppercase"
+                />
+                <Button 
+                  type="submit" 
+                  disabled={isJoining}
+                  className="h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.3em] uppercase backdrop-blur-xl transition-all shadow-xl"
+                >
+                    {isJoining ? <LoaderCircle className="animate-spin" /> : "ENTRA"}
                 </Button>
             </form>
         </div>
     );
   }
 
-  // Interfaccia principale della chat
   return (
-    <>
-      <DialogHeader>
-        <DialogTitle>{event.name} - Chat</DialogTitle>
-        <DialogDescription>
-            {event.chatMode === 'anonymous' 
-                ? "Stai partecipando in modo anonimo." 
-                : `Sei in chat come: `
-            }
-            {event.chatMode !== 'anonymous' && <span className="font-bold">{displayName}</span>}
-        </DialogDescription>
-      </DialogHeader>
+    <div className="flex flex-col h-full">
+      <div className="mb-6 flex items-center justify-between border-b border-white/5 pb-6">
+        <div>
+          <h2 className="text-2xl font-black font-headline text-white tracking-tighter uppercase leading-none">{event.name}</h2>
+          <p className="text-[9px] font-bold tracking-[0.2em] text-white/40 uppercase mt-1">
+            {event.chatMode === 'anonymous' ? "CHAT ANONIMA" : `CONNESSO COME: ${displayName.toUpperCase()}`}
+          </p>
+        </div>
+      </div>
       
-      <ScrollArea className="flex-1 my-4 pr-4" ref={scrollAreaRef}>
-         <div className="flex flex-col gap-4 p-1">
+      <ScrollArea className="flex-1 my-2 pr-4" ref={scrollAreaRef}>
+         <div className="flex flex-col gap-6 p-1">
           {isLoadingMessages ? (
-            <div className="flex justify-center items-center h-full">
-                <LoaderCircle className="animate-spin text-muted-foreground" />
+            <div className="flex justify-center items-center py-20">
+                <LoaderCircle className="animate-spin text-white/20" />
             </div>
           ) : messages && messages.length > 0 ? (
             messages.map((msg) => {
                 const userHasLiked = msg.likes?.includes(user.uid) ?? false;
                 const likeCount = msg.likes?.length ?? 0;
+                const isMe = msg.userId === user.uid;
 
                 return (
-                    <div key={msg.id} className={cn("flex items-start gap-3", msg.userId === user.uid ? "flex-row-reverse" : "")}>
-                        <UserAvatar 
-                            name={msg.displayName} 
-                            onClick={msg.userId !== user.uid ? () => onOpenPrivateChat({ id: msg.userId, name: msg.displayName }) : undefined}
-                        />
+                    <div key={msg.id} className={cn("flex items-end gap-3", isMe ? "flex-row-reverse" : "flex-row")}>
+                        {!isMe && (
+                          <UserAvatar 
+                              name={msg.displayName} 
+                              onClick={() => onOpenPrivateChat({ id: msg.userId, name: msg.displayName })}
+                          />
+                        )}
                         <div className={cn(
-                            "p-3 rounded-lg max-w-[75%]",
-                            msg.userId === user.uid ? "bg-primary text-primary-foreground" : "bg-muted"
+                            "group relative p-4 rounded-3xl max-w-[80%] transition-all",
+                            isMe 
+                              ? "bg-white/10 backdrop-blur-md border border-white/20 rounded-br-none text-white" 
+                              : "bg-white/5 backdrop-blur-sm border border-white/5 rounded-bl-none text-white/90"
                         )}>
-                            <p className="font-bold text-sm">{msg.displayName}</p>
-                            <p className="text-base break-words">{msg.text}</p>
-                            <div className="flex items-center gap-1 mt-2">
-                                <Button variant="ghost" size="icon" className="h-6 w-6 group" onClick={() => handleLike(msg.id, msg.likes || [])}>
-                                    <Heart className={cn("h-4 w-4 transition-colors text-muted-foreground group-hover:text-destructive", userHasLiked ? "fill-destructive text-destructive" : "")} />
-                                </Button>
-                                {likeCount > 0 && <span className="text-xs text-muted-foreground font-medium">{likeCount}</span>}
+                            {!isMe && <p className="text-[9px] font-black tracking-widest text-primary uppercase mb-1">{msg.displayName}</p>}
+                            <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>
+                            
+                            <div className={cn(
+                              "flex items-center gap-1 mt-2",
+                              isMe ? "justify-end" : "justify-start"
+                            )}>
+                                <button 
+                                  onClick={() => handleLike(msg.id, msg.likes || [])}
+                                  className={cn(
+                                    "flex items-center gap-1.5 px-2 py-1 rounded-full border transition-all",
+                                    userHasLiked 
+                                      ? "bg-primary/20 border-primary/30 text-primary" 
+                                      : "bg-white/5 border-white/10 text-white/30 hover:text-white/60"
+                                  )}
+                                >
+                                    <Heart className={cn("h-3 w-3", userHasLiked ? "fill-primary" : "")} />
+                                    {likeCount > 0 && <span className="text-[10px] font-black">{likeCount}</span>}
+                                </button>
                             </div>
                         </div>
                   </div>
                 );
             })
           ) : (
-            <div className="text-center text-muted-foreground py-8">
-              <p>Nessun messaggio ancora. Inizia tu la conversazione!</p>
+            <div className="text-center py-20 opacity-20">
+              <p className="text-xs font-bold tracking-[0.3em] uppercase">Inizia la conversazione...</p>
             </div>
           )}
         </div>
       </ScrollArea>
 
-      <form onSubmit={handleSendMessage} className="flex w-full items-center space-x-2 pt-4 border-t">
+      <form onSubmit={handleSendMessage} className="flex w-full items-center gap-3 pt-6 border-t border-white/5 mt-4">
         <Input 
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
-            placeholder="Scrivi un messaggio..."
+            placeholder="Scrivi..."
             disabled={isSending}
+            className="h-14 rounded-2xl bg-white/5 border-white/10 text-white px-6 text-sm font-medium focus:bg-white/10 transition-colors"
         />
-        <Button type="submit" size="icon" disabled={isSending || !newMessage.trim()}>
-            {isSending ? <LoaderCircle className="animate-spin" /> : <Send />}
+        <Button 
+          type="submit" 
+          size="icon" 
+          disabled={isSending || !newMessage.trim()}
+          className="h-14 w-14 rounded-2xl bg-white/10 border border-white/10 hover:bg-white/20 text-white shadow-xl flex-shrink-0"
+        >
+            {isSending ? <LoaderCircle className="animate-spin h-5 w-5" /> : <Send className="h-5 w-5" />}
         </Button>
       </form>
-    </>
+    </div>
   );
 }

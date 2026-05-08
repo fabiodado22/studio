@@ -6,7 +6,7 @@ import { collection, query, serverTimestamp, orderBy, doc, setDoc, getDoc } from
 import type { PrivateChatMessage } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { LoaderCircle, Send } from 'lucide-react';
+import { LoaderCircle, Send, ArrowLeft } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Avatar, AvatarFallback } from './ui/avatar';
 import { cn } from '@/lib/utils';
@@ -26,12 +26,12 @@ const UserAvatar = ({ name }: { name: string }) => {
             hash = name.charCodeAt(i) + ((hash << 5) - hash);
         }
         const h = hash % 360;
-        return `hsl(${h}, 60%, 80%)`;
+        return `hsl(${h}, 40%, 30%)`;
     }
 
     return (
-        <Avatar>
-            <AvatarFallback style={{ backgroundColor: getAvatarColor(name) }}>
+        <Avatar className="h-8 w-8 border border-white/10">
+            <AvatarFallback style={{ backgroundColor: getAvatarColor(name) }} className="text-[10px] font-black text-white/80">
                 {getInitials(name)}
             </AvatarFallback>
         </Avatar>
@@ -57,13 +57,11 @@ export function PrivateChatView({ eventId, otherUser }: PrivateChatViewProps) {
         if (storedName) {
             setCurrentUserDisplayName(storedName);
         } else {
-            // Fallback, should not happen if user entered public chat before
-            setCurrentUserDisplayName("User");
+            setCurrentUserDisplayName("Io");
         }
     }
   }, [user, eventId]);
 
-  // Find or create a private chat
   useEffect(() => {
     if (!firestore || !user || !currentUserDisplayName) return;
 
@@ -87,7 +85,6 @@ export function PrivateChatView({ eventId, otherUser }: PrivateChatViewProps) {
                 }, { merge: true });
             }
         } else {
-            // Chat doesn't exist, create it
             await setDoc(chatRef, {
                 participants: participantIds,
                 participantNames: {
@@ -106,7 +103,6 @@ export function PrivateChatView({ eventId, otherUser }: PrivateChatViewProps) {
 
   }, [firestore, user, otherUser, currentUserDisplayName]);
 
-  // Subscribe to messages
   const messagesCollection = useMemoFirebase(() => {
     if (!firestore || !chatId) return null;
     return query(collection(firestore, 'privateChats', chatId, 'messages'), orderBy('createdAt', 'asc'));
@@ -114,7 +110,6 @@ export function PrivateChatView({ eventId, otherUser }: PrivateChatViewProps) {
 
   const { data: messages, isLoading: isLoadingMessages } = useCollection<Omit<PrivateChatMessage, 'id'>>(messagesCollection);
 
-    // Scroll to bottom
   useEffect(() => {
     if (scrollAreaRef.current) {
         setTimeout(() => {
@@ -161,48 +156,66 @@ export function PrivateChatView({ eventId, otherUser }: PrivateChatViewProps) {
   };
   
   if (isUserLoading || isChatLoading || !currentUserDisplayName) {
-      return <div className="flex items-center justify-center h-full"><LoaderCircle className="animate-spin" /></div>;
+      return <div className="flex items-center justify-center h-full"><LoaderCircle className="animate-spin text-primary" /></div>;
   }
 
   return (
-    <>
-      <ScrollArea className="flex-1 my-4 pr-4" ref={scrollAreaRef}>
-        <div className="flex flex-col gap-4 p-1">
+    <div className="flex flex-col h-full">
+      <div className="mb-6 flex items-center gap-4 border-b border-white/5 pb-6">
+          <UserAvatar name={otherUser.name} />
+          <div>
+              <h2 className="text-xl font-black font-headline text-white tracking-tighter uppercase leading-none">{otherUser.name}</h2>
+              <p className="text-[9px] font-bold tracking-[0.2em] text-white/40 uppercase mt-1">CHAT PRIVATA</p>
+          </div>
+      </div>
+
+      <ScrollArea className="flex-1 my-2 pr-4" ref={scrollAreaRef}>
+        <div className="flex flex-col gap-6 p-1">
           {isLoadingMessages ? (
-             <div className="flex justify-center items-center h-full">
-                <LoaderCircle className="animate-spin text-muted-foreground" />
+             <div className="flex justify-center items-center py-20">
+                <LoaderCircle className="animate-spin text-white/20" />
             </div>
           ) : messages && messages.length > 0 ? (
-            messages.map((msg) => (
-                <div key={msg.id} className={cn("flex items-start gap-3", msg.senderId === user.uid ? "flex-row-reverse" : "")}>
-                    <UserAvatar name={msg.senderId === user.uid ? currentUserDisplayName : otherUser.name} />
+            messages.map((msg) => {
+              const isMe = msg.senderId === user.uid;
+              return (
+                <div key={msg.id} className={cn("flex items-end gap-3", isMe ? "flex-row-reverse" : "flex-row")}>
                     <div className={cn(
-                        "p-3 rounded-lg max-w-[75%]",
-                        msg.senderId === user.uid ? "bg-primary text-primary-foreground" : "bg-muted"
+                        "p-4 rounded-3xl max-w-[80%] backdrop-blur-md border transition-all",
+                        isMe 
+                          ? "bg-white/10 border-white/20 rounded-br-none text-white" 
+                          : "bg-white/5 border-white/5 rounded-bl-none text-white/90"
                     )}>
-                        <p className="text-base break-words">{msg.text}</p>
+                        <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>
                     </div>
-              </div>
-            ))
+                </div>
+              );
+            })
           ) : (
-             <div className="text-center text-muted-foreground py-8">
-              <p>Nessun messaggio. Inizia tu la conversazione!</p>
+             <div className="text-center py-20 opacity-20">
+              <p className="text-[10px] font-bold tracking-[0.3em] uppercase">Manda un messaggio privato...</p>
             </div>
           )}
         </div>
       </ScrollArea>
       
-       <form onSubmit={handleSendMessage} className="flex w-full items-center space-x-2 pt-4 border-t">
+       <form onSubmit={handleSendMessage} className="flex w-full items-center gap-3 pt-6 border-t border-white/5 mt-4">
         <Input 
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
-            placeholder="Scrivi un messaggio privato..."
+            placeholder="Scrivi in privato..."
             disabled={isSending}
+            className="h-14 rounded-2xl bg-white/5 border-white/10 text-white px-6 text-sm font-medium focus:bg-white/10 transition-colors"
         />
-        <Button type="submit" size="icon" disabled={isSending || !newMessage.trim()}>
-            {isSending ? <LoaderCircle className="animate-spin" /> : <Send />}
+        <Button 
+          type="submit" 
+          size="icon" 
+          disabled={isSending || !newMessage.trim()}
+          className="h-14 w-14 rounded-2xl bg-white/10 border border-white/10 hover:bg-white/20 text-white shadow-xl flex-shrink-0"
+        >
+            {isSending ? <LoaderCircle className="animate-spin h-5 w-5" /> : <Send className="h-5 w-5" />}
         </Button>
       </form>
-    </>
+    </div>
   );
 }
