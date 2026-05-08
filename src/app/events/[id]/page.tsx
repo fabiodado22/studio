@@ -59,17 +59,17 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-black relative">
-      {/* Background Poster Immersivo - Overlay Alleggerito */}
-      <div className="fixed inset-0 z-0">
+    <div className="flex flex-col min-h-screen bg-black relative overflow-x-hidden">
+      {/* Background Poster Immersivo - Spostato in z-[-1] per non interferire con il footer */}
+      <div className="fixed inset-0 z-[-1]">
         <Image 
           src={event.image} 
           alt="" 
           fill 
-          className="object-cover opacity-60 blur-lg scale-110"
+          className="object-cover opacity-50 blur-xl scale-110"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/95" />
       </div>
 
       <Header>
@@ -78,94 +78,85 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
         </Link>
       </Header>
 
-      <main className="flex-1 pt-32 pb-20 px-4 md:px-6 relative z-10">
-        <div className="container mx-auto max-w-5xl">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-            
-            {/* Left Column: Poster Image */}
-            <div className="relative aspect-[9/16] w-full rounded-[3rem] overflow-hidden glass-card border-white/10 shadow-2xl">
-              <Image 
-                src={event.image} 
-                alt={event.name} 
-                fill 
-                className="object-cover"
-                priority
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-            </div>
-
-            {/* Right Column: Info & Booking */}
-            <div className="space-y-8">
-              <div>
-                <div className="flex items-center gap-2 text-[10px] font-bold tracking-[0.4em] text-primary uppercase mb-3">
-                  <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                  DETTAGLI EVENTO
-                </div>
-                <h1 className="text-5xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase leading-none mb-6 drop-shadow-2xl">
-                  {event.name}
-                </h1>
-                
-                <div className="space-y-4">
-                  <div className="flex items-center gap-4 text-white/90">
-                    <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
-                      <Calendar className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase">DATA</p>
-                      <p className="text-sm font-bold tracking-wide">{displayDate}</p>
-                    </div>
+      <div className="flex-1 relative z-10 flex flex-col">
+        <main className="flex-1 pt-32 pb-20 px-4 md:px-6">
+          <div className="container mx-auto max-w-5xl">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+              
+              {/* Left Column: Info & Booking */}
+              <div className="space-y-8">
+                <div>
+                  <div className="flex items-center gap-2 text-[10px] font-bold tracking-[0.4em] text-primary uppercase mb-3">
+                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                    DETTAGLI EVENTO
                   </div>
+                  <h1 className="text-5xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase leading-none mb-6 drop-shadow-2xl">
+                    {event.name}
+                  </h1>
+                  
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-4 text-white/90">
+                      <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
+                        <Calendar className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase">DATA</p>
+                        <p className="text-sm font-bold tracking-wide">{displayDate}</p>
+                      </div>
+                    </div>
 
-                  <div className="flex items-center gap-4 text-white/90">
-                    <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
-                      <Clock className="w-5 h-5 text-primary" />
+                    <div className="flex items-center gap-4 text-white/90">
+                      <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
+                        <Clock className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase">ORARIO</p>
+                        <p className="text-sm font-bold tracking-wide">{event.startTime} — {event.endTime}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase">ORARIO</p>
-                      <p className="text-sm font-bold tracking-wide">{event.startTime} — {event.endTime}</p>
-                    </div>
-                  </div>
 
-                  <div className="flex items-center gap-4 text-white/90">
-                    <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
-                      <MapPin className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase">LOCATION</p>
-                      <p className="text-sm font-bold tracking-wide">{event.location}</p>
+                    <div className="flex items-center gap-4 text-white/90">
+                      <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center backdrop-blur-md">
+                        <MapPin className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase">LOCATION</p>
+                        <p className="text-sm font-bold tracking-wide">{event.location}</p>
+                      </div>
                     </div>
                   </div>
                 </div>
+
+                <div className="glass-card rounded-[2.5rem] p-8 border-white/5 backdrop-blur-xl bg-black/40">
+                  <h3 className="text-xl font-black font-headline text-white tracking-widest uppercase mb-4">DESCRIZIONE</h3>
+                  <p className="text-white/70 text-sm leading-relaxed">
+                    {event.description}
+                  </p>
+                </div>
+
+                {/* Chat Activation (if enabled) */}
+                {event.chatMode && event.chatMode !== 'none' && (
+                  <button 
+                    onClick={() => setIsChatOpen(true)}
+                    className="w-full flex items-center justify-between p-6 rounded-3xl glass-card border-white/10 hover:bg-white/10 transition-all group backdrop-blur-xl bg-black/40"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
+                        <MessageSquare className="w-6 h-6 text-primary" />
+                      </div>
+                      <div className="text-left">
+                        <p className="text-xs font-black tracking-widest text-white uppercase">CHAT DELL&apos;EVENTO</p>
+                        <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest">Partecipa alla conversazione</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-white/20 group-hover:text-primary transition-colors" />
+                  </button>
+                )}
+
               </div>
 
-              <div className="glass-card rounded-[2.5rem] p-8 border-white/5 backdrop-blur-xl bg-black/40">
-                <h3 className="text-xl font-black font-headline text-white tracking-widest uppercase mb-4">DESCRIZIONE</h3>
-                <p className="text-white/70 text-sm leading-relaxed">
-                  {event.description}
-                </p>
-              </div>
-
-              {/* Chat Activation (if enabled) */}
-              {event.chatMode && event.chatMode !== 'none' && (
-                <button 
-                  onClick={() => setIsChatOpen(true)}
-                  className="w-full flex items-center justify-between p-6 rounded-3xl glass-card border-white/10 hover:bg-white/10 transition-all group backdrop-blur-xl bg-black/40"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                      <MessageSquare className="w-6 h-6 text-primary" />
-                    </div>
-                    <div className="text-left">
-                      <p className="text-xs font-black tracking-widest text-white uppercase">CHAT DELL&apos;EVENTO</p>
-                      <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest">Partecipa alla conversazione</p>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-white/20 group-hover:text-primary transition-colors" />
-                </button>
-              )}
-
-              {/* Booking Section */}
-              <div className="glass-card rounded-[2.5rem] p-8 border-white/10 bg-black/60 backdrop-blur-2xl">
+              {/* Right Column: Booking Section */}
+              <div className="glass-card rounded-[2.5rem] p-8 border-white/10 bg-black/60 backdrop-blur-2xl lg:sticky lg:top-32">
                  <div className="mb-6">
                     <h2 className="text-2xl font-black font-headline text-white tracking-widest uppercase">PRENOTA ORA</h2>
                     <p className="text-[10px] font-bold tracking-[0.2em] text-white/40 uppercase mt-1">
@@ -174,13 +165,11 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                  </div>
                  <BookingForm event={event as Event} onClose={() => {}} />
               </div>
-
             </div>
           </div>
-        </div>
-      </main>
-
-      <Footer />
+        </main>
+        <Footer />
+      </div>
 
       {/* Chat Dialog */}
       <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
