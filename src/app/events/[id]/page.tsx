@@ -156,7 +156,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                       <MessageSquare className="w-6 h-6 text-primary" />
                     </div>
                     <div className="text-left">
-                      <p className="text-xs font-black tracking-widest text-white uppercase">COMMUNITY CHAT</p>
+                      <p className="text-xs font-black tracking-widest text-white uppercase">CHAT DELL&apos;EVENTO</p>
                       <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest">Partecipa alla conversazione</p>
                     </div>
                   </div>
