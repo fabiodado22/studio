@@ -1,6 +1,8 @@
+
 "use client";
 
 import { MapPin, Wine } from "lucide-react";
+import Link from "next/link";
 
 export function Hero() {
   const scrollToEvents = () => {
@@ -58,9 +60,12 @@ export function Hero() {
             PROSSIMI EVENTI
           </button>
           
-          <button className="w-full py-5 rounded-full bg-white/5 border border-white/20 text-white font-black text-sm tracking-[0.2em] uppercase hover:bg-white/10 transition-all">
+          <Link 
+            href="/gallery"
+            className="block w-full py-5 rounded-full bg-white/5 border border-white/20 text-white font-black text-sm tracking-[0.2em] uppercase hover:bg-white/10 transition-all text-center"
+          >
             GALLERY
-          </button>
+          </Link>
 
           <button className="w-full py-5 rounded-full bg-white/5 border border-white/20 text-white font-black text-sm tracking-[0.2em] uppercase hover:bg-white/10 transition-all">
             CONTATTI
