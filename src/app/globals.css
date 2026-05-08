@@ -53,10 +53,6 @@
   @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-white to-primary;
 }
 
-.hero-glow {
-  background: radial-gradient(circle at 50% -20%, rgba(212, 175, 55, 0.15), transparent 70%);
-}
-
 .accent-line {
   height: 2px;
   width: 100px;

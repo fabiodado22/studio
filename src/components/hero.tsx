@@ -10,11 +10,11 @@ export function Hero() {
 
   return (
     <section className="relative min-h-screen flex flex-col items-center pt-32 pb-12 overflow-hidden">
-      {/* Background Decorative Glows - Targeted Circular Glows */}
+      {/* Background Decorative Glows - Specific Yellow Circles */}
       <div className="absolute top-0 left-0 w-full h-full -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute top-[10%] -left-[10%] w-[500px] h-[500px] bg-primary/20 rounded-full blur-[120px] opacity-40" />
-        <div className="absolute top-[40%] -right-[15%] w-[600px] h-[600px] bg-primary/15 rounded-full blur-[140px] opacity-30" />
-        <div className="absolute bottom-[10%] left-[20%] w-[700px] h-[700px] bg-primary/10 rounded-full blur-[160px] opacity-20" />
+        <div className="absolute top-[15%] left-[10%] w-[400px] h-[400px] bg-primary/20 rounded-full blur-[100px] opacity-40" />
+        <div className="absolute top-[45%] right-[5%] w-[500px] h-[500px] bg-primary/15 rounded-full blur-[130px] opacity-30" />
+        <div className="absolute bottom-[20%] left-[15%] w-[450px] h-[450px] bg-primary/10 rounded-full blur-[150px] opacity-25" />
       </div>
 
       <div className="container px-6 flex flex-col items-center max-w-lg mx-auto">
@@ -39,7 +39,7 @@ export function Hero() {
               <span>Night Culture</span>
             </div>
             <p className="text-sm font-medium text-white/70">
-              We <span className="text-primary">create nights</span> <span className="text-white">you remember</span>
+              We create nights you remember
             </p>
           </div>
         </div>
@@ -62,17 +62,17 @@ export function Hero() {
         {/* Interactive Glass Cards */}
         <div className="w-full space-y-4 mb-10">
           <div className="glass-card w-full p-8 rounded-[1.5rem] relative group border-white/5 hover:bg-white/10 transition-all cursor-pointer">
-            <h3 className="text-2xl font-black text-white tracking-widest mb-1">EVENTS</h3>
+            <h3 className="text-2xl font-black text-white tracking-widest mb-1 uppercase">EVENTS</h3>
             <p className="text-[10px] tracking-[0.3em] text-white/40 uppercase font-bold">CLUBS & ESPERIENZE</p>
           </div>
           
           <div className="glass-card w-full p-8 rounded-[1.5rem] relative group border-white/5 hover:bg-white/10 transition-all cursor-pointer">
-            <h3 className="text-2xl font-black text-white tracking-widest mb-1 text-white/90">PESARO</h3>
+            <h3 className="text-2xl font-black text-white tracking-widest mb-1 uppercase text-white/90">PESARO</h3>
             <p className="text-[10px] tracking-[0.3em] text-white/40 uppercase font-bold">RIVIERA MOOD</p>
           </div>
 
           <div className="glass-card w-full p-8 rounded-[1.5rem] relative group border-white/5 hover:bg-white/10 transition-all cursor-pointer">
-            <h3 className="text-2xl font-black text-white tracking-widest mb-1 text-white/90">VIP</h3>
+            <h3 className="text-2xl font-black text-white tracking-widest mb-1 uppercase text-white/90">VIP</h3>
             <p className="text-[10px] tracking-[0.3em] text-white/40 uppercase font-bold">TABLES / GUEST LIST</p>
           </div>
         </div>
