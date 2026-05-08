@@ -34,14 +34,11 @@
   body {
     @apply bg-background text-foreground antialiased selection:bg-primary/30;
     background-color: #050505;
-    background-image: 
-      radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.12) 0%, transparent 35%),
-      radial-gradient(circle at 85% 25%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
-      radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.06) 0%, transparent 55%),
-      radial-gradient(circle at 20% 85%, rgba(212, 175, 55, 0.07) 0%, transparent 40%),
-      radial-gradient(circle at 80% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 35%),
-      linear-gradient(to bottom, #0a0a0a, #050505);
+    background-image: url('/image.png');
+    background-size: cover;
+    background-position: center;
     background-attachment: fixed;
+    background-repeat: no-repeat;
   }
 }
 

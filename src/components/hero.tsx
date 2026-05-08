@@ -5,19 +5,15 @@ import Link from "next/link";
 
 export function Hero() {
   const scrollToEvents = () => {
-    document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' });
+    const eventsSection = document.getElementById('events');
+    if (eventsSection) {
+      eventsSection.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
     <section className="relative min-h-screen flex flex-col items-center pt-32 pb-12 overflow-hidden">
-      {/* Background Decorative Glows - Specific Yellow Circles */}
-      <div className="absolute top-0 left-0 w-full h-full -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute top-[15%] left-[10%] w-[400px] h-[400px] bg-primary/20 rounded-full blur-[100px] opacity-40" />
-        <div className="absolute top-[45%] right-[5%] w-[500px] h-[500px] bg-primary/15 rounded-full blur-[130px] opacity-30" />
-        <div className="absolute bottom-[20%] left-[15%] w-[450px] h-[450px] bg-primary/10 rounded-full blur-[150px] opacity-25" />
-      </div>
-
-      <div className="container px-6 flex flex-col items-center max-w-lg mx-auto">
+      <div className="container px-6 flex flex-col items-center max-w-lg mx-auto z-10">
         {/* Nightlife Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/20 bg-white/5 backdrop-blur-md mb-12">
           <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_8px_rgba(212,175,55,0.8)]" />
