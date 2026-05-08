@@ -150,7 +150,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                   {event.chatMode && event.chatMode !== 'none' && (
                     <Button 
                       onClick={() => setIsChatOpen(true)}
-                      className="flex-1 h-14 rounded-full bg-primary/20 border border-primary/20 hover:bg-primary/30 text-primary font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl"
+                      className="flex-1 h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl"
                     >
                       <MessageSquare className="mr-2 h-4 w-4" /> Chat Evento
                     </Button>
