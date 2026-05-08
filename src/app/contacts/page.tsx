@@ -143,7 +143,7 @@ export default function ContactsPage() {
                   <Button 
                     type="submit" 
                     disabled={form.formState.isSubmitting}
-                    className="w-full h-16 rounded-full bg-white text-black font-black text-sm tracking-[0.2em] uppercase hover:scale-[1.02] active:scale-[0.98] transition-all mt-4"
+                    className="w-full h-16 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-sm tracking-[0.2em] uppercase backdrop-blur-xl transition-all shadow-xl mt-4"
                   >
                     {form.formState.isSubmitting ? (
                       <LoaderCircle className="animate-spin" />

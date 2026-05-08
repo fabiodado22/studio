@@ -30,7 +30,7 @@ export function Hero() {
         <div className="space-y-4">
           <button 
             onClick={scrollToEvents}
-            className="w-full py-5 md:py-4 rounded-full bg-white text-black font-black text-xs md:text-sm tracking-[0.3em] uppercase hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_10px_40px_rgba(255,255,255,0.15)]"
+            className="w-full h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] md:text-sm tracking-[0.3em] uppercase backdrop-blur-xl transition-all shadow-xl"
           >
             PROSSIMI EVENTI
           </button>
@@ -38,14 +38,14 @@ export function Hero() {
           <div className="grid grid-cols-2 gap-4">
             <Link 
               href="/gallery"
-              className="py-4 md:py-3.5 rounded-full bg-white/5 border border-white/10 text-white font-black text-[10px] md:text-xs tracking-[0.2em] uppercase hover:bg-white/10 transition-all text-center backdrop-blur-md"
+              className="h-14 flex items-center justify-center rounded-full bg-white/5 border border-white/10 text-white font-black text-[10px] md:text-xs tracking-[0.2em] uppercase hover:bg-white/10 transition-all text-center backdrop-blur-md"
             >
               GALLERY
             </Link>
 
             <Link 
               href="/contacts"
-              className="py-4 md:py-3.5 rounded-full bg-white/5 border border-white/10 text-white font-black text-[10px] md:text-xs tracking-[0.2em] uppercase hover:bg-white/10 transition-all text-center backdrop-blur-md"
+              className="h-14 flex items-center justify-center rounded-full bg-white/5 border border-white/10 text-white font-black text-[10px] md:text-xs tracking-[0.2em] uppercase hover:bg-white/10 transition-all text-center backdrop-blur-md"
             >
               CONTATTI
             </Link>

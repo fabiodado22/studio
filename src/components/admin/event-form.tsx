@@ -243,9 +243,18 @@ export function EventForm({ event, onSaveSuccess, onCancel }: { event?: Event, o
             </div></FormControl><FormMessage /></FormItem>
         )} />
 
-        <div className="flex justify-end gap-2 pt-4">
-          <Button type="button" variant="ghost" onClick={onCancel}>Annulla</Button>
-          <Button type="submit" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting && <LoaderCircle className="animate-spin mr-2" />}Salva</Button>
+        <div className="flex justify-end gap-3 pt-4">
+          <Button type="button" variant="ghost" onClick={onCancel} className="h-14 rounded-full px-8 text-[10px] font-bold uppercase tracking-widest text-white/40 hover:text-white">
+            Annulla
+          </Button>
+          <Button 
+            type="submit" 
+            disabled={form.formState.isSubmitting}
+            className="h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl transition-all shadow-xl px-12"
+          >
+            {form.formState.isSubmitting && <LoaderCircle className="animate-spin mr-2" />}
+            Salva
+          </Button>
         </div>
       </form>
     </Form>

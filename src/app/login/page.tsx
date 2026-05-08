@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -37,16 +38,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
-      <Card className="w-full max-w-sm">
+    <div className="flex items-center justify-center min-h-screen bg-zinc-950">
+      <Card className="w-full max-w-sm glass-card border-white/5 rounded-[2rem]">
         <CardHeader>
-          <CardTitle>Admin Login</CardTitle>
-          <CardDescription>Accedi per gestire gli eventi.</CardDescription>
+          <CardTitle className="text-xl font-black uppercase tracking-tighter">Admin Login</CardTitle>
+          <CardDescription className="text-xs font-bold uppercase tracking-widest text-white/40">Accedi per gestire gli eventi.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSignIn} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest text-white/50">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -54,19 +55,25 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                className="h-12 bg-black/40 border-transparent rounded-xl focus:border-white/20"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" className="text-[10px] font-bold uppercase tracking-widest text-white/50">Password</Label>
               <Input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                className="h-12 bg-black/40 border-transparent rounded-xl focus:border-white/20"
               />
             </div>
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button 
+              type="submit" 
+              className="w-full h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl transition-all shadow-xl mt-4" 
+              disabled={isLoading}
+            >
               {isLoading ? 'Accesso in corso...' : 'Accedi'}
             </Button>
           </form>

@@ -197,7 +197,7 @@ export default function AdminPage() {
                     <Button 
                         onClick={() => { setEditingEvent(undefined); setFormOpen(true); }} 
                         disabled={!isMapsScriptLoaded}
-                        className="w-full lg:w-72 h-14 rounded-full bg-primary text-black font-black uppercase tracking-[0.3em] text-[10px] hover:scale-[1.02] active:scale-[0.98] transition-all shadow-2xl"
+                        className="w-full lg:w-72 h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black uppercase tracking-[0.2em] text-[10px] backdrop-blur-xl transition-all shadow-2xl"
                     >
                         {!isMapsScriptLoaded ? <LoaderCircle className="animate-spin" /> : <Plus className="mr-3 h-4 w-4" />}
                         Aggiungi Nuovo Evento
@@ -228,7 +228,7 @@ export default function AdminPage() {
                             variant="outline" 
                             size="sm" 
                             onClick={() => setViewingBookingsEvent(event as Event)} 
-                            className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10"
+                            className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10 backdrop-blur-xl"
                           >
                               Prenotazioni
                           </Button>
@@ -236,7 +236,7 @@ export default function AdminPage() {
                             variant="outline" 
                             size="sm" 
                             onClick={() => setViewingAlbumEvent(event as Event)} 
-                            className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10"
+                            className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10 backdrop-blur-xl"
                           >
                               <Images className="mr-2 h-3.5 w-3.5" />
                               Album
@@ -246,7 +246,7 @@ export default function AdminPage() {
                             size="sm" 
                             onClick={() => { setEditingEvent(event as Event); setFormOpen(true); }} 
                             disabled={!isMapsScriptLoaded} 
-                            className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10"
+                            className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10 backdrop-blur-xl"
                           >
                               Modifica
                           </Button>
@@ -255,7 +255,7 @@ export default function AdminPage() {
                             size="sm" 
                             onClick={() => setViewingLeaderboardEvent(event as Event)} 
                             disabled={!event.chatMode || event.chatMode === 'none'}
-                            className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10"
+                            className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10 backdrop-blur-xl"
                           >
                               <Trophy className="mr-2 h-3.5 w-3.5" />
                               Classifica
@@ -301,7 +301,7 @@ export default function AdminPage() {
                                   <Button 
                                     variant="destructive" 
                                     size="sm" 
-                                    className='w-full mt-3 h-14 rounded-full font-black text-[10px] uppercase tracking-[0.3em] bg-red-900/60 hover:bg-red-800 transition-all border border-red-500/20'
+                                    className='w-full mt-3 h-14 rounded-full font-black text-[10px] uppercase tracking-[0.3em] bg-red-900/40 hover:bg-red-800 transition-all border border-red-500/20'
                                   >
                                     <Trash2 className="mr-3 h-4 w-4" /> Elimina Evento
                                   </Button>
