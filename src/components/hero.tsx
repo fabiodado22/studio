@@ -1,7 +1,7 @@
 
 "use client";
 
-import { MapPin, Wine } from "lucide-react";
+import { MapPin, Ticket } from "lucide-react";
 import Link from "next/link";
 
 export function Hero() {
@@ -35,7 +35,7 @@ export function Hero() {
             <span className="tracking-wide">Fano / Marche</span>
           </div>
           <div className="flex items-center gap-3">
-            <Wine className="w-4 h-4 md:w-5 md:h-5 text-primary fill-primary/20" aria-hidden="true" />
+            <Ticket className="w-4 h-4 md:w-5 md:h-5 text-primary fill-primary/20" aria-hidden="true" />
             <span className="tracking-wide">Prenotazione Eventi</span>
           </div>
         </div>
