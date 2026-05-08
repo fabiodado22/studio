@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Event } from '@/lib/types';
-import { LoaderCircle, PlusCircle, LogOut, Trash2, Eraser, Trophy, Images, Calendar, MapPin, Plus } from 'lucide-react';
+import { LoaderCircle, Trash2, Eraser, Trophy, Images, Calendar, MapPin, Plus, LogOut } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
@@ -193,6 +193,18 @@ export default function AdminPage() {
             </div>
             ) : (
             <div className="space-y-12">
+                {/* Pulsante Aggiungi Evento in alto */}
+                <div className="pb-4 flex justify-center">
+                    <Button 
+                        onClick={() => { setEditingEvent(undefined); setFormOpen(true); }} 
+                        disabled={!isMapsScriptLoaded}
+                        className="w-full h-16 rounded-full bg-primary text-black font-black uppercase tracking-[0.3em] text-xs hover:scale-[1.02] active:scale-[0.98] transition-all shadow-2xl"
+                    >
+                        {!isMapsScriptLoaded ? <LoaderCircle className="animate-spin" /> : <Plus className="mr-3 h-5 w-5" />}
+                        Aggiungi Nuovo Evento
+                    </Button>
+                </div>
+
                 {formattedEvents?.map(event => (
                 <Card key={event.id} className="glass-card rounded-[2.5rem] border-white/5 flex flex-col overflow-hidden bg-zinc-900/40 shadow-2xl">
                     <CardHeader className="pt-10 px-8 pb-4">
@@ -307,18 +319,6 @@ export default function AdminPage() {
                     </CardFooter>
                 </Card>
                 ))}
-
-                {/* Pulsante Aggiungi Evento a fine lista */}
-                <div className="pt-8 flex justify-center">
-                    <Button 
-                        onClick={() => { setEditingEvent(undefined); setFormOpen(true); }} 
-                        disabled={!isMapsScriptLoaded}
-                        className="w-full h-16 rounded-full bg-primary text-black font-black uppercase tracking-[0.3em] text-xs hover:scale-[1.02] active:scale-[0.98] transition-all shadow-2xl"
-                    >
-                        {!isMapsScriptLoaded ? <LoaderCircle className="animate-spin" /> : <Plus className="mr-3 h-5 w-5" />}
-                        Aggiungi Nuovo Evento
-                    </Button>
-                </div>
             </div>
             )}
           </TooltipProvider>
