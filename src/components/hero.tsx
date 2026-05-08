@@ -67,9 +67,12 @@ export function Hero() {
             GALLERY
           </Link>
 
-          <button className="w-full py-5 rounded-full bg-white/5 border border-white/20 text-white font-black text-sm tracking-[0.2em] uppercase hover:bg-white/10 transition-all">
+          <Link 
+            href="/contacts"
+            className="block w-full py-5 rounded-full bg-white/5 border border-white/20 text-white font-black text-sm tracking-[0.2em] uppercase hover:bg-white/10 transition-all text-center"
+          >
             CONTATTI
-          </button>
+          </Link>
         </div>
       </div>
     </section>
