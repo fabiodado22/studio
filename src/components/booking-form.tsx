@@ -309,7 +309,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
         <Button 
           type="submit" 
           disabled={isSubmitting} 
-          className="w-full h-14 mt-2 rounded-full bg-white text-black font-black text-xs tracking-[0.2em] uppercase hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl"
+          className="w-full h-14 mt-2 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl transition-all shadow-xl"
         >
             {isSubmitting ? (
               <LoaderCircle className="h-5 w-5 animate-spin" />
