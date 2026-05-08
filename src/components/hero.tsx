@@ -1,4 +1,3 @@
-
 "use client";
 
 import { MapPin, Wine } from "lucide-react";
@@ -22,7 +21,6 @@ export function Hero() {
             FAN<br />EVENTI
           </h1>
           <div className="flex items-center gap-2 ml-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_8px_rgba(212,175,55,0.8)]" />
             <p className="text-[10px] md:text-xs font-bold tracking-[0.4em] text-white/60 uppercase">
               MOVIDA • EVENTI • FANO
             </p>
