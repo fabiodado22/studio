@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -36,24 +37,24 @@ export function EventCard({ event, onBookNow, onOpenChat, priority }: EventCardP
           fetchPriority={priority ? "high" : "auto"}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
-        {/* Overlay sfumato per il testo */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-80" />
+        {/* Overlay sfumato più scuro per migliorare la leggibilità */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
       </div>
 
       {/* Footer Card - Stile Havana */}
       <div className="absolute bottom-0 left-0 w-full p-8 pt-12 flex flex-col gap-2">
-        <div className="flex items-center gap-2 text-[10px] md:text-[11px] font-bold tracking-[0.25em] text-white/60">
+        <div className="flex items-center gap-2 text-[10px] md:text-[11px] font-bold tracking-[0.25em] text-white/80">
           <span>{displayDate}</span>
-          <span className="w-1 h-1 rounded-full bg-white/40" />
+          <span className="w-1.5 h-1.5 rounded-full bg-primary/60" />
           <span>{location}</span>
         </div>
         
-        <h3 className="text-2xl md:text-3xl font-black font-headline text-white tracking-tighter uppercase leading-none mb-4">
+        <h3 className="text-2xl md:text-3xl font-black font-headline text-white tracking-tighter uppercase leading-none mb-4 drop-shadow-md">
           {event.name}
         </h3>
 
         <div className="flex items-center justify-between mt-2">
-            <button className="flex items-center gap-2 text-[10px] font-bold tracking-[0.3em] text-white/80 uppercase hover:text-white transition-colors">
+            <button className="flex items-center gap-2 text-[10px] font-bold tracking-[0.3em] text-white uppercase hover:text-primary transition-colors">
               Dettagli <ArrowRight className="h-3 w-3" />
             </button>
             
@@ -62,7 +63,7 @@ export function EventCard({ event, onBookNow, onOpenChat, priority }: EventCardP
                     variant="ghost" 
                     size="sm" 
                     onClick={(e) => { e.stopPropagation(); onOpenChat(event); }}
-                    className="h-8 px-4 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold tracking-[0.1em] text-white/70 hover:bg-white/10 uppercase"
+                    className="h-8 px-4 rounded-full bg-white/10 border border-white/20 text-[10px] font-bold tracking-[0.1em] text-white hover:bg-white/20 uppercase"
                 >
                     Chat
                 </Button>
@@ -71,7 +72,7 @@ export function EventCard({ event, onBookNow, onOpenChat, priority }: EventCardP
       </div>
 
       {/* Hover Light Effect */}
-      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-primary/5 via-transparent to-transparent" />
+      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-primary/10 via-transparent to-transparent" />
     </Card>
   );
 }
