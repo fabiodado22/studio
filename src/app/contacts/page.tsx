@@ -68,7 +68,7 @@ export default function ContactsPage() {
               <div className="space-y-4 pt-4">
                 <p className="text-sm font-bold tracking-[0.3em] text-primary uppercase">SEGUICI</p>
                 <Link href="https://www.instagram.com/faneventi/" className="text-2xl font-black text-white hover:text-primary transition-colors block">
-                  @havanastaff_official
+                  @faneventi
                 </Link>
               </div>
             </div>
@@ -158,7 +158,7 @@ export default function ContactsPage() {
 
           <div className="text-center mt-12 lg:hidden">
             <p className="text-sm md:text-base text-white/80 font-medium">
-              Seguici su Instagram: <Link href="https://www.instagram.com/faneventi/" className="underline underline-offset-4 hover:text-white transition-colors">@havanastaff_official</Link>
+              Seguici su Instagram: <Link href="https://www.instagram.com/faneventi/" className="underline underline-offset-4 hover:text-white transition-colors">@faneventi</Link>
             </p>
           </div>
         </div>
