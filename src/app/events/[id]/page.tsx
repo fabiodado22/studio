@@ -60,16 +60,16 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="flex flex-col min-h-screen bg-black relative">
-      {/* Background Poster Immersivo */}
+      {/* Background Poster Immersivo - Overlay Alleggerito */}
       <div className="fixed inset-0 z-0">
         <Image 
           src={event.image} 
           alt="" 
           fill 
-          className="object-cover opacity-40 blur-xl scale-110"
+          className="object-cover opacity-60 blur-lg scale-110"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-black" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/90" />
       </div>
 
       <Header>
