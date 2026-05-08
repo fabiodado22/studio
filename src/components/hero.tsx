@@ -15,19 +15,18 @@ export function Hero() {
   return (
     <section className="relative min-h-screen flex flex-col items-center pt-32 pb-12 overflow-hidden">
       <div className="container px-6 flex flex-col items-center max-w-lg mx-auto z-10">
-        {/* Movida Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/20 bg-white/5 backdrop-blur-md mb-12">
-          <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_8px_rgba(212,175,55,0.8)]" />
-          <span className="text-[10px] font-bold tracking-[0.3em] text-white/80 uppercase">
-            MOVIDA • EVENTI • FANO
-          </span>
-        </div>
-
+        
         {/* Main Title Section */}
-        <div className="w-full text-left mb-8">
-          <h1 className="text-7xl md:text-8xl font-black font-headline text-white tracking-tighter uppercase leading-[0.85] mb-12">
+        <div className="w-full text-left mb-12">
+          <h1 className="text-7xl md:text-8xl font-black font-headline text-white tracking-tighter uppercase leading-[0.85] mb-4">
             FAN<br />EVENTI
           </h1>
+          <div className="flex items-center gap-2 ml-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_8px_rgba(212,175,55,0.8)]" />
+            <p className="text-[10px] md:text-xs font-bold tracking-[0.4em] text-white/60 uppercase">
+              MOVIDA • EVENTI • FANO
+            </p>
+          </div>
         </div>
 
         {/* Info List with Icons */}
