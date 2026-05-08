@@ -1,7 +1,6 @@
 
 "use client";
 
-import { MapPin, Ticket } from "lucide-react";
 import Link from "next/link";
 
 export function Hero() {
@@ -17,26 +16,14 @@ export function Hero() {
       <div className="container px-6 flex flex-col items-center lg:items-start max-w-6xl mx-auto z-10">
         
         {/* Main Title Section */}
-        <div className="w-full text-left lg:text-left mb-8">
-          <h1 className="text-7xl md:text-8xl font-black font-headline text-white tracking-tighter uppercase leading-[0.8] mb-6">
+        <div className="w-full text-left lg:text-left mb-12">
+          <h1 className="text-7xl md:text-8xl lg:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-[0.8] mb-6">
             FAN<br />EVENTI
           </h1>
           <div className="flex items-center gap-2 ml-1">
             <p className="text-[10px] md:text-xs font-bold tracking-[0.4em] text-white/60 uppercase">
               MOVIDA • EVENTI • FANO
             </p>
-          </div>
-        </div>
-
-        {/* Info List with Icons */}
-        <div className="w-full flex flex-col gap-4 text-sm md:text-base text-white/90 font-medium mb-12">
-          <div className="flex items-center gap-3">
-            <MapPin className="w-5 h-5 text-red-500 fill-red-500/20" aria-hidden="true" />
-            <span className="tracking-widest uppercase text-xs font-bold">Fano / Marche</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Ticket className="w-5 h-5 text-primary fill-primary/20" aria-hidden="true" />
-            <span className="tracking-widest uppercase text-xs font-bold">Prenotazione Eventi</span>
           </div>
         </div>
 
