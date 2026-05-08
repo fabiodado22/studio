@@ -3,8 +3,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight, MessageCircle, Images } from "lucide-react";
 import type { Event } from "@/lib/types";
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
@@ -16,6 +17,7 @@ interface EventCardProps {
 }
 
 export function EventCard({ event, priority, onOpenChat }: EventCardProps) {
+    const router = useRouter();
     const displayDate = format(parseISO(event.date), "dd MMM yyyy", { locale: it }).toUpperCase();
     const location = event.location.split(',')[0].toUpperCase();
 
@@ -52,24 +54,38 @@ export function EventCard({ event, priority, onOpenChat }: EventCardProps) {
             {event.name}
           </h3>
 
-          <div className="flex items-center justify-between mt-2">
-              <span className="flex items-center gap-2 text-[10px] font-bold tracking-[0.3em] text-white uppercase group-hover:text-primary transition-colors">
+          <div className="flex items-center justify-between mt-2 gap-2 overflow-x-auto no-scrollbar">
+              <span className="flex items-center gap-2 text-[10px] font-bold tracking-[0.3em] text-white uppercase group-hover:text-primary transition-colors shrink-0">
                 Dettagli <ArrowRight className="h-3 w-3" aria-hidden="true" />
               </span>
               
-              {event.chatMode && event.chatMode !== 'none' && (
+              <div className="flex items-center gap-2 shrink-0">
                   <button 
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      onOpenChat?.(event);
+                      router.push(`/gallery?eventId=${event.id}`);
                     }}
                     className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold tracking-[0.1em] text-white uppercase hover:bg-white/20 transition-all"
-                    aria-label={`Apri chat per l'evento ${event.name}`}
+                    aria-label={`Vedi gallery per l'evento ${event.name}`}
                   >
-                      <MessageCircle className="h-3 w-3" aria-hidden="true" /> Chat
+                      <Images className="h-3 w-3" aria-hidden="true" /> Gallery
                   </button>
-              )}
+
+                  {event.chatMode && event.chatMode !== 'none' && (
+                      <button 
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onOpenChat?.(event);
+                        }}
+                        className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold tracking-[0.1em] text-white uppercase hover:bg-white/20 transition-all"
+                        aria-label={`Apri chat per l'evento ${event.name}`}
+                      >
+                          <MessageCircle className="h-3 w-3" aria-hidden="true" /> Chat
+                      </button>
+                  )}
+              </div>
           </div>
         </div>
 
