@@ -13,7 +13,8 @@ import { BookingForm } from '@/components/booking-form';
 import { EventChat } from '@/components/event-chat';
 import { PrivateChatView } from '@/components/private-chat';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { ArrowLeft, Calendar, MapPin, Clock, LoaderCircle, MessageSquare, ChevronRight, Images, Info } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Calendar, MapPin, Clock, LoaderCircle, MessageSquare, Images, Info } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
 
@@ -140,41 +141,20 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Link 
-                    href={`/gallery?eventId=${id}`}
-                    className="flex items-center justify-between p-6 rounded-3xl glass-card border-white/10 hover:bg-white/10 transition-all group backdrop-blur-xl bg-black/40"
-                    aria-label="Vedi album fotografico"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
-                        <Images className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="text-left">
-                        <p className="text-xs font-black tracking-widest text-white uppercase">ALBUM FOTO</p>
-                        <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest">Guarda gli scatti</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-5 h-5 text-white/20 group-hover:text-primary transition-colors" aria-hidden="true" />
-                  </Link>
-
+                <div className="flex flex-col sm:flex-row gap-4 mt-8">
+                  <Button asChild className="flex-1 h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl">
+                    <Link href={`/gallery?eventId=${id}`}>
+                      <Images className="mr-2 h-4 w-4" /> Album Foto
+                    </Link>
+                  </Button>
+                  
                   {event.chatMode && event.chatMode !== 'none' && (
-                    <button 
+                    <Button 
                       onClick={() => setIsChatOpen(true)}
-                      className="flex items-center justify-between p-6 rounded-3xl glass-card border-white/10 hover:bg-white/10 transition-all group backdrop-blur-xl bg-black/40"
-                      aria-label="Apri chat dell'evento"
+                      className="flex-1 h-14 rounded-full bg-primary/20 border border-primary/20 hover:bg-primary/30 text-primary font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl"
                     >
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                          <MessageSquare className="w-6 h-6 text-primary" />
-                        </div>
-                        <div className="text-left">
-                          <p className="text-xs font-black tracking-widest text-white uppercase">CHAT EVENTO</p>
-                          <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest">Entra nel vivo</p>
-                        </div>
-                      </div>
-                      <ChevronRight className="w-5 h-5 text-white/20 group-hover:text-primary transition-colors" aria-hidden="true" />
-                    </button>
+                      <MessageSquare className="mr-2 h-4 w-4" /> Chat Evento
+                    </Button>
                   )}
                 </div>
 
