@@ -1,3 +1,4 @@
+
 import { FieldValue } from "firebase/firestore";
 
 export type Recurrence = 'none' | 'weekly';
@@ -20,6 +21,12 @@ export type Event = {
   recurrence?: Recurrence;
   chatMode?: ChatMode;
   chatResetAt?: FieldValue;
+};
+
+export type EventPhoto = {
+  id: string;
+  url: string;
+  createdAt: FieldValue;
 };
 
 export type Booking = {

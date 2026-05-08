@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
@@ -11,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Event } from '@/lib/types';
-import { LoaderCircle, PlusCircle, LogOut, Trash2, Eraser, Trophy } from 'lucide-react';
+import { LoaderCircle, PlusCircle, LogOut, Trash2, Eraser, Trophy, Images } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
@@ -36,6 +37,11 @@ const ChatLeaderboardModal = dynamic(() => import('@/components/admin/leaderboar
   ssr: false
 });
 
+const AlbumManagementModal = dynamic(() => import('@/components/admin/album-management-modal').then(mod => mod.AlbumManagementModal), {
+  loading: () => <div className="flex justify-center p-8"><LoaderCircle className="animate-spin text-primary" /></div>,
+  ssr: false
+});
+
 export default function AdminPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
@@ -48,6 +54,7 @@ export default function AdminPage() {
   const [editingEvent, setEditingEvent] = useState<Event | undefined>(undefined);
   const [viewingBookingsEvent, setViewingBookingsEvent] = useState<Event | undefined>(undefined);
   const [viewingLeaderboardEvent, setViewingLeaderboardEvent] = useState<Event | undefined>(undefined);
+  const [viewingAlbumEvent, setViewingAlbumEvent] = useState<Event | undefined>(undefined);
   const [isMapsScriptLoaded, setMapsScriptLoaded] = useState(false);
 
   const eventsCollection = useMemoFirebase(() => {
@@ -199,6 +206,10 @@ export default function AdminPage() {
                           <Button variant="outline" size="sm" onClick={() => setViewingBookingsEvent(event as Event)} className="flex-grow">
                               Prenotazioni
                           </Button>
+                          <Button variant="outline" size="sm" onClick={() => setViewingAlbumEvent(event as Event)} className="flex-grow">
+                              <Images className="mr-2 h-4 w-4" />
+                              Album
+                          </Button>
                           <Button variant="outline" size="sm" onClick={() => { setEditingEvent(event as Event); setFormOpen(true); }} disabled={!isMapsScriptLoaded} className="flex-grow">Modifica</Button>
                            {event.chatMode && event.chatMode !== 'none' && (
                             <Button variant="outline" size="sm" onClick={() => setViewingLeaderboardEvent(event as Event)} className="flex-grow">
@@ -287,6 +298,13 @@ export default function AdminPage() {
             <ChatLeaderboardModal
                 event={viewingLeaderboardEvent}
                 onClose={() => setViewingLeaderboardEvent(undefined)}
+            />
+        )}
+
+        {viewingAlbumEvent && (
+            <AlbumManagementModal
+                event={viewingAlbumEvent}
+                onClose={() => setViewingAlbumEvent(undefined)}
             />
         )}
         <Footer />

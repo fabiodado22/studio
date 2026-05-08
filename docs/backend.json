@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Event": {
@@ -87,6 +88,18 @@
         "creatorId",
         "chatMode"
       ]
+    },
+    "EventPhoto": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Event Photo",
+      "type": "object",
+      "description": "A photo belonging to an event's gallery album.",
+      "properties": {
+        "id": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "url", "createdAt"]
     },
     "Booking": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -318,6 +331,26 @@
         }
       },
       {
+        "path": "/events/{eventId}/photos/{photoId}",
+        "definition": {
+          "entityName": "EventPhoto",
+          "schema": {
+            "$ref": "#/backend/entities/EventPhoto"
+          },
+          "description": "Stores photos for a specific event's album.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "The unique identifier for the event."
+            },
+            {
+              "name": "photoId",
+              "description": "The unique identifier for the photo."
+            }
+          ]
+        }
+      },
+      {
         "path": "/events/{eventId}/bookings/{bookingId}",
         "definition": {
           "entityName": "Booking",
@@ -395,6 +428,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the Eventastic application's requirements for managing events and bookings. It emphasizes authorization independence and clear data segregation. Events are stored in a top-level `/events` collection, allowing for easy listing and querying. Bookings are stored in a subcollection `/events/{eventId}/bookings`, which establishes a clear relationship between events and their respective bookings. Each booking document denormalizes event metadata for authorization independence, enabling secure rules without `get()` calls. The `newsletterSubscriptions` collection is added to store emails, with open write access for easy public sign-ups. A `messages` subcollection is added under events to support real-time chat functionality, allowing any authenticated user (including anonymous) to read and write messages within a specific event context. A `/privateChats` collection is added to manage private conversations, using a deterministic `chatId` for efficient lookups and a subcollection for messages."
+    "reasoning": "The Firestore structure is designed to support the Eventastic application's requirements for managing events and bookings. It emphasizes authorization independence and clear data segregation. Events are stored in a top-level `/events` collection, allowing for easy listing and querying. Bookings are stored in a subcollection `/events/{eventId}/bookings`, which establishes a clear relationship between events and their respective bookings. Each booking document denormalizes event metadata for authorization independence, enabling secure rules without `get()` calls. The `newsletterSubscriptions` collection is added to store emails, with open write access for easy public sign-ups. A `messages` subcollection is added under events to support real-time chat functionality, allowing any authenticated user (including anonymous) to read and write messages within a specific event context. A `/privateChats` collection is added to manage private conversations, using a deterministic `chatId` for efficient lookups and a subcollection for messages. A gallery subcollection `photos` is added to each event to manage albums."
   }
 }
