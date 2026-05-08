@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -10,8 +9,7 @@ import { Footer } from "@/components/footer";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { EventChat } from "@/components/event-chat";
 import { PrivateChatView } from "@/components/private-chat";
-import { LoaderCircle, ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { LoaderCircle } from "lucide-react";
 import type { Event } from "@/lib/types";
 
 export default function Home() {
@@ -66,21 +64,13 @@ export default function Home() {
                 <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
               </div>
 
-              {/* Back Button */}
-              <div className="absolute top-6 left-6 z-50">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={() => setSelectedChatEvent(null)}
-                  className="h-12 w-12 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white backdrop-blur-xl shadow-xl"
-                >
-                  <ArrowLeft className="h-6 w-6" />
-                </Button>
-              </div>
-
-              <div className="relative z-10 flex flex-col h-full p-6 pt-20 backdrop-blur-xl">
+              <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">
                 <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
-                  <EventChat event={selectedChatEvent} onOpenPrivateChat={handleOpenPrivateChat} />
+                  <EventChat 
+                    event={selectedChatEvent} 
+                    onOpenPrivateChat={handleOpenPrivateChat} 
+                    onClose={() => setSelectedChatEvent(null)}
+                  />
                 </Suspense>
               </div>
             </>
@@ -106,24 +96,13 @@ export default function Home() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
               </div>
-
-              {/* Back Button */}
-              <div className="absolute top-6 left-6 z-50">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={() => setSelectedPrivateChat(null)}
-                  className="h-12 w-12 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white backdrop-blur-xl shadow-xl"
-                >
-                  <ArrowLeft className="h-6 w-6" />
-                </Button>
-              </div>
               
-              <div className="relative z-10 flex flex-col h-full p-6 pt-20 backdrop-blur-xl">
+              <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">
                 <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
                   <PrivateChatView
                     eventId={selectedPrivateChat.eventId}
                     otherUser={selectedPrivateChat.otherUser}
+                    onClose={() => setSelectedPrivateChat(null)}
                   />
                 </Suspense>
               </div>

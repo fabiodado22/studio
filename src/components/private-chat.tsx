@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 interface PrivateChatViewProps {
   eventId: string;
   otherUser: { id: string; name: string };
+  onClose: () => void;
 }
 
 const UserAvatar = ({ name }: { name: string }) => {
@@ -39,7 +40,7 @@ const UserAvatar = ({ name }: { name: string }) => {
 };
 
 
-export function PrivateChatView({ eventId, otherUser }: PrivateChatViewProps) {
+export function PrivateChatView({ eventId, otherUser, onClose }: PrivateChatViewProps) {
   const { user, isUserLoading } = useUser();
   const { firestore } = useFirebase();
 
@@ -162,10 +163,20 @@ export function PrivateChatView({ eventId, otherUser }: PrivateChatViewProps) {
   return (
     <div className="flex flex-col h-full">
       <div className="mb-6 flex items-center gap-4 border-b border-white/5 pb-6">
-          <UserAvatar name={otherUser.name} />
-          <div>
-              <h2 className="text-xl font-black font-headline text-white tracking-tighter uppercase leading-none">{otherUser.name}</h2>
-              <p className="text-[9px] font-bold tracking-[0.2em] text-white/40 uppercase mt-1">CHAT PRIVATA</p>
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={onClose}
+            className="h-10 w-10 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-white backdrop-blur-xl transition-all"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div className="flex items-center gap-3">
+              <UserAvatar name={otherUser.name} />
+              <div>
+                  <h2 className="text-xl font-black font-headline text-white tracking-tighter uppercase leading-none">{otherUser.name}</h2>
+                  <p className="text-[9px] font-bold tracking-[0.2em] text-white/40 uppercase mt-1">CHAT PRIVATA</p>
+              </div>
           </div>
       </div>
 

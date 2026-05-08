@@ -7,16 +7,15 @@ import { signInAnonymously } from "firebase/auth";
 import type { Event, ChatMessage } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { LoaderCircle, Send, Heart, User } from "lucide-react";
+import { LoaderCircle, Send, Heart, ArrowLeft } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
-import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 import { cn } from "@/lib/utils";
 
 interface EventChatProps {
   event: Event;
   onOpenPrivateChat: (otherUser: { id: string; name: string }) => void;
+  onClose: () => void;
 }
 
 const UserAvatar = ({ name, onClick }: { name: string; onClick?: () => void }) => {
@@ -48,10 +47,9 @@ const UserAvatar = ({ name, onClick }: { name: string; onClick?: () => void }) =
 };
 
 
-export function EventChat({ event, onOpenPrivateChat }: EventChatProps) {
+export function EventChat({ event, onOpenPrivateChat, onClose }: EventChatProps) {
   const { user, isUserLoading } = useUser();
   const { firestore, auth } = useFirebase();
-  const { toast } = useToast();
   
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [isJoining, setIsJoining] = useState(false);
@@ -176,33 +174,57 @@ export function EventChat({ event, onOpenPrivateChat }: EventChatProps) {
     const title = event.chatMode === 'table' ? "ENTRA NEL TAVOLO" : "ENTRA IN CHAT";
 
     return (
-        <div className="flex flex-col items-center justify-center h-full p-4">
-             <div className="mb-10 text-center">
-                <h2 className="text-3xl font-black font-headline text-white tracking-tighter uppercase mb-2">{title}</h2>
-                <p className="text-[10px] font-bold tracking-[0.2em] text-white/40 uppercase">Inserisci un identificativo per chattare</p>
-            </div>
-            <form onSubmit={handleJoinChat} className="w-full max-w-sm flex flex-col gap-4">
-                <Input 
-                  name="displayName" 
-                  placeholder={placeholder} 
-                  required 
-                  className="h-14 rounded-2xl bg-white/5 border-white/10 text-white text-center text-sm font-bold tracking-widest uppercase"
-                />
+        <div className="flex flex-col h-full">
+            <div className="mb-6 flex items-center gap-4 border-b border-white/5 pb-6">
                 <Button 
-                  type="submit" 
-                  disabled={isJoining}
-                  className="h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.3em] uppercase backdrop-blur-xl transition-all shadow-xl"
+                    variant="ghost" 
+                    size="icon" 
+                    onClick={onClose}
+                    className="h-10 w-10 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-white backdrop-blur-xl transition-all"
                 >
-                    {isJoining ? <LoaderCircle className="animate-spin" /> : "ENTRA"}
+                    <ArrowLeft className="h-5 w-5" />
                 </Button>
-            </form>
+                <div>
+                    <h2 className="text-xl font-black font-headline text-white tracking-tighter uppercase leading-none">{event.name}</h2>
+                    <p className="text-[9px] font-bold tracking-[0.2em] text-white/40 uppercase mt-1">SCEGLI NOME</p>
+                </div>
+            </div>
+            <div className="flex-1 flex flex-col items-center justify-center p-4">
+                <div className="mb-10 text-center">
+                    <h2 className="text-3xl font-black font-headline text-white tracking-tighter uppercase mb-2">{title}</h2>
+                    <p className="text-[10px] font-bold tracking-[0.2em] text-white/40 uppercase">Inserisci un identificativo per chattare</p>
+                </div>
+                <form onSubmit={handleJoinChat} className="w-full max-w-sm flex flex-col gap-4">
+                    <Input 
+                        name="displayName" 
+                        placeholder={placeholder} 
+                        required 
+                        className="h-14 rounded-2xl bg-white/5 border-white/10 text-white text-center text-sm font-bold tracking-widest uppercase"
+                    />
+                    <Button 
+                        type="submit" 
+                        disabled={isJoining}
+                        className="h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.3em] uppercase backdrop-blur-xl transition-all shadow-xl"
+                    >
+                        {isJoining ? <LoaderCircle className="animate-spin" /> : "ENTRA"}
+                    </Button>
+                </form>
+            </div>
         </div>
     );
   }
 
   return (
     <div className="flex flex-col h-full">
-      <div className="mb-6 flex items-center justify-between border-b border-white/5 pb-6">
+      <div className="mb-6 flex items-center gap-4 border-b border-white/5 pb-6">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={onClose}
+          className="h-10 w-10 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-white backdrop-blur-xl transition-all"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
         <div>
           <h2 className="text-2xl font-black font-headline text-white tracking-tighter uppercase leading-none">{event.name}</h2>
           <p className="text-[9px] font-bold tracking-[0.2em] text-white/40 uppercase mt-1">
