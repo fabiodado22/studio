@@ -13,12 +13,12 @@ export function Hero() {
 
   return (
     <section className="relative h-screen flex flex-col overflow-hidden bg-black">
-      {/* Contenitore Centrale: Titolo e Sottotitolo */}
-      <div className="flex-1 flex flex-col items-center justify-center text-center px-6 z-10 pt-20">
+      {/* Contenitore Centrale: Titolo e Sottotitolo allineati a sinistra */}
+      <div className="flex-1 flex flex-col items-start justify-center text-left px-6 md:px-16 lg:px-24 z-10 w-full container mx-auto">
         <h1 className="text-7xl md:text-8xl lg:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-[0.8] mb-6">
           FAN<br />EVENTI
         </h1>
-        <p className="text-[10px] md:text-xs font-bold tracking-[0.4em] text-white/40 uppercase">
+        <p className="text-[10px] md:text-xs font-bold tracking-[0.4em] text-white/40 uppercase ml-1">
           MOVIDA • EVENTI • FANO
         </p>
       </div>
