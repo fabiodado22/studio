@@ -66,41 +66,38 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
 
   if (isLoading) {
     return (
-      <section id="events" className="w-full py-12 md:py-24 lg:py-32 bg-background/50">
-        <div className="px-4 md:px-6">
-          <div className="grid gap-6 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-            {[1,2,3].map(i => <Skeleton key={i} className="h-[500px] w-full" />)}
-          </div>
+      <section id="events" className="w-full py-20">
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {[1,2,3].map(i => <Skeleton key={i} className="aspect-[9/16] w-full rounded-2xl bg-white/5" />)}
         </div>
       </section>
     );
   }
 
   return (
-    <section id="events" className="w-full py-12 md:py-24 lg:py-32 bg-background/50">
-      <div className="px-4 md:px-6">
-        <div className="flex flex-col items-center mb-12 text-center">
-            <h2 className="text-3xl font-bold font-headline text-primary mb-4">Eventi in Programma a Fano</h2>
-            <div className="h-1.5 w-24 bg-accent rounded-full"></div>
-        </div>
-        {sortedEvents.length > 0 ? (
-          <div className="grid gap-6 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-            {sortedEvents.map((event, index) => (
-              <MemoizedEventCard 
-                key={`${event.id}-${event.date}`} 
-                event={event as Event} 
-                onBookNow={onBookNow} 
-                onOpenChat={onOpenChat} 
-                priority={index === 0}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center text-muted-foreground py-16">
-            <p>Nessun evento futuro in programma al momento.</p>
-          </div>
-        )}
+    <section id="events" className="w-full py-20">
+      <div className="flex flex-col items-center mb-16 text-center">
+          <div className="w-1.5 h-1.5 rounded-full bg-primary mb-4 shadow-[0_0_8px_rgba(212,175,55,0.8)]" />
+          <h2 className="text-3xl font-black font-headline text-white tracking-tight uppercase mb-2">Prossimi Eventi</h2>
+          <p className="text-sm text-white/40 tracking-[0.2em] uppercase">Non mancare agli appuntamenti della Riviera</p>
       </div>
+      {sortedEvents.length > 0 ? (
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+          {sortedEvents.map((event, index) => (
+            <MemoizedEventCard 
+              key={`${event.id}-${event.date}`} 
+              event={event as Event} 
+              onBookNow={onBookNow} 
+              onOpenChat={onOpenChat} 
+              priority={index === 0}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="text-center text-white/40 py-20 glass-card rounded-3xl">
+          <p>Nessun evento futuro in programma al momento.</p>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -57,8 +56,8 @@ export default function Home() {
     <div className="flex flex-col min-h-screen bg-background">
       <Header />
       <main className="flex-1">
-        <div className="container mx-auto">
-            <Hero />
+        <Hero />
+        <div className="container mx-auto px-4 md:px-6">
             <EventList onBookNow={handleBookNow} onOpenChat={handleOpenChat} />
         </div>
       </main>
@@ -66,12 +65,12 @@ export default function Home() {
 
       {/* Booking Dialog */}
       <Dialog open={!!selectedEventForBooking} onOpenChange={(open) => !open && handleCloseForms()}>
-        <DialogContent>
+        <DialogContent className="max-w-lg rounded-3xl glass-card">
           {selectedEventForBooking && (
             <>
               <DialogHeader>
-                <DialogTitle className="font-headline text-2xl">Completa il modulo</DialogTitle>
-                <DialogDescription>
+                <DialogTitle className="font-headline text-2xl text-white">Completa il modulo</DialogTitle>
+                <DialogDescription className="text-white/60">
                   Prenota il tuo posto per {selectedEventForBooking.name}.
                 </DialogDescription>
               </DialogHeader>
@@ -87,7 +86,7 @@ export default function Home() {
       
       {/* Chat Dialog */}
       <Dialog open={!!selectedEventForChat} onOpenChange={(open) => !open && handleCloseForms()}>
-        <DialogContent className="flex flex-col">
+        <DialogContent className="flex flex-col h-[80vh] max-w-lg rounded-3xl glass-card">
           {selectedEventForChat && (
               <Suspense fallback={<LoaderCircle className="animate-spin mx-auto" />}>
                 <EventChat event={selectedEventForChat} onOpenPrivateChat={handleOpenPrivateChat} />
@@ -98,12 +97,12 @@ export default function Home() {
       
       {/* Private Chat Dialog */}
       <Dialog open={!!selectedPrivateChat} onOpenChange={(open) => !open && handleCloseForms()}>
-        <DialogContent className="flex flex-col">
+        <DialogContent className="flex flex-col h-[80vh] max-w-lg rounded-3xl glass-card">
           {selectedPrivateChat && (
             <>
               <DialogHeader>
-                <DialogTitle>Chat con {selectedPrivateChat.otherUser.name}</DialogTitle>
-                <DialogDescription>
+                <DialogTitle className="text-white">Chat con {selectedPrivateChat.otherUser.name}</DialogTitle>
+                <DialogDescription className="text-white/60">
                   Questa è una conversazione privata.
                 </DialogDescription>
               </DialogHeader>
