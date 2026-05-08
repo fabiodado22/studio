@@ -8,8 +8,8 @@ export const Logo = ({ className, ...props }: Omit<React.ImgHTMLAttributes<HTMLI
     <Image
       src={logoUrl}
       alt="FAN EVENTI - I Migliori Eventi a Fano"
-      width={32}
-      height={32}
+      width={256}
+      height={256}
       className={cn("h-8 w-8", className)}
       unoptimized={true} 
       {...props}
