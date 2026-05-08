@@ -22,14 +22,14 @@ function Calendar({
       className={cn("p-3", className)}
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
-        month: "space-y-3",
-        caption: "flex justify-center pt-1 relative items-center gap-2 mb-2",
-        caption_label: "text-[10px] font-bold tracking-widest uppercase",
-        caption_dropdowns: "flex justify-center gap-2",
+        month: "space-y-4",
+        caption: "flex justify-center pt-1 relative items-center h-10",
+        caption_label: "text-xs font-bold tracking-widest uppercase",
+        caption_dropdowns: "flex justify-center gap-2 items-center",
         nav: "space-x-1 flex items-center",
         nav_button: cn(
           buttonVariants({ variant: "outline" }),
-          "h-6 w-6 bg-transparent p-0 opacity-50 hover:opacity-100 border-white/10"
+          "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100 border-white/10"
         ),
         nav_button_previous: "absolute left-1",
         nav_button_next: "absolute right-1",
@@ -51,15 +51,15 @@ function Calendar({
         day_range_middle:
           "aria-selected:bg-accent aria-selected:text-accent-foreground",
         day_hidden: "invisible",
-        dropdown: "bg-black border border-white/20 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-widest text-white outline-none cursor-pointer hover:border-primary/50",
-        dropdown_month: "flex-1",
-        dropdown_year: "flex-1",
-        vhidden: "hidden",
+        dropdown: "bg-zinc-900 border border-white/20 rounded-md px-1 py-1 text-[10px] font-bold uppercase tracking-widest text-white outline-none cursor-pointer focus:border-primary/50 appearance-none",
+        dropdown_month: "flex-1 min-w-[80px]",
+        dropdown_year: "flex-1 min-w-[60px]",
+        vhidden: "sr-only",
         ...classNames,
       }}
       components={{
-        IconLeft: () => <ChevronLeft className="h-3 w-3" />,
-        IconRight: () => <ChevronRight className="h-3 w-3" />,
+        IconLeft: () => <ChevronLeft className="h-4 w-4" />,
+        IconRight: () => <ChevronRight className="h-4 w-4" />,
       }}
       {...props}
     />
