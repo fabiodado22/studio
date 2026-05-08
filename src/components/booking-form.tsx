@@ -9,7 +9,6 @@ import { it } from "date-fns/locale";
 import { collection, serverTimestamp } from "firebase/firestore";
 import { signInAnonymously } from "firebase/auth";
 
-
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -29,7 +28,6 @@ import type { Event } from "@/lib/types";
 import { CalendarIcon, Instagram, Phone, Users, Clock, LoaderCircle } from "lucide-react";
 import { useFirebase, addDocumentNonBlocking, useUser } from "@/firebase";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-
 
 interface BookingFormProps {
   event: Event;
@@ -73,14 +71,12 @@ function FormSkeleton() {
     );
 }
 
-// Funzione per generare gli orari
 const generateTimeSlots = (start: string, end: string) => {
     const slots = [];
     const today = new Date();
     let currentTime = parse(start, 'HH:mm', today);
     const endTime = parse(end, 'HH:mm', today);
     
-    // Se l'orario di fine è prima dell'orario di inizio, significa che finisce il giorno dopo
     const isOvernight = isBefore(endTime, currentTime);
     const finalEndTime = isOvernight ? addMinutes(endTime, 24 * 60) : endTime;
     
@@ -97,6 +93,14 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
   const { firestore, auth } = useFirebase();
   const { user, isUserLoading } = useUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [sixteenYearsAgo, setSixteenYearsAgo] = useState<Date | null>(null);
+
+  useEffect(() => {
+    // Avoid hydration mismatch by calculating dates on client mount
+    const date = new Date();
+    date.setFullYear(date.getFullYear() - 16);
+    setSixteenYearsAgo(date);
+  }, []);
 
   useEffect(() => {
       if (!isUserLoading && !user) {
@@ -121,7 +125,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
     defaultValues: {
       instagram: "",
       phone: "",
-      time: event.startTime, // Imposta l'orario di inizio come predefinito
+      time: event.startTime,
     },
   });
 
@@ -129,7 +133,6 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
       if (!requiresTime) return [];
       return generateTimeSlots(event.startTime, event.endTime);
   }, [requiresTime, event.startTime, event.endTime]);
-
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
@@ -149,7 +152,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
         instagramUsername: data.instagram.startsWith('@') ? data.instagram.substring(1) : data.instagram,
         phoneNumber: data.phone,
         dateOfBirth: format(data.dob, "yyyy-MM-dd"),
-        eventDate: format(parseISO(event.date), "yyyy-MM-dd"), // Salva la data specifica dell'evento
+        eventDate: format(parseISO(event.date), "yyyy-MM-dd"),
         createdAt: serverTimestamp(),
     };
 
@@ -171,10 +174,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
     onClose();
   }
   
-  const sixteenYearsAgo = new Date();
-  sixteenYearsAgo.setFullYear(sixteenYearsAgo.getFullYear() - 16);
-  
-  if (isUserLoading) {
+  if (isUserLoading || !sixteenYearsAgo) {
       return <FormSkeleton />;
   }
 
@@ -245,7 +245,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
                     mode="single"
                     selected={field.value}
                     onSelect={field.onChange}
-                    defaultMonth={sixteenYearsAgo}
+                    defaultMonth={field.value || sixteenYearsAgo}
                     disabled={(date) =>
                       date > sixteenYearsAgo || date < new Date("1900-01-01")
                     }
@@ -253,6 +253,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
                     captionLayout="dropdown-buttons"
                     fromYear={1950}
                     toYear={sixteenYearsAgo.getFullYear()}
+                    locale={it}
                   />
                 </PopoverContent>
               </Popover>
