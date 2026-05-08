@@ -190,8 +190,20 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
           </div>
+
+          {/* Back Button */}
+          <div className="absolute top-6 left-6 z-50">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => setIsChatOpen(false)}
+              className="h-12 w-12 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white backdrop-blur-xl shadow-xl"
+            >
+              <ArrowLeft className="h-6 w-6" />
+            </Button>
+          </div>
           
-          <div className="relative z-10 flex flex-col h-full p-6 pt-12 backdrop-blur-xl">
+          <div className="relative z-10 flex flex-col h-full p-6 pt-20 backdrop-blur-xl">
             <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
               <EventChat event={event as Event} onOpenPrivateChat={handleOpenPrivateChat} />
             </Suspense>
@@ -219,8 +231,20 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                   />
                   <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
                 </div>
+
+                {/* Back Button */}
+                <div className="absolute top-6 left-6 z-50">
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    onClick={() => setSelectedPrivateChat(null)}
+                    className="h-12 w-12 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white backdrop-blur-xl shadow-xl"
+                  >
+                    <ArrowLeft className="h-6 w-6" />
+                  </Button>
+                </div>
                 
-                <div className="relative z-10 flex flex-col h-full p-6 pt-12 backdrop-blur-xl">
+                <div className="relative z-10 flex flex-col h-full p-6 pt-20 backdrop-blur-xl">
                   <DialogHeader className="mb-4">
                     <DialogTitle className="text-white">Chat con {selectedPrivateChat.otherUser.name}</DialogTitle>
                     <DialogDescription className="text-white/60">
