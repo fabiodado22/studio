@@ -75,13 +75,15 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
 
   return (
     <section id="events" className="w-full py-20">
-      <div className="flex flex-col items-start mb-12">
-          <h2 className="text-4xl md:text-5xl font-black font-headline text-white tracking-tighter uppercase">Prossimi Eventi</h2>
+      <div className="flex flex-col items-start mb-16">
+          <h2 className="text-5xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase leading-none">
+            PROSSIMI EVENTI
+          </h2>
           <div className="accent-line" />
       </div>
       
       {sortedEvents.length > 0 ? (
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:gap-12">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-3 xl:gap-16">
           {sortedEvents.map((event, index) => (
             <MemoizedEventCard 
               key={`${event.id}-${event.date}`} 
