@@ -1,4 +1,3 @@
-
 import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
@@ -21,7 +20,7 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   title: 'FAN EVENTI | Eventi a Fano e Dintorni',
   description: 'Scopri i migliori eventi a Fano. Prenota il tuo posto per serate, aperitivi e concerti. La tua guida definitiva alla movida di Fano. Trova cosa fare a Fano stasera.',
-  keywords: ['eventi a Fano', 'Fano eventi', 'cosa fare a Fano', 'movida Fano', 'prenotazione tavoli Fano', 'aperitivi Fano', 'eventi Marche'],
+  keywords: ['eventi a Fano', 'Fano eventi', 'cosa fare a Fano', 'movida Fano', 'prenotazione eventi Fano', 'aperitivi Fano', 'eventi Marche'],
   metadataBase: new URL('https://faneventi.it'),
   alternates: {
     canonical: '/',
@@ -32,7 +31,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'FAN EVENTI | Il Punto di Riferimento per gli Eventi a Fano',
-    description: 'Rimani aggiornato su tutti gli eventi a Fano. Prenotazioni facili e veloci per tavoli e serate.',
+    description: 'Rimani aggiornato su tutti gli eventi a Fano. Prenotazioni facili e veloci per eventi e serate.',
     url: 'https://faneventi.it',
     siteName: 'FAN EVENTI',
     locale: 'it_IT',

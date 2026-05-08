@@ -1,4 +1,3 @@
-
 "use client";
 
 import { MapPin, Wine } from "lucide-react";
@@ -13,7 +12,7 @@ export function Hero() {
   };
 
   return (
-    <section className="relative min-h-[80vh] flex flex-col items-center pt-48 pb-12 overflow-hidden">
+    <section className="relative min-h-[80vh] flex flex-col items-center pt-32 pb-12 overflow-hidden">
       <div className="container px-6 flex flex-col items-center max-w-lg mx-auto z-10">
         
         {/* Main Title Section */}
@@ -36,7 +35,7 @@ export function Hero() {
           </div>
           <div className="flex items-center gap-3">
             <Wine className="w-4 h-4 text-primary fill-primary/20" />
-            <span className="tracking-wide">Prenotazione Tavoli</span>
+            <span className="tracking-wide">Prenotazione Eventi</span>
           </div>
         </div>
 
