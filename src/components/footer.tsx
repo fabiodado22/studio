@@ -85,8 +85,8 @@ export function Footer() {
     <footer className="py-8 md:py-12 mt-auto border-t">
       <div className="container mx-auto flex flex-col items-center justify-center gap-8 px-4">
         <div className="flex flex-col items-center space-y-2 text-center">
-          <h3 className="text-xl font-bold">Iscriviti alla nostra Newsletter</h3>
-          <p className="text-muted-foreground">Rimani aggiornato sui prossimi eventi a Fano e dintorni.</p>
+          <h3 className="text-xl font-black uppercase tracking-tighter">Iscriviti alla nostra Newsletter</h3>
+          <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase">Rimani aggiornato sui prossimi eventi a Fano e dintorni.</p>
         </div>
         
         <div className="flex w-full max-w-sm flex-col min-h-[60px]">
@@ -99,13 +99,22 @@ export function Footer() {
                   render={({ field }) => (
                       <FormItem className="flex-1">
                       <FormControl>
-                          <Input type="email" placeholder="La tua email" {...field} />
+                          <Input 
+                            type="email" 
+                            placeholder="La tua email" 
+                            {...field} 
+                            className="h-12 rounded-xl bg-black/40 border-transparent focus:border-white/20 text-white px-4"
+                          />
                       </FormControl>
                       <FormMessage />
                       </FormItem>
                   )}
                   />
-                  <Button type="submit" disabled={form.formState.isSubmitting} className="bg-primary text-primary-foreground hover:bg-primary/90">
+                  <Button 
+                    type="submit" 
+                    disabled={form.formState.isSubmitting} 
+                    className="h-12 px-6 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl transition-all shadow-xl"
+                  >
                   {form.formState.isSubmitting ? (
                       <LoaderCircle className="animate-spin" />
                   ) : (
@@ -116,31 +125,31 @@ export function Footer() {
               </Form>
           ) : (
               <div className="flex w-full items-start space-x-2">
-                  <Input disabled placeholder="La tua email" className="flex-1" />
-                  <Button disabled className="bg-primary/50">Iscriviti</Button>
+                  <Input disabled placeholder="La tua email" className="h-12 flex-1 rounded-xl bg-black/20 border-transparent text-white/40 px-4" />
+                  <Button disabled className="h-12 px-6 rounded-full bg-white/5 border border-white/10 text-white/40 font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl">Iscriviti</Button>
               </div>
           )}
         </div>
         
         <div className="max-w-md text-center">
-            <p className="text-xs text-muted-foreground leading-relaxed">
-                FAN EVENTI è la tua guida definitiva per scoprire <strong>cosa fare a Fano</strong>. Dai concerti dal vivo agli aperitivi in spiaggia, gestiamo le tue prenotazioni per rendere ogni tua serata speciale. Non perdere i migliori <strong>eventi a Fano</strong>.
+            <p className="text-[10px] font-bold text-white/40 leading-relaxed tracking-widest uppercase">
+                FAN EVENTI è la tua guida definitiva per scoprire cosa fare a Fano. Dai concerti dal vivo agli aperitivi in spiaggia, gestiamo le tue prenotazioni per rendere ogni tua serata speciale. Non perdere i migliori eventi a Fano.
             </p>
         </div>
 
         <div className="flex flex-col items-center gap-4">
             <div className="flex items-center gap-4">
-                <Link href="https://www.instagram.com/faneventi/" target="_blank" aria-label="Instagram" className="text-foreground/80 hover:text-primary transition-colors">
+                <Link href="https://www.instagram.com/faneventi/" target="_blank" aria-label="Instagram" className="text-white/60 hover:text-white transition-colors">
                     <Instagram className="h-8 w-8" />
                 </Link>
-                <Link href="https://chat.whatsapp.com/EMjCAX7PZ3FIAnqMrXhuvx" target="_blank" aria-label="WhatsApp" className="text-foreground/80 hover:text-primary transition-colors">
+                <Link href="https://chat.whatsapp.com/EMjCAX7PZ3FIAnqMrXhuvx" target="_blank" aria-label="WhatsApp" className="text-white/60 hover:text-white transition-colors">
                     <WhatsAppIcon className="h-8 w-8" />
                 </Link>
             </div>
         </div>
 
-        <p className="text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} FAN EVENTI - Il punto di riferimento per gli <strong>eventi Fano</strong>.
+        <p className="text-center text-[10px] font-bold tracking-[0.2em] text-white/20 uppercase">
+          © {new Date().getFullYear()} FAN EVENTI - Il punto di riferimento per gli eventi Fano.
         </p>
       </div>
     </footer>
