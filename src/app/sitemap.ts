@@ -2,9 +2,8 @@ import { MetadataRoute } from 'next'
 import { slugify } from '@/lib/utils'
 
 /**
- * Genera la sitemap per Google Search Console.
- * Include le rotte statiche principali e recupera dinamicamente tutti gli eventi da Firestore
- * per permettere a Google di indicizzare ogni singola pagina evento con URL SEO-friendly.
+ * Genera la sitemap per Google Search Console seguendo lo standard sitemaps.org.
+ * Include le rotte statiche e tutti gli eventi recuperati dinamicamente.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://faneventi.it'
@@ -32,24 +31,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
 
   try {
-    // Recuperiamo l'elenco degli eventi tramite la REST API di Firestore.
-    // Includiamo i campi necessari per generare lo slug (nome).
+    // Recupero dinamico degli eventi via REST API per l'indicizzazione
     const response = await fetch(
       `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/events?pageSize=100`,
       { next: { revalidate: 3600 } }
     )
 
-    if (!response.ok) {
-      return staticRoutes
-    }
+    if (!response.ok) return staticRoutes
 
     const data = await response.json()
     
     const eventRoutes: MetadataRoute.Sitemap = (data.documents || []).map((doc: any) => {
       const pathParts = doc.name.split('/')
       const eventId = pathParts[pathParts.length - 1]
-      
-      // Estraiamo il nome dell'evento per creare lo slug SEO
       const eventName = doc.fields?.name?.stringValue || 'evento'
       const eventSlug = `${slugify(eventName)}-${eventId}`
       
@@ -63,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     return [...staticRoutes, ...eventRoutes]
   } catch (error) {
-    console.error('Errore durante la generazione della sitemap dinamica:', error)
+    console.error('Errore sitemap:', error)
     return staticRoutes
   }
 }

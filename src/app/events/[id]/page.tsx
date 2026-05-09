@@ -19,10 +19,7 @@ import { it } from 'date-fns/locale';
 
 export default function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: slugId } = use(params);
-  
-  // Estraiamo il vero ID dall'URL (che ora è in formato slug-id)
   const id = slugId.includes('-') ? slugId.split('-').pop()! : slugId;
-  
   const firestore = useFirestore();
   
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -34,12 +31,6 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
   }, [firestore, id]);
 
   const { data: event, isLoading } = useDoc<Omit<Event, 'id'>>(eventRef);
-
-  useEffect(() => {
-    if (event?.name) {
-      document.title = `${event.name} | FAN EVENTI`;
-    }
-  }, [event]);
 
   if (isLoading) {
     return (
@@ -67,39 +58,8 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
     setIsChatOpen(false);
   };
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Event",
-    "name": event.name,
-    "description": event.description,
-    "image": event.image,
-    "startDate": `${event.date}T${event.startTime}`,
-    "endDate": `${event.date}T${event.endTime}`,
-    "eventStatus": "https://schema.org/EventScheduled",
-    "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-    "location": {
-      "@type": "Place",
-      "name": event.location,
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Fano",
-        "addressCountry": "IT"
-      }
-    },
-    "organizer": {
-      "@type": "Organization",
-      "name": "FAN EVENTI",
-      "url": "https://faneventi.it"
-    }
-  };
-
   return (
     <div className="flex flex-col min-h-screen bg-black relative overflow-x-hidden">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      
       <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
         <Image 
           src={event.image} 
@@ -176,7 +136,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                 </div>
 
                 <div className="flex flex-row gap-4 mt-8">
-                  <Button asChild className="flex-1 h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl">
+                  <Button asChild className="flex-1 h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl transition-all shadow-xl">
                     <Link href={`/gallery?eventId=${id}`}>
                       <Images className="mr-2 h-4 w-4" /> Album Foto
                     </Link>
@@ -185,7 +145,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                   {event.chatMode && event.chatMode !== 'none' && (
                     <Button 
                       onClick={() => setIsChatOpen(true)}
-                      className="flex-1 h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl"
+                      className="flex-1 h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl transition-all shadow-xl"
                     >
                       <MessageSquare className="mr-2 h-4 w-4" /> Chat Evento
                     </Button>
@@ -212,26 +172,14 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
       <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
         <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden">
           <DialogTitle className="sr-only">Chat dell'evento {event.name}</DialogTitle>
-          <DialogDescription className="sr-only">Partecipa alla conversazione in tempo reale con gli altri partecipanti.</DialogDescription>
-          
+          <DialogDescription className="sr-only">Partecipa alla conversazione in tempo reale.</DialogDescription>
           <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
-            <Image 
-              src={event.image} 
-              alt="" 
-              fill 
-              className="object-cover opacity-30 blur-md scale-110"
-              priority
-            />
+            <Image src={event.image} alt="" fill className="object-cover opacity-30 blur-md scale-110" priority />
             <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
           </div>
-
           <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">
             <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
-              <EventChat 
-                event={{ ...event, id } as Event} 
-                onOpenPrivateChat={handleOpenPrivateChat} 
-                onClose={() => setIsChatOpen(false)}
-              />
+              <EventChat event={{ ...event, id } as Event} onOpenPrivateChat={handleOpenPrivateChat} onClose={() => setIsChatOpen(false)} />
             </Suspense>
           </div>
         </DialogContent>
@@ -239,37 +187,21 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
       
       <Dialog open={!!selectedPrivateChat} onOpenChange={(open) => !open && setSelectedPrivateChat(null)}>
         <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden">
-          <div className="flex flex-col h-full">
-            {selectedPrivateChat && (
-              <>
-                <DialogTitle className="sr-only">Chat con {selectedPrivateChat.otherUser.name}</DialogTitle>
-                <DialogDescription className="sr-only">
-                  Questa è una conversazione privata.
-                </DialogDescription>
-                
-                <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
-                  <Image 
-                    src={selectedPrivateChat.eventImage} 
-                    alt="" 
-                    fill 
-                    className="object-cover opacity-30 blur-md scale-110"
-                    priority
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
-                </div>
-
-                <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">
-                  <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
-                    <PrivateChatView
-                      eventId={selectedPrivateChat.eventId}
-                      otherUser={selectedPrivateChat.otherUser}
-                      onClose={() => setSelectedPrivateChat(null)}
-                    />
-                  </Suspense>
-                </div>
-              </>
-            )}
-          </div>
+          <DialogTitle className="sr-only">Chat privata</DialogTitle>
+          <DialogDescription className="sr-only">Conversazione privata tra utenti.</DialogDescription>
+          {selectedPrivateChat && (
+            <>
+              <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+                <Image src={selectedPrivateChat.eventImage} alt="" fill className="object-cover opacity-30 blur-md scale-110" priority />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
+              </div>
+              <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">
+                <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
+                  <PrivateChatView eventId={selectedPrivateChat.eventId} otherUser={selectedPrivateChat.otherUser} onClose={() => setSelectedPrivateChat(null)} />
+                </Suspense>
+              </div>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </div>
