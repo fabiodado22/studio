@@ -67,12 +67,43 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
     setIsChatOpen(false);
   };
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    "name": event.name,
+    "description": event.description,
+    "image": event.image,
+    "startDate": `${event.date}T${event.startTime}`,
+    "endDate": `${event.date}T${event.endTime}`,
+    "eventStatus": "https://schema.org/EventScheduled",
+    "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+    "location": {
+      "@type": "Place",
+      "name": event.location,
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Fano",
+        "addressCountry": "IT"
+      }
+    },
+    "organizer": {
+      "@type": "Organization",
+      "name": "FAN EVENTI",
+      "url": "https://faneventi.it"
+    }
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-black relative overflow-x-hidden">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      
       <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
         <Image 
           src={event.image} 
-          alt="" 
+          alt={`Sfondo per l'evento ${event.name}`} 
           fill 
           className="object-cover opacity-60 blur-md scale-110"
           priority
@@ -88,7 +119,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
         </Header>
 
         <main className="flex-1 pt-32 pb-20 px-4 md:px-6">
-          <div className="container mx-auto max-w-5xl">
+          <article className="container mx-auto max-w-5xl">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
               
               <div className="space-y-8">
@@ -163,7 +194,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
 
               </div>
 
-              <div className="glass-card rounded-[2.5rem] p-8 border-white/10 bg-black/60 backdrop-blur-2xl lg:sticky lg:top-32">
+              <section className="glass-card rounded-[2.5rem] p-8 border-white/10 bg-black/60 backdrop-blur-2xl lg:sticky lg:top-32">
                  <div className="mb-6">
                     <h2 className="text-2xl font-black font-headline text-white tracking-widest uppercase">PRENOTA ORA</h2>
                     <p className="text-[10px] font-bold tracking-[0.2em] text-white/40 uppercase mt-1">
@@ -171,9 +202,9 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                     </p>
                  </div>
                  <BookingForm event={{ ...event, id } as Event} onClose={() => {}} />
-              </div>
+              </section>
             </div>
-          </div>
+          </article>
         </main>
         <Footer />
       </div>

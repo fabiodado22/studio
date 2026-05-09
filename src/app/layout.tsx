@@ -35,9 +35,19 @@ export const metadata: Metadata = {
     'serate Fano'
   ],
   metadataBase: new URL('https://faneventi.it'),
+  alternates: {
+    canonical: '/',
+  },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
   },
   openGraph: {
     title: 'FAN EVENTI | Eventi a Fano e Dintorni',
@@ -46,11 +56,23 @@ export const metadata: Metadata = {
     siteName: 'FAN EVENTI',
     locale: 'it_IT',
     type: 'website',
+    images: [
+      {
+        url: '/logo.png',
+        width: 800,
+        height: 600,
+        alt: 'FAN EVENTI Logo',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'FAN EVENTI | Il Meglio della Movida a Fano',
     description: 'Tutti gli eventi di Fano in un unico posto. Scopri e prenota la tua serata.',
+    images: ['/logo.png'],
+  },
+  verification: {
+    google: 'G-CCFJL0K527', // ID di monitoraggio come verifica fallback
   },
 };
 
@@ -58,6 +80,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   interactiveWidget: 'resizes-content',
+  themeColor: '#000000',
 };
 
 export default function RootLayout({
