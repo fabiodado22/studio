@@ -10,9 +10,9 @@ import { Footer } from '@/components/footer';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, Query } from 'firebase/firestore';
 import { Event, EventPhoto } from '@/lib/types';
-import { ArrowLeft, LoaderCircle, ImageIcon, Download, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, LoaderCircle, ImageIcon, Download, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 function GalleryContent() {
@@ -208,24 +208,41 @@ function GalleryContent() {
           
           {lightboxIndex !== null && photos && (
             <div className="relative w-full h-full flex items-center justify-center p-4">
-              <div className="absolute top-6 left-0 w-full px-8 md:px-16 flex items-center justify-between z-50">
-                <div className="text-white/60 text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase">
-                  {activeEvent?.name} • {lightboxIndex + 1} / {photos.length}
+              {/* Barra Superiore Lightbox */}
+              <div className="absolute top-6 left-0 w-full px-6 md:px-12 flex items-center justify-between z-[60]">
+                <div className="flex flex-col gap-0.5 px-4 py-2 rounded-2xl bg-black/30 backdrop-blur-md border border-white/10">
+                  <div className="text-white text-[10px] md:text-xs font-black tracking-[0.2em] uppercase leading-tight">
+                    {activeEvent?.name}
+                  </div>
+                  <div className="text-white/60 text-[9px] font-bold tracking-[0.1em] uppercase">
+                    {lightboxIndex + 1} / {photos.length}
+                  </div>
                 </div>
-                <div className="flex items-center gap-4">
+                
+                <div className="flex items-center gap-3">
                   <Button 
                     variant="ghost" 
                     size="icon" 
                     onClick={() => handleDownload(photos[lightboxIndex].url, `fan-eventi-${activeEvent?.name}-${lightboxIndex}.jpg`)}
-                    className="text-white hover:bg-white/10 rounded-full h-12 w-12"
+                    className="text-white bg-black/30 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full h-12 w-12 transition-all"
                   >
                     <Download className="w-6 h-6" />
                   </Button>
+                  <DialogClose asChild>
+                    <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="text-white bg-black/30 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full h-12 w-12 transition-all"
+                    >
+                        <X className="w-6 h-6" />
+                    </Button>
+                  </DialogClose>
                 </div>
               </div>
 
+              {/* Immagine */}
               <div className="relative w-full h-full flex items-center justify-center">
-                <div className="relative w-full h-[85vh] md:h-[90vh]">
+                <div className="relative w-full h-[80vh] md:h-[90vh]">
                   <Image 
                     src={photos[lightboxIndex].url} 
                     alt="Lightbox view" 
@@ -237,14 +254,15 @@ function GalleryContent() {
                 </div>
               </div>
 
+              {/* Navigazione */}
               {lightboxIndex > 0 && (
                 <Button 
                   variant="ghost" 
                   size="icon" 
                   onClick={(e) => { e.stopPropagation(); prevPhoto(); }}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/10 rounded-full w-14 h-14 z-50"
+                  className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-white bg-black/30 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full w-14 h-14 md:w-16 md:h-16 z-[60] transition-all"
                 >
-                  <ChevronLeft className="w-10 h-10" />
+                  <ChevronLeft className="w-10 h-10 md:w-12 md:h-12" />
                 </Button>
               )}
               {lightboxIndex < photos.length - 1 && (
@@ -252,9 +270,9 @@ function GalleryContent() {
                   variant="ghost" 
                   size="icon" 
                   onClick={(e) => { e.stopPropagation(); nextPhoto(); }}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:bg-white/10 rounded-full w-14 h-14 z-50"
+                  className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-white bg-black/30 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full w-14 h-14 md:w-16 md:h-16 z-[60] transition-all"
                 >
-                  <ChevronRight className="w-10 h-10" />
+                  <ChevronRight className="w-10 h-10 md:w-12 md:h-12" />
                 </Button>
               )}
             </div>
