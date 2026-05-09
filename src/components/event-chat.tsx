@@ -1,13 +1,14 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
 import { useUser, useFirebase, useCollection, useMemoFirebase, addDocumentNonBlocking } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, Timestamp, doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { collection, query, orderBy, serverTimestamp, Timestamp } from "firebase/firestore";
 import { signInAnonymously } from "firebase/auth";
 import type { Event, ChatMessage } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { LoaderCircle, Send, Heart, ArrowLeft } from "lucide-react";
+import { LoaderCircle, Send, ArrowLeft } from "lucide-react";
 import { ScrollArea } from "./ui/scroll-area";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 import { cn } from "@/lib/utils";
@@ -107,13 +108,13 @@ export function EventChat({ event, onOpenPrivateChat, onClose }: EventChatProps)
             <div className="mb-6 flex items-center gap-4 border-b border-white/5 pb-6">
                 <Button variant="ghost" size="icon" onClick={onClose} className="h-10 w-10 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-white backdrop-blur-xl"><ArrowLeft className="h-5 w-5" /></Button>
                 <div>
-                    <h2 className="text-xl font-black font-headline text-white tracking-tighter uppercase">{event.name}</h2>
-                    <p className="text-[9px] font-bold tracking-[0.2em] text-white/40 uppercase">SCEGLI NOME</p>
+                    <h2 className="text-xl font-black font-headline text-white tracking-tighter uppercase leading-none">{event.name}</h2>
+                    <p className="text-[9px] font-bold tracking-[0.2em] text-white/40 uppercase mt-1">SCEGLI NOME</p>
                 </div>
             </div>
             <div className="flex-1 flex flex-col items-center justify-center p-4">
                 <form onSubmit={handleJoinChat} className="w-full max-w-sm flex flex-col gap-4">
-                    <Input name="displayName" placeholder={event.chatMode === 'table' ? "Nome Tavolo" : "Il tuo nome"} required className="h-14 rounded-2xl bg-white/5 border-white/10 text-white text-center text-sm font-bold tracking-widest uppercase" />
+                    <Input name="displayName" placeholder={event.chatMode === 'table' ? "Nome Tavolo" : "Il tuo nome"} required className="h-14 rounded-2xl bg-white/5 border-white/10 text-white text-center text-sm font-bold tracking-widest uppercase backdrop-blur-md" />
                     <Button type="submit" disabled={isJoining} className="h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.3em] uppercase backdrop-blur-xl">ENTRA</Button>
                 </form>
             </div>
@@ -122,9 +123,9 @@ export function EventChat({ event, onOpenPrivateChat, onClose }: EventChatProps)
   }
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="mb-6 flex items-center gap-4 border-b border-white/5 pb-6">
-        <Button variant="ghost" size="icon" onClick={onClose} className="h-10 w-10 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-white backdrop-blur-xl"><ArrowLeft className="h-5 w-5" /></Button>
+    <div className="flex flex-col h-full relative">
+      <div className="mb-6 flex items-center gap-4 border-b border-white/5 pb-6 shrink-0">
+        <Button variant="ghost" size="icon" onClick={onClose} className="h-10 w-10 rounded-full bg-transparent border border-white/10 hover:bg-white/10 text-white transition-all"><ArrowLeft className="h-5 w-5" /></Button>
         <div>
           <h2 className="text-2xl font-black font-headline text-white tracking-tighter uppercase leading-none">{event.name}</h2>
           <p className="text-[9px] font-bold tracking-[0.2em] text-white/40 uppercase mt-1">CONNESSO COME: {displayName.toUpperCase()}</p>
@@ -148,8 +149,8 @@ export function EventChat({ event, onOpenPrivateChat, onClose }: EventChatProps)
         </div>
       </ScrollArea>
 
-      <form onSubmit={handleSendMessage} className="flex w-full items-center gap-3 pt-6 border-t border-white/5 mt-4">
-        <Input value={newMessage} onChange={(e) => setNewMessage(e.target.value)} placeholder="Scrivi..." disabled={isSending} className="h-14 rounded-2xl bg-white/5 border-white/10 text-white px-6 text-sm font-medium focus:bg-white/10" />
+      <form onSubmit={handleSendMessage} className="flex w-full items-center gap-3 pt-6 border-t border-white/5 mt-4 shrink-0">
+        <Input value={newMessage} onChange={(e) => setNewMessage(e.target.value)} placeholder="Scrivi..." disabled={isSending} className="h-14 rounded-2xl bg-white/5 border-white/10 text-white px-6 text-sm font-medium focus:bg-white/10 backdrop-blur-md" />
         <Button type="submit" size="icon" disabled={isSending || !newMessage.trim()} className="h-14 w-14 rounded-2xl bg-white/10 border border-white/10 hover:bg-white/20 text-white shrink-0">
             {isSending ? <LoaderCircle className="animate-spin h-5 w-5" /> : <Send className="h-5 w-5" />}
         </Button>

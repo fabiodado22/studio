@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -76,7 +77,7 @@ export function Footer() {
                         type="email" 
                         placeholder="EMAIL" 
                         {...field} 
-                        className="h-14 rounded-2xl bg-black/40 border-transparent focus:border-white/20 text-white px-6 font-bold tracking-widest text-xs"
+                        className="h-14 rounded-2xl bg-white/5 border border-white/10 focus:border-white/20 text-white px-6 font-bold tracking-widest text-xs backdrop-blur-md"
                       />
                     </FormControl>
                     <FormMessage />
@@ -88,7 +89,7 @@ export function Footer() {
                 disabled={form.formState.isSubmitting} 
                 className="h-14 px-8 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl transition-all shadow-xl"
               >
-                {form.formState.isSubmitting ? <LoaderCircle className="animate-spin" /> : "VAI"}
+                {form.formState.isSubmitting ? <LoaderCircle className="animate-spin" /> : "ISCRIVITI"}
               </Button>
             </form>
           </Form>
