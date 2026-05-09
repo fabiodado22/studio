@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -9,6 +8,7 @@ import { ArrowRight, MessageCircle, Images } from "lucide-react";
 import type { Event } from "@/lib/types";
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
+import { slugify } from "@/lib/utils";
 
 interface EventCardProps {
   event: Event;
@@ -20,9 +20,12 @@ export function EventCard({ event, priority, onOpenChat }: EventCardProps) {
     const router = useRouter();
     const displayDate = format(parseISO(event.date), "dd MMM yyyy", { locale: it }).toUpperCase();
     const location = event.location.split(',')[0].toUpperCase();
+    
+    // Generiamo uno slug SEO-friendly
+    const eventSlug = `${slugify(event.name)}-${event.id}`;
 
   return (
-    <Link href={`/events/${event.id}`} className="block" aria-label={`Dettagli per l'evento ${event.name}`}>
+    <Link href={`/events/${eventSlug}`} className="block" aria-label={`Dettagli per l'evento ${event.name}`}>
       <Card 
         className="group relative flex flex-col h-full overflow-hidden transition-all duration-700 hover:-translate-y-2 glass-card rounded-[2rem] border-white/5 cursor-pointer"
       >

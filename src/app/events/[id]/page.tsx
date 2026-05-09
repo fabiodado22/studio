@@ -18,14 +18,18 @@ import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
 
 export default function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+  const { id: slugId } = use(params);
+  
+  // Estraiamo il vero ID dall'URL (che ora è in formato slug-id)
+  const id = slugId.includes('-') ? slugId.split('-').pop()! : slugId;
+  
   const firestore = useFirestore();
   
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [selectedPrivateChat, setSelectedPrivateChat] = useState<{ otherUser: { id: string; name: string }, eventId: string, eventImage: string } | null>(null);
 
   const eventRef = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !id) return null;
     return doc(firestore, 'events', id);
   }, [firestore, id]);
 
@@ -166,7 +170,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
                       Assicurati il tuo posto per l'evento
                     </p>
                  </div>
-                 <BookingForm event={event as Event} onClose={() => {}} />
+                 <BookingForm event={{ ...event, id } as Event} onClose={() => {}} />
               </div>
             </div>
           </div>
@@ -193,7 +197,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
           <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">
             <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
               <EventChat 
-                event={event as Event} 
+                event={{ ...event, id } as Event} 
                 onOpenPrivateChat={handleOpenPrivateChat} 
                 onClose={() => setIsChatOpen(false)}
               />
