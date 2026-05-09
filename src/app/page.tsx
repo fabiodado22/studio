@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, Suspense } from "react";
@@ -90,7 +91,7 @@ export default function Home() {
 
       {/* Chat Dialog - Full Screen */}
       <Dialog open={!!selectedChatEvent} onOpenChange={(open) => !open && setSelectedChatEvent(null)}>
-        <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden">
+        <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden [&>button]:hidden">
           <DialogTitle className="sr-only">Chat dell'evento</DialogTitle>
           <DialogDescription className="sr-only">Entra nella conversazione dell'evento selezionato.</DialogDescription>
           
@@ -123,7 +124,7 @@ export default function Home() {
 
       {/* Private Chat Dialog - Full Screen */}
       <Dialog open={!!selectedPrivateChat} onOpenChange={(open) => !open && setSelectedPrivateChat(null)}>
-        <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden">
+        <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden [&>button]:hidden">
           {selectedPrivateChat && (
             <>
               <DialogTitle className="sr-only">Chat privata con {selectedPrivateChat.otherUser.name}</DialogTitle>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { use, Suspense, useState, useEffect } from 'react';
@@ -170,7 +171,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
       </div>
 
       <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
-        <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden">
+        <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden [&>button]:hidden">
           <DialogTitle className="sr-only">Chat dell'evento {event.name}</DialogTitle>
           <DialogDescription className="sr-only">Partecipa alla conversazione in tempo reale.</DialogDescription>
           <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
@@ -186,7 +187,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ id: stri
       </Dialog>
       
       <Dialog open={!!selectedPrivateChat} onOpenChange={(open) => !open && setSelectedPrivateChat(null)}>
-        <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden">
+        <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden [&>button]:hidden">
           <DialogTitle className="sr-only">Chat privata</DialogTitle>
           <DialogDescription className="sr-only">Conversazione privata tra utenti.</DialogDescription>
           {selectedPrivateChat && (

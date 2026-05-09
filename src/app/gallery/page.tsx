@@ -202,7 +202,7 @@ function GalleryContent() {
       </main>
 
       <Dialog open={lightboxIndex !== null} onOpenChange={(open) => !open && setLightboxIndex(null)}>
-        <DialogContent className="p-0 border-none bg-black/95 max-w-none w-full h-full flex flex-col items-center justify-center">
+        <DialogContent className="p-0 border-none bg-black/95 max-w-none w-full h-full flex flex-col items-center justify-center [&>button]:hidden">
           <DialogTitle className="sr-only">Visualizzazione Immagine</DialogTitle>
           <DialogDescription className="sr-only">Galleria fotografica dell'evento {activeEvent?.name}</DialogDescription>
           
