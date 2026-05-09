@@ -1,9 +1,10 @@
+
 import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
-import Script from 'next/script';
+import GoogleAnalytics from '@/components/analytics';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -72,7 +73,7 @@ export const metadata: Metadata = {
     images: ['/logo.png'],
   },
   verification: {
-    google: 'G-CCFJL0K527', // ID di monitoraggio come verifica fallback
+    google: 'G-CCFJL0K527',
   },
 };
 
@@ -94,18 +95,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
       </head>
       <body className="font-body antialiased">
-        <Script 
-          src="https://www.googletagmanager.com/gtag/js?id=G-CCFJL0K527"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-CCFJL0K527');
-          `}
-        </Script>
+        <GoogleAnalytics GA_MEASUREMENT_ID="G-CCFJL0K527" />
         <FirebaseClientProvider>
           {children}
         </FirebaseClientProvider>
