@@ -106,7 +106,7 @@ function GalleryContent() {
 
           <div className="glass-card rounded-[2.5rem] p-8 md:p-12 mb-12 border-white/5">
             <h2 className="text-4xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase mb-2">
-              ALBUM FOTO
+              ALBUM
             </h2>
             <div className="accent-line mb-8" />
 
