@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -70,9 +71,9 @@ export function EventCard({ event, priority, onOpenChat }: EventCardProps) {
                       router.push(`/gallery?eventId=${event.id}`);
                     }}
                     className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold tracking-[0.1em] text-white uppercase hover:bg-white/20 transition-all"
-                    aria-label={`Vedi gallery per l'evento ${event.name}`}
+                    aria-label={`Vedi foto per l'evento ${event.name}`}
                   >
-                      <Images className="h-3 w-3" aria-hidden="true" /> Gallery
+                      <Images className="h-3 w-3" aria-hidden="true" /> Foto
                   </button>
 
                   {event.chatMode && event.chatMode !== 'none' && (

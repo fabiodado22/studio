@@ -56,7 +56,7 @@ function GalleryContent() {
       const blobUrl = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = filename || 'fan-eventi-photo.jpg';
+      link.download = filename || 'fan-eventi-foto.jpg';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -101,7 +101,7 @@ function GalleryContent() {
       <main className="flex-1 pt-32 pb-20 px-4 md:px-6">
         <div className="container mx-auto max-w-7xl">
           <h1 className="text-7xl md:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-none text-center mb-12">
-            GALLERY
+            FOTO
           </h1>
 
           <div className="glass-card rounded-[2.5rem] p-8 md:p-12 mb-12 border-white/5">
@@ -112,7 +112,7 @@ function GalleryContent() {
             </div>
             
             <h2 className="text-4xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase mb-2">
-              PHOTO ALBUM
+              ALBUM FOTO
             </h2>
             <div className="accent-line mb-8" />
 
@@ -176,7 +176,7 @@ function GalleryContent() {
                             >
                                 <Image 
                                     src={photo.url} 
-                                    alt={`Gallery photo ${i}`} 
+                                    alt={`Foto gallery ${i}`} 
                                     fill 
                                     className="object-cover group-hover:scale-105 transition-transform duration-700"
                                     sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
@@ -285,7 +285,7 @@ function GalleryContent() {
   );
 }
 
-export default function GalleryPage() {
+export default function FotoPage() {
   return (
     <Suspense fallback={<div className="flex h-screen items-center justify-center"><LoaderCircle className="animate-spin text-primary" /></div>}>
       <GalleryContent />

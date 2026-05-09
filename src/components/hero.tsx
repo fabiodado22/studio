@@ -40,7 +40,7 @@ export function Hero() {
               href="/gallery"
               className="h-14 flex items-center justify-center rounded-full bg-white/5 border border-white/10 text-white font-black text-[10px] md:text-xs tracking-[0.2em] uppercase hover:bg-white/10 transition-all text-center backdrop-blur-md"
             >
-              GALLERY
+              FOTO
             </Link>
 
             <Link 

@@ -197,7 +197,7 @@ export default function AdminPage() {
                     <Button 
                         onClick={() => { setEditingEvent(undefined); setFormOpen(true); }} 
                         disabled={!isMapsScriptLoaded}
-                        className="w-full lg:w-72 h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black uppercase tracking-[0.2em] text-[10px] backdrop-blur-xl transition-all shadow-2xl"
+                        className="w-full lg:w-72 h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black uppercase tracking-[0.2em] text-[10px] backdrop-blur-xl transition-all shadow-xl"
                     >
                         {!isMapsScriptLoaded ? <LoaderCircle className="animate-spin" /> : <Plus className="mr-3 h-4 w-4" />}
                         Aggiungi Nuovo Evento
@@ -206,7 +206,7 @@ export default function AdminPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {formattedEvents?.map(event => (
-                <Card key={event.id} className="glass-card rounded-[2.5rem] border-white/5 flex flex-col overflow-hidden bg-zinc-900/40 shadow-2xl h-full">
+                <Card key={event.id} className="glass-card rounded-[2.5rem] border-white/5 flex flex-col overflow-hidden bg-zinc-900/40 shadow-xl h-full">
                     <CardHeader className="pt-8 px-6 pb-4">
                         <CardTitle className="text-xl font-black font-headline uppercase tracking-tighter leading-none min-h-[2.5rem]">{event.name}</CardTitle>
                     </CardHeader>
@@ -239,7 +239,7 @@ export default function AdminPage() {
                             className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10 backdrop-blur-xl"
                           >
                               <Images className="mr-2 h-3.5 w-3.5" />
-                              Album
+                              FOTO
                           </Button>
                           <Button 
                             variant="outline" 

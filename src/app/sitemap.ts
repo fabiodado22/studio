@@ -1,3 +1,4 @@
+
 import { MetadataRoute } from 'next'
 import { slugify } from '@/lib/utils'
 
