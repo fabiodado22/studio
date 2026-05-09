@@ -105,12 +105,6 @@ function GalleryContent() {
           </h1>
 
           <div className="glass-card rounded-[2.5rem] p-8 md:p-12 mb-12 border-white/5">
-            <div className="flex items-center gap-2 text-[10px] font-bold tracking-[0.3em] text-white/40 uppercase mb-2">
-              <span>FAN EVENTI</span>
-              <span className="text-primary">✦</span>
-              <span>ALBUM</span>
-            </div>
-            
             <h2 className="text-4xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase mb-2">
               ALBUM FOTO
             </h2>
