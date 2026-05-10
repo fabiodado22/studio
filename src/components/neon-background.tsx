@@ -10,7 +10,6 @@ export function NeonBackground() {
       left: '85%',
       size: '350px',
       blur: '90px',
-      opacity: 0.8,
     },
     {
       id: 2,
@@ -18,7 +17,6 @@ export function NeonBackground() {
       left: '15%',
       size: '450px',
       blur: '110px',
-      opacity: 0.8,
     },
   ];
 
@@ -27,13 +25,12 @@ export function NeonBackground() {
       {glows.map((glow) => (
         <div
           key={glow.id}
-          className="absolute rounded-full bg-primary"
+          className="absolute rounded-full bg-primary animate-pulse-slow"
           style={{
             top: glow.top,
             left: glow.left,
             width: glow.size,
             height: glow.size,
-            opacity: glow.opacity,
             filter: `blur(${glow.blur})`,
             transform: 'translate(-50%, -50%)',
           }}
