@@ -11,7 +11,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useFirestore, addDocumentNonBlocking } from "@/firebase";
 import { collection, serverTimestamp } from "firebase/firestore";
 import { LoaderCircle, Instagram } from "lucide-react";
-import { useState, useEffect } from "react";
 
 const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" {...props}>
@@ -21,7 +20,7 @@ const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 const newsletterSchema = z.object({
-  email: z.string().email("Inserisci un'email valida."),
+  email: z.string().email("Email non valida"),
 });
 
 type NewsletterFormData = z.infer<typeof newsletterSchema>;
@@ -29,11 +28,6 @@ type NewsletterFormData = z.infer<typeof newsletterSchema>;
 export function Footer() {
   const { toast } = useToast();
   const firestore = useFirestore();
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   const form = useForm<NewsletterFormData>({
     resolver: zodResolver(newsletterSchema),
@@ -48,7 +42,7 @@ export function Footer() {
         email: data.email,
         createdAt: serverTimestamp(),
       });
-      toast({ title: "Iscrizione avvenuta!", description: "Grazie per esserti iscritto!" });
+      toast({ title: "Iscrizione confermata!" });
       form.reset();
     } catch (error) {
       toast({ variant: "destructive", title: "Errore", description: "Riprova più tardi." });
@@ -59,8 +53,8 @@ export function Footer() {
     <footer className="py-20 bg-transparent border-none">
       <div className="container mx-auto flex flex-col items-center justify-center gap-10 px-4">
         <div className="flex flex-col items-center space-y-3 text-center">
-          <h3 className="text-2xl font-black uppercase tracking-tighter">Newsletter</h3>
-          <p className="text-[10px] font-bold tracking-[0.4em] text-white/40 uppercase">Rimani aggiornato sulla movida</p>
+          <h3 className="text-2xl font-black uppercase tracking-tighter">NEWSLETTER</h3>
+          <p className="text-[10px] font-bold tracking-[0.4em] text-white/40 uppercase">Resta aggiornato sui prossimi party</p>
         </div>
         
         <div className="flex w-full max-w-sm flex-col">
@@ -74,9 +68,9 @@ export function Footer() {
                     <FormControl>
                       <Input 
                         type="email" 
-                        placeholder="EMAIL" 
+                        placeholder="LA TUA EMAIL" 
                         {...field} 
-                        className="h-14 rounded-2xl bg-white/5 border border-white/10 focus:border-white/20 text-white px-6 font-bold tracking-widest text-xs backdrop-blur-md"
+                        className="h-14 rounded-2xl bg-white/5 border border-white/10 focus:border-white/20 text-white px-6 font-bold tracking-widest text-[10px] backdrop-blur-md"
                       />
                     </FormControl>
                     <FormMessage />
@@ -86,31 +80,25 @@ export function Footer() {
               <Button 
                 type="submit" 
                 disabled={form.formState.isSubmitting} 
-                className="h-14 px-8 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl transition-all shadow-xl"
+                className="h-14 px-8 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl transition-all active:scale-95"
               >
-                {form.formState.isSubmitting ? <LoaderCircle className="animate-spin" /> : "ISCRIVITI"}
+                {form.formState.isSubmitting ? <LoaderCircle className="animate-spin h-4 w-4" /> : "VAI"}
               </Button>
             </form>
           </Form>
         </div>
-        
-        <div className="max-w-md text-center">
-            <p className="text-[10px] font-bold text-white/40 leading-relaxed tracking-[0.2em] uppercase">
-                FAN EVENTI è il tuo punto di riferimento per la movida a Fano.
-            </p>
-        </div>
 
-        <div className="flex items-center gap-6">
-            <Link href="https://www.instagram.com/faneventi/" target="_blank" className="text-white/60 hover:text-white transition-colors">
-                <Instagram className="h-8 w-8" />
+        <div className="flex items-center gap-8 mt-4">
+            <Link href="https://www.instagram.com/faneventi/" target="_blank" className="text-white/40 hover:text-white transition-all transform hover:scale-110">
+                <Instagram className="h-7 w-7" />
             </Link>
-            <Link href="https://chat.whatsapp.com/EMjCAX7PZ3FIAnqMrXhuvx" target="_blank" className="text-white/60 hover:text-white transition-colors">
-                <WhatsAppIcon className="h-8 w-8" />
+            <Link href="https://chat.whatsapp.com/EMjCAX7PZ3FIAnqMrXhuvx" target="_blank" className="text-white/40 hover:text-white transition-all transform hover:scale-110">
+                <WhatsAppIcon className="h-7 w-7" />
             </Link>
         </div>
 
-        <p className="text-[10px] font-bold tracking-[0.3em] text-white/20 uppercase">
-          © {new Date().getFullYear()} FAN EVENTI - FANO
+        <p className="text-[10px] font-bold tracking-[0.5em] text-white/20 uppercase mt-4">
+          © {new Date().getFullYear()} FAN EVENTI • FANO
         </p>
       </div>
     </footer>

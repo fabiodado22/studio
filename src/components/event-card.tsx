@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -10,6 +9,7 @@ import type { Event } from "@/lib/types";
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { slugify } from "@/lib/utils";
+import React from "react";
 
 interface EventCardProps {
   event: Event;
@@ -17,36 +17,29 @@ interface EventCardProps {
   onOpenChat?: (event: Event) => void;
 }
 
-export function EventCard({ event, priority, onOpenChat }: EventCardProps) {
+export const EventCard = React.memo(({ event, priority, onOpenChat }: EventCardProps) => {
     const router = useRouter();
     const displayDate = format(parseISO(event.date), "dd MMM yyyy", { locale: it }).toUpperCase();
     const location = event.location.split(',')[0].toUpperCase();
-    
-    // Generiamo uno slug SEO-friendly
     const eventSlug = `${slugify(event.name)}-${event.id}`;
 
   return (
-    <Link href={`/events/${eventSlug}`} className="block" aria-label={`Dettagli per l'evento ${event.name}`}>
+    <Link href={`/events/${eventSlug}`} className="block outline-none" aria-label={`Dettagli per l'evento ${event.name}`}>
       <Card 
-        className="group relative flex flex-col h-full overflow-hidden transition-all duration-700 hover:-translate-y-2 glass-card rounded-[2rem] border-white/5 cursor-pointer"
+        className="group relative flex flex-col h-full overflow-hidden transition-all duration-500 hover:-translate-y-2 glass-card rounded-[2rem] border-white/5 cursor-pointer bg-transparent"
       >
-        {/* Immagine Poster - SEO: Alt tag con il nome dell'evento */}
         <div className="relative w-full aspect-[9/16] overflow-hidden">
           <Image
             src={event.image}
             alt={`Locandina evento ${event.name}`}
             fill
-            className="object-cover transition-transform duration-1000 group-hover:scale-110"
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
             priority={priority}
-            // @ts-ignore
-            fetchPriority={priority ? "high" : "auto"}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
-          {/* Overlay sfumato */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/10 to-transparent" />
         </div>
 
-        {/* Footer Card */}
         <div className="absolute bottom-0 left-0 w-full p-8 pt-12 flex flex-col gap-2">
           <div className="flex items-center gap-2 text-[10px] md:text-[11px] font-bold tracking-[0.25em] text-white/90">
             <span>{displayDate}</span>
@@ -70,8 +63,7 @@ export function EventCard({ event, priority, onOpenChat }: EventCardProps) {
                       e.stopPropagation();
                       router.push(`/gallery?eventId=${event.id}`);
                     }}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold tracking-[0.1em] text-white uppercase hover:bg-white/20 transition-all"
-                    aria-label={`Vedi foto per l'evento ${event.name}`}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold tracking-[0.1em] text-white uppercase hover:bg-white/20 transition-all active:scale-95"
                   >
                       <Images className="h-3 w-3" aria-hidden="true" /> Foto
                   </button>
@@ -83,8 +75,7 @@ export function EventCard({ event, priority, onOpenChat }: EventCardProps) {
                           e.stopPropagation();
                           onOpenChat?.(event);
                         }}
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold tracking-[0.1em] text-white uppercase hover:bg-white/20 transition-all"
-                        aria-label={`Apri chat per l'evento ${event.name}`}
+                        className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold tracking-[0.1em] text-white uppercase hover:bg-white/20 transition-all active:scale-95"
                       >
                           <MessageCircle className="h-3 w-3" aria-hidden="true" /> Chat
                       </button>
@@ -92,10 +83,9 @@ export function EventCard({ event, priority, onOpenChat }: EventCardProps) {
               </div>
           </div>
         </div>
-
-        {/* Hover Light Effect */}
-        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none bg-gradient-to-br from-primary/10 via-transparent to-transparent" aria-hidden="true" />
       </Card>
     </Link>
   );
-}
+});
+
+EventCard.displayName = "EventCard";
