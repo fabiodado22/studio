@@ -7,9 +7,9 @@ export type ChatMode = 'none' | 'table' | 'person' | 'anonymous';
 export type Event = {
   id: string;
   name: string;
-  date: string; // The date of the event, without time
-  startTime: string; // The start time, e.g., "21:00"
-  endTime: string;   // The end time, e.g., "03:00"
+  date: string;
+  startTime: string;
+  endTime: string;
   location: string;
   description: string;
   image: string;
@@ -36,10 +36,10 @@ export type Booking = {
   instagramUsername: string;
   phoneNumber: string;
   dateOfBirth: string;
-  eventDate: string; // The specific date of the event occurrence, e.g., "2024-07-28"
+  eventDate: string;
   numberOfGuests?: number;
   desiredTime?: string;
-  createdAt: any; // Firestore server timestamp
+  createdAt: any;
 };
 
 export type ChatMessage = {
