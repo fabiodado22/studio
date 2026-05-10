@@ -6,7 +6,7 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { EventCard } from "./event-card";
 import type { Event } from "@/lib/types";
 import { Skeleton } from '@/components/ui/skeleton';
-import { parse, parseISO, addWeeks, isPast, addDays, isBefore, startOfDay } from 'date-fns';
+import { parse, parseISO, addWeeks, isPast, addDays, isBefore, startOfDay, format } from 'date-fns';
 
 interface EventListProps {
   onBookNow: (event: Event) => void;
@@ -42,7 +42,6 @@ export function EventList({ onOpenChat }: EventListProps) {
         let eventDate = parseISO(event.date);
         
         if (event.recurrence === 'weekly') {
-          // Se l'evento è settimanale e quello originale è passato, calcoliamo la prossima occorrenza
           while (isPast(getEndDateTime(event, eventDate)) && eventDate < addWeeks(today, 52)) {
             eventDate = addWeeks(eventDate, 1);
           }
