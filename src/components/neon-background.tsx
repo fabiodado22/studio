@@ -3,26 +3,26 @@
 import React from 'react';
 
 /**
- * Componente che genera uno sfondo con punti luce dorati distanziati.
- * Crea un'atmosfera premium e profonda con bagliori saturi posizionati strategicamente.
+ * Componente che genera uno sfondo con piccoli punti luce dorati molto distanziati.
+ * Crea un'atmosfera premium con bagliori saturi posizionati strategicamente negli angoli.
  */
 export function NeonBackground() {
   return (
     <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none bg-black">
-      {/* Glow principale - In alto a destra, molto esterno */}
-      <div className="absolute -top-[15%] -right-[15%] w-[100vw] h-[100vw] bg-[#FFD700]/25 rounded-full blur-[150px] md:blur-[250px]" />
+      {/* Punto luce - Alto a Destra */}
+      <div className="absolute top-[5%] right-[5%] w-48 h-48 bg-[#FFD700]/40 rounded-full blur-[80px]" />
       
-      {/* Glow secondario - In basso a sinistra, molto esterno */}
-      <div className="absolute -bottom-[25%] -left-[15%] w-[90vw] h-[90vw] bg-[#FFD700]/20 rounded-full blur-[120px] md:blur-[220px]" />
+      {/* Punto luce - Basso a Sinistra */}
+      <div className="absolute bottom-[10%] left-[8%] w-56 h-56 bg-[#FFD700]/30 rounded-full blur-[100px]" />
 
-      {/* Punto luce di accento - In alto a sinistra */}
-      <div className="absolute top-[10%] left-[5%] w-64 h-64 bg-[#FFD700]/50 rounded-full blur-[100px]" />
+      {/* Punto luce di accento - Alto a Sinistra */}
+      <div className="absolute top-[15%] left-[5%] w-32 h-32 bg-[#FFD700]/50 rounded-full blur-[60px]" />
       
-      {/* Punto luce di accento - In basso a destra */}
-      <div className="absolute bottom-[10%] right-[5%] w-72 h-72 bg-[#FFD700]/40 rounded-full blur-[120px]" />
+      {/* Punto luce di accento - Basso a Destra */}
+      <div className="absolute bottom-[20%] right-[10%] w-40 h-40 bg-[#FFD700]/35 rounded-full blur-[90px]" />
 
-      {/* Punto luce di accento - Centro-laterale sinistro */}
-      <div className="absolute top-[50%] -left-[10%] w-48 h-48 bg-[#FFD700]/30 rounded-full blur-[80px]" />
+      {/* Punto luce - Laterale Sinistro centrale */}
+      <div className="absolute top-[50%] -left-[2%] w-36 h-36 bg-[#FFD700]/25 rounded-full blur-[70px]" />
       
       {/* Overlay di vignettatura per enfatizzare il contrasto e la profondità */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/95" />
