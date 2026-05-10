@@ -49,7 +49,6 @@ export type ChatMessage = {
     displayName: string;
     text: string;
     createdAt: any;
-    likes?: string[];
 };
 
 export type PrivateChat = {

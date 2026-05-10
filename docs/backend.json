@@ -219,13 +219,6 @@
           "type": "string",
           "format": "date-time",
           "description": "Timestamp when the message was sent."
-        },
-        "likes": {
-          "type": "array",
-          "description": "An array of user IDs who have liked the message.",
-          "items": {
-            "type": "string"
-          }
         }
       },
       "required": [

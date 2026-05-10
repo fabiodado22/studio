@@ -15,26 +15,26 @@ import { cn } from "@/lib/utils";
 
 interface EventChatProps {
   event: Event;
-  onOpenPrivateChat: (otherUser: { id: string; name: string }) => void;
   onClose: () => void;
 }
 
-const UserAvatar = ({ name, onClick }: { name: string; onClick?: () => void }) => {
+const UserAvatar = ({ name }: { name: string }) => {
     const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
     const getAvatarColor = (name: string) => {
         let hash = 0;
         for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
         return `hsl(${hash % 360}, 40%, 30%)`;
     }
-    const avatarContent = (
-        <Avatar className={cn("h-8 w-8 border border-white/10", onClick && "cursor-pointer hover:scale-105 transition-transform")}>
-            <AvatarFallback style={{ backgroundColor: getAvatarColor(name) }} className="text-[10px] font-black text-white/80">{getInitials(name)}</AvatarFallback>
-        </Avatar>
+    return (
+        <div className="shrink-0">
+            <Avatar className="h-8 w-8 border border-white/10">
+                <AvatarFallback style={{ backgroundColor: getAvatarColor(name) }} className="text-[10px] font-black text-white/80">{getInitials(name)}</AvatarFallback>
+            </Avatar>
+        </div>
     );
-    return onClick ? <button onClick={onClick} className="shrink-0">{avatarContent}</button> : <div className="shrink-0">{avatarContent}</div>;
 };
 
-export function EventChat({ event, onOpenPrivateChat, onClose }: EventChatProps) {
+export function EventChat({ event, onClose }: EventChatProps) {
   const { user, isUserLoading } = useUser();
   const { firestore, auth } = useFirebase();
   const [displayName, setDisplayName] = useState<string | null>(null);
@@ -138,7 +138,7 @@ export function EventChat({ event, onOpenPrivateChat, onClose }: EventChatProps)
                 const isMe = msg.userId === user.uid;
                 return (
                     <div key={msg.id} className={cn("flex items-end gap-3", isMe ? "flex-row-reverse" : "flex-row")}>
-                        {!isMe && <UserAvatar name={msg.displayName} onClick={() => onOpenPrivateChat({ id: msg.userId, name: msg.displayName })} />}
+                        {!isMe && <UserAvatar name={msg.displayName} />}
                         <div className={cn("p-4 rounded-3xl max-w-[80%] backdrop-blur-md border", isMe ? "bg-white/10 border-white/20 rounded-br-none text-white" : "bg-white/5 border-white/5 rounded-bl-none text-white/90")}>
                             {!isMe && <p className="text-[9px] font-black tracking-widest text-primary uppercase mb-1">{msg.displayName}</p>}
                             <p className="text-sm font-medium leading-relaxed break-words">{msg.text}</p>

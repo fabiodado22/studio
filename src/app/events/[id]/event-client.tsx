@@ -11,7 +11,6 @@ import { doc } from 'firebase/firestore';
 import { Event } from '@/lib/types';
 import { BookingForm } from '@/components/booking-form';
 import { EventChat } from '@/components/event-chat';
-import { PrivateChatView } from '@/components/private-chat';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Calendar, MapPin, Clock, LoaderCircle, MessageSquare, Images, Info } from 'lucide-react';
@@ -28,7 +27,6 @@ export default function EventClientPage({ params }: EventClientPageProps) {
   const firestore = useFirestore();
   
   const [isChatOpen, setIsChatOpen] = useState(false);
-  const [selectedPrivateChat, setSelectedPrivateChat] = useState<{ otherUser: { id: string; name: string }, eventId: string, eventImage: string } | null>(null);
 
   const eventRef = useMemoFirebase(() => {
     if (!firestore || !id) return null;
@@ -57,11 +55,6 @@ export default function EventClientPage({ params }: EventClientPageProps) {
   }
 
   const displayDate = format(parseISO(event.date), "EEEE d MMMM yyyy", { locale: it }).toUpperCase();
-
-  const handleOpenPrivateChat = (otherUser: { id: string; name: string }) => {
-    setSelectedPrivateChat({ otherUser, eventId: id, eventImage: event.image });
-    setIsChatOpen(false);
-  };
 
   return (
     <div className="flex flex-col min-h-screen bg-transparent relative overflow-x-hidden">
@@ -184,29 +177,9 @@ export default function EventClientPage({ params }: EventClientPageProps) {
           </div>
           <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">
             <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
-              <EventChat event={{ ...event, id } as Event} onOpenPrivateChat={handleOpenPrivateChat} onClose={() => setIsChatOpen(false)} />
+              <EventChat event={{ ...event, id } as Event} onClose={() => setIsChatOpen(false)} />
             </Suspense>
           </div>
-        </DialogContent>
-      </Dialog>
-      
-      <Dialog open={!!selectedPrivateChat} onOpenChange={(open) => !open && setSelectedPrivateChat(null)}>
-        <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden [&>button]:hidden">
-          <DialogTitle className="sr-only">Chat privata</DialogTitle>
-          <DialogDescription className="sr-only">Conversazione privata tra utenti.</DialogDescription>
-          {selectedPrivateChat && (
-            <>
-              <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
-                <Image src={selectedPrivateChat.eventImage} alt="" fill className="object-cover opacity-30 blur-md scale-110" priority />
-                <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
-              </div>
-              <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">
-                <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
-                  <PrivateChatView eventId={selectedPrivateChat.eventId} otherUser={selectedPrivateChat.otherUser} onClose={() => setSelectedPrivateChat(null)} />
-                </Suspense>
-              </div>
-            </>
-          )}
         </DialogContent>
       </Dialog>
     </div>
