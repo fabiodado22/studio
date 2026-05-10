@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -72,16 +71,15 @@ export default function HomeClient() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-transparent">
+    <div className="relative min-h-[100dvh] overflow-x-hidden bg-black text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Header />
-      <main className="flex-1 flex flex-col">
+      <main className="min-h-[100dvh]">
         <Hero />
-        {/* Usiamo un margine negativo per eliminare la linea di sub-pixel */}
-        <div className="w-full -mt-px relative z-10">
+        <div className="w-full relative z-10">
           <div className="container mx-auto px-4 md:px-6">
               <EventList 
                 onBookNow={() => {}} 
