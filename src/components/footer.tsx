@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -54,7 +55,7 @@ export function Footer() {
       <div className="container mx-auto flex flex-col items-center justify-center gap-10 px-4">
         <div className="flex flex-col items-center space-y-3 text-center">
           <h3 className="text-2xl font-black uppercase tracking-tighter">NEWSLETTER</h3>
-          <p className="text-[10px] font-bold tracking-[0.4em] text-white/40 uppercase">Resta aggiornato sui prossimi party</p>
+          <p className="text-[10px] font-bold tracking-[0.4em] text-white/40 uppercase">Resta aggiornato sui prossimi eventi</p>
         </div>
         
         <div className="flex w-full max-w-sm flex-col">

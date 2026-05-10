@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useMemo } from 'react';
@@ -100,7 +101,7 @@ export function EventList({ onOpenChat }: EventListProps) {
           </div>
         ) : (
           <div className="text-center text-white/30 py-32 glass-card rounded-[2.5rem] bg-transparent border-dashed">
-            <p className="text-sm font-bold tracking-[0.4em] uppercase">Resta sintonizzato per i prossimi party</p>
+            <p className="text-sm font-bold tracking-[0.4em] uppercase">Resta sintonizzato per i prossimi eventi</p>
           </div>
         )}
       </section>
