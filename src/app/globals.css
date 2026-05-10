@@ -33,12 +33,7 @@
     @apply border-border;
   }
   body {
-    @apply text-foreground antialiased selection:bg-primary/30;
-    background-image: url('/image.png');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
+    @apply text-foreground antialiased selection:bg-primary/30 bg-black;
   }
 }
 

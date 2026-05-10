@@ -5,6 +5,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 import GoogleAnalytics from '@/components/analytics';
+import { NeonBackground } from '@/components/neon-background';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -94,11 +95,14 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
       </head>
-      <body className="font-body antialiased">
+      <body className="font-body antialiased relative">
         <GoogleAnalytics GA_MEASUREMENT_ID="G-CCFJL0K527" />
-        <FirebaseClientProvider>
-          {children}
-        </FirebaseClientProvider>
+        <NeonBackground />
+        <div className="relative z-10">
+          <FirebaseClientProvider>
+            {children}
+          </FirebaseClientProvider>
+        </div>
         <Toaster />
       </body>
     </html>
