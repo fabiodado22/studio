@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -8,16 +9,16 @@ export function NeonBackground() {
       id: 1,
       top: '10%',
       left: '85%',
-      size: '350px',
-      blur: '90px',
+      size: '150px',
+      blur: '50px',
       opacity: '0.6',
     },
     {
       id: 2,
       top: '85%',
       left: '15%',
-      size: '450px',
-      blur: '110px',
+      size: '180px',
+      blur: '60px',
       opacity: '0.6',
     },
   ];
