@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -45,21 +44,20 @@ export default function ContactsClient() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-transparent">
+    <div className="relative min-h-[100dvh] flex flex-col bg-transparent overflow-x-hidden">
       <Header>
         <Link href="/" className="text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
            <ArrowLeft className="h-4 w-4" /> Home
         </Link>
       </Header>
 
-      <main className="flex-1 pt-32 pb-20 px-4 md:px-6">
+      <main className="flex-1 pt-32 pb-20 px-4 md:px-6 relative z-10">
         <div className="container mx-auto max-w-4xl">
           <h1 className="text-7xl md:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-none text-center mb-16">
             CONTATTI
           </h1>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            {/* Contact Info Desktop */}
             <div className="hidden lg:block space-y-8">
               <h2 className="text-4xl font-black font-headline text-white tracking-widest uppercase">PARLIAMO DEL TUO EVENTO</h2>
               <p className="text-white/60 text-lg leading-relaxed max-w-md">
@@ -73,7 +71,6 @@ export default function ContactsClient() {
               </div>
             </div>
 
-            {/* Form Card */}
             <div className="glass-card rounded-[3rem] p-8 md:p-12 border-white/5 shadow-2xl">
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -154,12 +151,6 @@ export default function ContactsClient() {
                 </form>
               </Form>
             </div>
-          </div>
-
-          <div className="text-center mt-12 lg:hidden">
-            <p className="text-sm md:text-base text-white/80 font-medium">
-              Seguici su Instagram: <Link href="https://www.instagram.com/faneventi/" className="underline underline-offset-4 hover:text-white transition-colors">@faneventi</Link>
-            </p>
           </div>
         </div>
       </main>

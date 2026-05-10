@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
@@ -91,14 +90,14 @@ function GalleryContent() {
   }, [lightboxIndex, photos]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-transparent">
+    <div className="relative min-h-[100dvh] flex flex-col bg-transparent overflow-x-hidden">
       <Header>
         <Link href="/" className="text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
            <ArrowLeft className="h-4 w-4" /> Home
         </Link>
       </Header>
 
-      <main className="flex-1 pt-32 pb-20 px-4 md:px-6">
+      <main className="flex-1 pt-32 pb-20 px-4 md:px-6 relative z-10">
         <div className="container mx-auto max-w-7xl">
           <h1 className="text-7xl md:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-none text-center mb-12">
             FOTO
@@ -201,7 +200,6 @@ function GalleryContent() {
           
           {lightboxIndex !== null && photos && (
             <div className="relative w-full h-full flex items-center justify-center p-4">
-              {/* Barra Superiore Lightbox */}
               <div className="absolute top-6 left-0 w-full px-6 md:px-12 flex items-center justify-between z-[60]">
                 <div className="flex flex-col gap-0.5 px-4 py-2 rounded-2xl bg-black/30 backdrop-blur-md border border-white/10">
                   <div className="text-white text-[10px] md:text-xs font-black tracking-[0.2em] uppercase leading-tight">
@@ -233,7 +231,6 @@ function GalleryContent() {
                 </div>
               </div>
 
-              {/* Immagine */}
               <div className="relative w-full h-full flex items-center justify-center">
                 <div className="relative w-full h-[80vh] md:h-[90vh]">
                   <Image 
@@ -247,7 +244,6 @@ function GalleryContent() {
                 </div>
               </div>
 
-              {/* Navigazione */}
               {lightboxIndex > 0 && (
                 <Button 
                   variant="ghost" 
