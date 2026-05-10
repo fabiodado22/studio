@@ -34,7 +34,6 @@
   html, body {
     @apply bg-transparent text-foreground antialiased selection:bg-primary/30;
     min-height: 100dvh;
-    overflow-x: hidden;
   }
 }
 
