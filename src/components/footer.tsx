@@ -56,7 +56,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="py-12 mt-auto">
+    <footer className="py-20 bg-transparent border-none">
       <div className="container mx-auto flex flex-col items-center justify-center gap-10 px-4">
         <div className="flex flex-col items-center space-y-3 text-center">
           <h3 className="text-2xl font-black uppercase tracking-tighter">Newsletter</h3>

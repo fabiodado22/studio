@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -12,8 +11,8 @@ export function Hero() {
   };
 
   return (
-    <section className="relative h-screen w-full flex flex-col overflow-hidden bg-transparent">
-      {/* Contenitore Centrale: Titolo e Sottotitolo perfettamente centrati verticalmente nel VH 100 */}
+    <section className="relative h-[100dvh] w-full flex flex-col overflow-hidden bg-transparent border-none">
+      {/* Contenitore Centrale */}
       <div className="absolute inset-0 flex flex-col items-start justify-center px-6 md:px-16 lg:px-24 z-10 w-full container mx-auto pointer-events-none">
         <div className="pointer-events-auto">
             <h1 className="text-7xl md:text-8xl lg:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-[0.8] mb-6">
@@ -25,7 +24,7 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Contenitore Inferiore: Pulsanti d'azione posizionati in basso */}
+      {/* Contenitore Inferiore */}
       <div className="mt-auto w-full max-w-2xl mx-auto px-6 pb-12 md:pb-16 z-20">
         <div className="space-y-4">
           <button 
@@ -53,10 +52,9 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Elementi di sfondo visivi per profondità */}
+      {/* Elementi di sfondo visivi */}
       <div className="absolute inset-0 pointer-events-none opacity-30" aria-hidden="true">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[160px]" />
-          <div className="absolute -bottom-20 -left-20 w-96 h-96 bg-primary/5 rounded-full blur-[120px]" />
       </div>
     </section>
   );

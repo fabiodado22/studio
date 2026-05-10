@@ -20,21 +20,19 @@
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 0%;
+    --border: 0 0% 10%;
     --input: 0 0% 15.9%;
     --ring: 45 100% 55%;
     --radius: 1.25rem;
   }
 
-  /* Reset totale e aggressivo per eliminare ogni riga fantasma tra le sezioni */
-  *, ::before, ::after {
-    border-width: 0 !important;
-    border-style: solid !important;
-    border-color: transparent !important;
+  /* Reset globale per eliminare linee fantasma tra sezioni */
+  * {
+    border-color: transparent;
   }
 
   html, body {
-    @apply bg-transparent text-foreground antialiased selection:bg-primary/30;
+    @apply bg-black text-foreground antialiased selection:bg-primary/30;
     min-height: 100dvh;
     scroll-behavior: smooth;
     overflow-x: hidden;
