@@ -8,17 +8,17 @@ export function NeonBackground() {
       id: 1,
       top: '10%',
       left: '85%',
-      size: '300px',
-      blur: '80px',
+      size: '350px',
+      blur: '90px',
       opacity: 0.8,
     },
     {
       id: 2,
-      top: '80%',
+      top: '85%',
       left: '15%',
-      size: '400px',
-      blur: '100px',
-      opacity: 0.9,
+      size: '450px',
+      blur: '110px',
+      opacity: 0.8,
     },
   ];
 
@@ -27,7 +27,7 @@ export function NeonBackground() {
       {glows.map((glow) => (
         <div
           key={glow.id}
-          className="absolute rounded-full bg-[#FFD700]"
+          className="absolute rounded-full bg-primary"
           style={{
             top: glow.top,
             left: glow.left,
@@ -40,8 +40,8 @@ export function NeonBackground() {
         />
       ))}
       
-      {/* Overlay di profondità */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/80" />
+      {/* Overlay di profondità per un blending morbido */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/60" />
     </div>
   );
 }
