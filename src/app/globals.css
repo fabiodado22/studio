@@ -26,22 +26,25 @@
     --radius: 1.25rem;
   }
 
-  * {
-    @apply border-none;
+  /* Reset totale e aggressivo per eliminare ogni riga fantasma tra le sezioni */
+  *, ::before, ::after {
+    border-width: 0 !important;
+    border-style: solid !important;
+    border-color: transparent !important;
   }
-}
 
-@layer base {
   html, body {
     @apply bg-transparent text-foreground antialiased selection:bg-primary/30;
     min-height: 100dvh;
     scroll-behavior: smooth;
+    overflow-x: hidden;
   }
 }
 
 @layer utilities {
   .glass-card {
-    @apply bg-white/[0.03] backdrop-blur-2xl border border-white/5 shadow-[0_8px_32px_0_rgba(0,0,0,0.8)];
+    @apply bg-white/[0.03] backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.8)];
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
   }
 
   .no-scrollbar::-webkit-scrollbar {
