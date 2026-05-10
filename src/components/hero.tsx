@@ -52,11 +52,6 @@ export function Hero() {
           </div>
         </div>
       </div>
-
-      {/* Elementi di sfondo visivi */}
-      <div className="absolute inset-0 pointer-events-none opacity-30" aria-hidden="true">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[160px]" />
-      </div>
     </section>
   );
 }

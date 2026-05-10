@@ -7,19 +7,27 @@ export function NeonBackground() {
   const glows = [
     {
       id: 1,
-      top: '10%',
-      left: '85%',
-      size: '220px',
-      blur: '80px',
-      opacity: '0.6',
+      top: '20%',
+      left: '80%',
+      size: '350px',
+      blur: '120px',
+      opacity: '0.4',
     },
     {
       id: 2,
-      top: '85%',
-      left: '15%',
-      size: '280px',
+      top: '60%',
+      left: '20%',
+      size: '400px',
+      blur: '150px',
+      opacity: '0.4',
+    },
+    {
+      id: 3,
+      top: '90%',
+      left: '70%',
+      size: '300px',
       blur: '100px',
-      opacity: '0.6',
+      opacity: '0.3',
     },
   ];
 
@@ -40,7 +48,8 @@ export function NeonBackground() {
           }}
         />
       ))}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/60" />
+      {/* Gradiente molto leggero per non scurire troppo il fondo */}
+      <div className="absolute inset-0 bg-black/10" />
     </div>
   );
 }
