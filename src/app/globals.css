@@ -36,11 +36,6 @@
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
-
-  /* Reset per eliminare linee fantasma tra sezioni */
-  section {
-    border: none !important;
-  }
 }
 
 @layer utilities {
