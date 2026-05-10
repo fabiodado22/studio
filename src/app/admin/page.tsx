@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Event } from '@/lib/types';
-import { LoaderCircle, Trash2, Eraser, Trophy, Images, Calendar, MapPin, Plus, LogOut } from 'lucide-react';
+import { LoaderCircle, Trash2, Eraser, Images, Calendar, MapPin, Plus, LogOut } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
@@ -27,11 +27,6 @@ const EventForm = dynamic(() => import('@/components/admin/event-form').then(mod
 });
 
 const BookingsModal = dynamic(() => import('@/components/admin/bookings-modal').then(mod => mod.BookingsModal), {
-  loading: () => <div className="flex justify-center p-8"><LoaderCircle className="animate-spin text-primary" /></div>,
-  ssr: false
-});
-
-const ChatLeaderboardModal = dynamic(() => import('@/components/admin/leaderboard-modal').then(mod => mod.ChatLeaderboardModal), {
   loading: () => <div className="flex justify-center p-8"><LoaderCircle className="animate-spin text-primary" /></div>,
   ssr: false
 });
@@ -52,7 +47,6 @@ export default function AdminPage() {
   const [isFormOpen, setFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | undefined>(undefined);
   const [viewingBookingsEvent, setViewingBookingsEvent] = useState<Event | undefined>(undefined);
-  const [viewingLeaderboardEvent, setViewingLeaderboardEvent] = useState<Event | undefined>(undefined);
   const [viewingAlbumEvent, setViewingAlbumEvent] = useState<Event | undefined>(undefined);
   const [isMapsScriptLoaded, setMapsScriptLoaded] = useState(false);
 
@@ -167,7 +161,6 @@ export default function AdminPage() {
         onLoad={() => setMapsScriptLoaded(true)}
       />
       <div className="flex min-h-screen flex-col bg-transparent text-white pb-20">
-        {/* Header Admin */}
         <header className="sticky top-0 z-40 w-full bg-zinc-950/80 border-b border-white/5 backdrop-blur-md">
           <div className="container mx-auto h-20 px-4 md:px-6 flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -192,7 +185,6 @@ export default function AdminPage() {
             </div>
             ) : (
             <div className="space-y-10">
-                {/* Pulsante Aggiungi Evento */}
                 <div className="pb-4 flex justify-center lg:justify-start">
                     <Button 
                         onClick={() => { setEditingEvent(undefined); setFormOpen(true); }} 
@@ -222,8 +214,7 @@ export default function AdminPage() {
                     </CardContent>
                     
                     <CardFooter className="flex flex-col gap-5 pt-4 pb-8 px-6">
-                      {/* Grid Pulsanti Gestione */}
-                      <div className="grid grid-cols-2 gap-2.5 w-full">
+                      <div className="grid grid-cols-1 gap-2.5 w-full">
                           <Button 
                             variant="outline" 
                             size="sm" 
@@ -250,19 +241,8 @@ export default function AdminPage() {
                           >
                               Modifica
                           </Button>
-                           <Button 
-                            variant="outline" 
-                            size="sm" 
-                            onClick={() => setViewingLeaderboardEvent(event as Event)} 
-                            disabled={!event.chatMode || event.chatMode === 'none'}
-                            className="h-12 rounded-full border-white/10 bg-white/5 text-[9px] font-black uppercase tracking-[0.15em] hover:bg-white/10 backdrop-blur-xl"
-                          >
-                              <Trophy className="mr-2 h-3.5 w-3.5" />
-                              Classifica
-                          </Button>
                       </div>
 
-                      {/* Azioni di Manutenzione */}
                       <div className="w-full flex flex-col gap-2 mt-1">
                           <div className="grid grid-cols-2 gap-2">
                             <AlertDialog>
@@ -327,7 +307,6 @@ export default function AdminPage() {
           </TooltipProvider>
         </main>
         
-        {/* Modali Admin */}
         <Dialog open={isFormOpen} onOpenChange={setFormOpen}>
           <DialogContent className="h-full bg-zinc-950 border-none max-w-4xl mx-auto">
             <DialogHeader className="pt-6 px-4">
@@ -351,13 +330,6 @@ export default function AdminPage() {
             />
         )}
         
-        {viewingLeaderboardEvent && (
-            <ChatLeaderboardModal
-                event={viewingLeaderboardEvent}
-                onClose={() => setViewingLeaderboardEvent(undefined)}
-            />
-        )}
-
         {viewingAlbumEvent && (
             <AlbumManagementModal
                 event={viewingAlbumEvent}
