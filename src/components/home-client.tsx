@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, Suspense } from "react";
@@ -71,7 +72,7 @@ export default function HomeClient() {
   };
 
   return (
-    <div className="relative min-h-[100dvh] overflow-x-hidden bg-black text-white">
+    <div className="relative min-h-[100dvh] overflow-x-hidden bg-transparent text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
