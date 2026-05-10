@@ -20,10 +20,14 @@
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 15.9%;
+    --border: 0 0% 0%;
     --input: 0 0% 15.9%;
     --ring: 45 100% 55%;
     --radius: 1.25rem;
+  }
+
+  * {
+    @apply border-none;
   }
 }
 
