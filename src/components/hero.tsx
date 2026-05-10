@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -11,7 +12,7 @@ export function Hero() {
   };
 
   return (
-    <section className="relative h-[100dvh] w-full flex flex-col overflow-hidden bg-transparent border-none">
+    <section className="relative h-[100dvh] w-full flex flex-col overflow-hidden bg-transparent border-0 m-0 p-0">
       {/* Contenitore Centrale */}
       <div className="absolute inset-0 flex flex-col items-start justify-center px-6 md:px-16 lg:px-24 z-10 w-full container mx-auto pointer-events-none">
         <div className="pointer-events-auto">

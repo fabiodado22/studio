@@ -78,13 +78,16 @@ export default function HomeClient() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 flex flex-col">
         <Hero />
-        <div className="container mx-auto px-4 md:px-6">
-            <EventList 
-              onBookNow={() => {}} 
-              onOpenChat={(event) => setSelectedChatEvent(event)} 
-            />
+        {/* Usiamo un margine negativo per eliminare la linea di sub-pixel */}
+        <div className="w-full -mt-px relative z-10">
+          <div className="container mx-auto px-4 md:px-6">
+              <EventList 
+                onBookNow={() => {}} 
+                onOpenChat={(event) => setSelectedChatEvent(event)} 
+              />
+          </div>
         </div>
       </main>
       <Footer />

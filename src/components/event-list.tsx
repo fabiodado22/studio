@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useMemo } from 'react';
@@ -70,7 +71,7 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
 
   if (isLoading) {
     return (
-      <section id="events" className="w-full pt-10 pb-20">
+      <section id="events" className="w-full pt-10 pb-20 border-0">
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {[1,2,3].map(i => <Skeleton key={i} className="aspect-[9/16] w-full rounded-3xl bg-white/5" />)}
         </div>
@@ -79,8 +80,8 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
   }
 
   return (
-    <div className="space-y-24 pb-20">
-      <section id="events" className="w-full pt-10">
+    <div className="space-y-24 pb-20 border-0">
+      <section id="events" className="w-full pt-10 border-0">
         <div className="flex flex-col items-start mb-16">
             <h2 className="text-5xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase leading-none">
               PROSSIMI EVENTI
@@ -99,14 +100,14 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
             ))}
           </div>
         ) : (
-          <div className="text-center text-white/40 py-32 glass-card rounded-[2.5rem]">
+          <div className="text-center text-white/40 py-32 glass-card rounded-[2.5rem] border-0">
             <p className="text-lg tracking-widest uppercase">Nessun evento in programma</p>
           </div>
         )}
       </section>
 
       {pastEvents.length > 0 && (
-        <section className="w-full opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-700">
+        <section className="w-full opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-700 border-0">
           <div className="flex flex-col items-start mb-16">
               <h2 className="text-4xl md:text-5xl font-black font-headline text-white/40 tracking-tighter uppercase leading-none">
                 EVENTI CONCLUSI
@@ -115,7 +116,7 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
           
           <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-3 xl:gap-16">
             {pastEvents.map((event) => (
-              <div key={`${event.id}-${event.date}`} className="relative">
+              <div key={`${event.id}-${event.date}`} className="relative border-0">
                 <div className="absolute top-8 left-8 z-20 bg-black/80 text-white text-[10px] font-black uppercase tracking-[0.2em] px-4 py-2 rounded-full border border-white/10 backdrop-blur-md">
                    CONCLUSO
                 </div>
