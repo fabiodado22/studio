@@ -85,7 +85,6 @@ export function EventList({ onOpenChat }: EventListProps) {
             <h2 className="text-5xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase leading-none">
               PROSSIMI EVENTI
             </h2>
-            <div className="h-1 w-20 bg-primary mt-4 rounded-full" />
         </div>
         
         {upcomingEvents.length > 0 ? (
