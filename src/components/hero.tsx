@@ -12,8 +12,8 @@ export function Hero() {
   };
 
   return (
-    <section className="relative h-[90vh] w-full flex flex-col overflow-hidden bg-transparent">
-      {/* Contenitore Centrale: Titolo e Sottotitolo perfettamente centrati verticalmente nel VH 90 */}
+    <section className="relative h-screen w-full flex flex-col overflow-hidden bg-transparent">
+      {/* Contenitore Centrale: Titolo e Sottotitolo perfettamente centrati verticalmente nel VH 100 */}
       <div className="absolute inset-0 flex flex-col items-start justify-center px-6 md:px-16 lg:px-24 z-10 w-full container mx-auto pointer-events-none">
         <div className="pointer-events-auto">
             <h1 className="text-7xl md:text-8xl lg:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-[0.8] mb-6">
