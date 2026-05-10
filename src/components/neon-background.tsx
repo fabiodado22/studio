@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -9,26 +10,32 @@ interface Glow {
   size: string;
   blur: string;
   opacity: number;
+  floatSpeed: string;
+  pulseSpeed: string;
 }
 
 /**
- * Componente che genera uno sfondo con bagliori dorati posizionati casualmente.
- * Utilizza useEffect per evitare errori di hydration tra server e client.
+ * Componente che genera uno sfondo con bagliori dorati pulsanti e in movimento.
+ * L'animazione è fluida e i bagliori non si spengono mai del tutto.
  */
 export function NeonBackground() {
   const [glows, setGlows] = useState<Glow[]>([]);
 
   useEffect(() => {
-    // Generiamo 8 bagliori con parametri casuali
-    const generatedGlows: Glow[] = Array.from({ length: 8 }).map((_, i) => {
-      const size = Math.floor(Math.random() * 250) + 100; // Tra 100px e 350px
+    // Generiamo 10 bagliori con parametri casuali per posizione e velocità
+    const generatedGlows: Glow[] = Array.from({ length: 10 }).map((_, i) => {
+      const size = Math.floor(Math.random() * 150) + 80; // Tra 80px e 230px
+      const blurValue = Math.floor(Math.random() * 40) + 60; // Tra 60px e 100px
+      
       return {
         id: i,
         top: `${Math.random() * 100}%`,
         left: `${Math.random() * 100}%`,
         size: `${size}px`,
-        blur: `${Math.floor(Math.random() * 50) + 50}px`, // Tra 50px e 100px di sfocatura
-        opacity: (Math.random() * 0.3) + 0.1, // Intensità variabile tra 0.1 e 0.4
+        blur: `${blurValue}px`,
+        opacity: (Math.random() * 0.2) + 0.15, // Opacità base tra 0.15 e 0.35
+        floatSpeed: `${Math.floor(Math.random() * 15) + 15}s`, // Tra 15s e 30s
+        pulseSpeed: `${Math.floor(Math.random() * 5) + 5}s`,   // Tra 5s e 10s
       };
     });
     setGlows(generatedGlows);
@@ -39,24 +46,29 @@ export function NeonBackground() {
       {glows.map((glow) => (
         <div
           key={glow.id}
-          className="absolute rounded-full bg-[#FFD700]"
+          className="absolute rounded-full bg-[#FFD700] animate-neon-glow"
           style={{
             top: glow.top,
             left: glow.left,
             width: glow.size,
             height: glow.size,
-            filter: `blur(${glow.blur})`,
             opacity: glow.opacity,
-            transform: 'translate(-50%, -50%)', // Centra il bagliore sulla coordinata
+            // Passiamo le variabili CSS per l'animazione personalizzata
+            // @ts-ignore
+            '--float-speed': glow.floatSpeed,
+            '--pulse-speed': glow.pulseSpeed,
+            '--blur-radius': glow.blur,
+            filter: `blur(${glow.blur})`,
+            transform: 'translate(-50%, -50%)',
           }}
         />
       ))}
       
       {/* Overlay di vignettatura per profondità */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/90" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/80" />
       
-      {/* Grana leggera per texture */}
-      <div className="absolute inset-0 opacity-[0.02] bg-[url('https://www.transparenttextures.com/patterns/asfalt-dark.png')]" />
+      {/* Grana leggera per texture cinematografica */}
+      <div className="absolute inset-0 opacity-[0.03] bg-[url('https://www.transparenttextures.com/patterns/asfalt-dark.png')]" />
     </div>
   );
 }
