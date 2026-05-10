@@ -75,14 +75,18 @@ export const metadata: Metadata = {
   verification: {
     google: 'G-CCFJL0K527',
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'FAN EVENTI',
+  },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  interactiveWidget: 'resizes-content',
-  themeColor: '#000000',
   viewportFit: 'cover',
+  themeColor: '#000000',
 };
 
 export default function RootLayout({
@@ -94,8 +98,6 @@ export default function RootLayout({
     <html lang="it" className={`${inter.variable} ${spaceGrotesk.variable} dark`} style={{ colorScheme: 'dark' }} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       </head>
       <body className="font-body antialiased relative bg-black">
         <GoogleAnalytics GA_MEASUREMENT_ID="G-CCFJL0K527" />

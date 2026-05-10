@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -78,9 +77,9 @@ export default function HomeClient() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Header />
-      <main className="min-h-[100dvh]">
+      <main className="min-h-[100dvh] flex flex-col">
         <Hero />
-        <div className="w-full relative z-10">
+        <div className="w-full relative z-10 -mt-px">
           <div className="container mx-auto px-4 md:px-6">
               <EventList 
                 onBookNow={() => {}} 

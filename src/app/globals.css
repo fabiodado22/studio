@@ -37,9 +37,9 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Reset globale per eliminare linee fantasma tra sezioni */
-  * {
-    border-color: transparent;
+  /* Reset per eliminare linee fantasma tra sezioni */
+  section {
+    border: none !important;
   }
 }
 
