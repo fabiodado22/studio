@@ -1,4 +1,3 @@
-
 import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
@@ -83,6 +82,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   interactiveWidget: 'resizes-content',
   themeColor: '#000000',
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
@@ -94,11 +94,13 @@ export default function RootLayout({
     <html lang="it" className={`${inter.variable} ${spaceGrotesk.variable} dark`} style={{ colorScheme: 'dark' }} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       </head>
-      <body className="font-body antialiased relative">
+      <body className="font-body antialiased relative bg-black">
         <GoogleAnalytics GA_MEASUREMENT_ID="G-CCFJL0K527" />
         <NeonBackground />
-        <div className="relative z-10">
+        <div className="relative z-[1]">
           <FirebaseClientProvider>
             {children}
           </FirebaseClientProvider>

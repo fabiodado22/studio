@@ -1,29 +1,28 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
+    --background: 0 0% 0%;
     --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
+    --card: 0 0% 3.9%;
     --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
+    --popover: 0 0% 3.9%;
     --popover-foreground: 0 0% 98%;
-    --primary: 47 86% 70%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
+    --primary: 45 100% 55%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 15.9%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 47 86% 70%;
+    --muted: 0 0% 15.9%;
+    --muted-foreground: 0 0% 64.9%;
+    --accent: 45 100% 55%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    --border: 0 0% 15.9%;
+    --input: 0 0% 15.9%;
+    --ring: 0 0% 83.9%;
     --radius: 1.25rem;
   }
 }
@@ -32,8 +31,9 @@
   * {
     @apply border-border;
   }
-  body {
-    @apply text-foreground antialiased selection:bg-primary/30 bg-transparent;
+  html, body {
+    @apply bg-transparent text-foreground antialiased selection:bg-primary/30;
+    min-height: 100dvh;
   }
 }
 
@@ -53,21 +53,4 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-}
-
-@keyframes neon-float {
-  0% { transform: translate(-50%, -50%) translate(0px, 0px); }
-  33% { transform: translate(-50%, -50%) translate(20px, -30px); }
-  66% { transform: translate(-50%, -50%) translate(-30px, 20px); }
-  100% { transform: translate(-50%, -50%) translate(0px, 0px); }
-}
-
-@keyframes neon-pulse {
-  0%, 100% { opacity: 0.6; filter: blur(var(--blur-radius)); }
-  50% { opacity: 1; filter: blur(calc(var(--blur-radius) * 0.8)); }
-}
-
-.animate-neon-glow {
-  animation: neon-float var(--float-speed) ease-in-out infinite,
-             neon-pulse var(--pulse-speed) ease-in-out infinite;
 }
