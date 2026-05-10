@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
@@ -150,7 +149,7 @@ export default function AdminPage() {
   }, [events]);
 
   if (isUserLoading || !user) {
-    return <div className="flex h-screen w-full items-center justify-center"><LoaderCircle className="animate-spin text-primary" size={48} /></div>;
+    return <div className="flex h-[100dvh] w-full items-center justify-center bg-transparent"><LoaderCircle className="animate-spin text-primary" size={48} /></div>;
   }
 
   return (
@@ -160,7 +159,7 @@ export default function AdminPage() {
         strategy="lazyOnload"
         onLoad={() => setMapsScriptLoaded(true)}
       />
-      <div className="flex min-h-screen flex-col bg-transparent text-white pb-20">
+      <div className="flex min-h-[100dvh] flex-col bg-transparent text-white pb-20 overflow-x-hidden">
         <header className="sticky top-0 z-40 w-full bg-zinc-950/80 border-b border-white/5 backdrop-blur-md">
           <div className="container mx-auto h-20 px-4 md:px-6 flex items-center justify-between">
             <div className="flex items-center gap-4">

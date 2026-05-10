@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -8,9 +7,8 @@ import { useAuth } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import Link from 'next/link';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -38,8 +36,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-transparent">
-      <Card className="w-full max-w-sm glass-card border-white/5 rounded-[2rem]">
+    <div className="flex items-center justify-center min-h-[100dvh] bg-transparent overflow-x-hidden">
+      <Card className="w-full max-w-sm glass-card border-white/5 rounded-[2rem] bg-zinc-900/40">
         <CardHeader>
           <CardTitle className="text-xl font-black uppercase tracking-tighter">Admin Login</CardTitle>
           <CardDescription className="text-xs font-bold uppercase tracking-widest text-white/40">Accedi per gestire gli eventi.</CardDescription>
