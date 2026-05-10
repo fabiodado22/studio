@@ -22,7 +22,7 @@
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 15.9%;
     --input: 0 0% 15.9%;
-    --ring: 0 0% 83.9%;
+    --ring: 45 100% 55%;
     --radius: 1.25rem;
   }
 }
@@ -34,6 +34,7 @@
   html, body {
     @apply bg-transparent text-foreground antialiased selection:bg-primary/30;
     min-height: 100dvh;
+    overflow-x: hidden;
   }
 }
 
@@ -42,30 +43,11 @@
     @apply bg-white/[0.03] backdrop-blur-2xl border border-white/5 shadow-[0_8px_32px_0_rgba(0,0,0,0.8)];
   }
 
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-white to-primary;
-  }
-
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
-  }
-
-  .animate-pulse-slow {
-    animation: pulse-slow 8s ease-in-out infinite;
-  }
-}
-
-@keyframes pulse-slow {
-  0%, 100% { 
-    opacity: 0.5; 
-    transform: translate(-50%, -50%) scale(1); 
-  }
-  50% { 
-    opacity: 0.8; 
-    transform: translate(-50%, -50%) scale(1.1); 
   }
 }

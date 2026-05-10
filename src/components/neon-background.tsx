@@ -10,6 +10,7 @@ export function NeonBackground() {
       left: '85%',
       size: '350px',
       blur: '90px',
+      opacity: '0.8',
     },
     {
       id: 2,
@@ -17,6 +18,7 @@ export function NeonBackground() {
       left: '15%',
       size: '450px',
       blur: '110px',
+      opacity: '0.8',
     },
   ];
 
@@ -32,12 +34,11 @@ export function NeonBackground() {
             width: glow.size,
             height: glow.size,
             filter: `blur(${glow.blur})`,
+            opacity: glow.opacity,
             transform: 'translate(-50%, -50%)',
           }}
         />
       ))}
-      
-      {/* Overlay di profondità per un blending morbido */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/60" />
     </div>
   );
