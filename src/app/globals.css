@@ -33,7 +33,7 @@
     @apply border-border;
   }
   body {
-    @apply text-foreground antialiased selection:bg-primary/30 bg-black;
+    @apply text-foreground antialiased selection:bg-primary/30 bg-transparent;
   }
 }
 

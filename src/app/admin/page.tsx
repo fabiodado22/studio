@@ -166,9 +166,9 @@ export default function AdminPage() {
         strategy="lazyOnload"
         onLoad={() => setMapsScriptLoaded(true)}
       />
-      <div className="flex min-h-screen flex-col bg-zinc-950 text-white pb-20">
+      <div className="flex min-h-screen flex-col bg-transparent text-white pb-20">
         {/* Header Admin */}
-        <header className="sticky top-0 z-40 w-full bg-zinc-950 border-b border-white/5 backdrop-blur-md">
+        <header className="sticky top-0 z-40 w-full bg-zinc-950/80 border-b border-white/5 backdrop-blur-md">
           <div className="container mx-auto h-20 px-4 md:px-6 flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Link href="/">

@@ -64,7 +64,7 @@ export default function EventClientPage({ params }: EventClientPageProps) {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-black relative overflow-x-hidden">
+    <div className="flex flex-col min-h-screen bg-transparent relative overflow-x-hidden">
       <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
         <Image 
           src={event.image} 
