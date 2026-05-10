@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useMemo } from 'react';
@@ -7,7 +6,7 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { EventCard } from "./event-card";
 import type { Event } from "@/lib/types";
 import { Skeleton } from '@/components/ui/skeleton';
-import { parse, parseISO, addWeeks, isPast, addDays, isBefore, startOfDay } from 'date-fns';
+import { parse, parseISO, addWeeks, isPast, addDays, isBefore } from 'date-fns';
 
 interface EventListProps {
   onBookNow: (event: Event) => void;
@@ -43,7 +42,6 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
     const processedEvents = [...events].map(event => {
         let eventDate = parseISO(event.date);
         
-        // Per gli eventi ricorrenti, calcoliamo la prossima occorrenza
         if (event.recurrence === 'weekly') {
           while (isPast(getEndDateTime(event, eventDate))) {
             eventDate = addWeeks(eventDate, 1);
@@ -63,7 +61,7 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
 
     const concluded = processedEvents
       .filter(event => event.endDateTime.getTime() < now.getTime())
-      .sort((a, b) => b.dateObj.getTime() - a.dateObj.getTime()) // Più recenti prima
+      .sort((a, b) => b.dateObj.getTime() - a.dateObj.getTime())
       .slice(0, 2);
 
     return { upcomingEvents: upcoming, pastEvents: concluded };
@@ -72,7 +70,7 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
 
   if (isLoading) {
     return (
-      <section id="events" className="w-full py-20">
+      <section id="events" className="w-full pt-10 pb-20">
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {[1,2,3].map(i => <Skeleton key={i} className="aspect-[9/16] w-full rounded-3xl bg-white/5" />)}
         </div>
@@ -81,9 +79,8 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
   }
 
   return (
-    <div className="space-y-24 py-20">
-      {/* Sezione Prossimi Eventi */}
-      <section id="events" className="w-full">
+    <div className="space-y-24 pb-20">
+      <section id="events" className="w-full pt-10">
         <div className="flex flex-col items-start mb-16">
             <h2 className="text-5xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase leading-none">
               PROSSIMI EVENTI
@@ -108,7 +105,6 @@ export function EventList({ onBookNow, onOpenChat }: EventListProps) {
         )}
       </section>
 
-      {/* Sezione Eventi Conclusi */}
       {pastEvents.length > 0 && (
         <section className="w-full opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-700">
           <div className="flex flex-col items-start mb-16">

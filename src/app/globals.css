@@ -28,12 +28,10 @@
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
   html, body {
     @apply bg-transparent text-foreground antialiased selection:bg-primary/30;
     min-height: 100dvh;
+    scroll-behavior: smooth;
   }
 }
 
