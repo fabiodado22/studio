@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import Link from "next/link";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
@@ -29,6 +30,11 @@ type NewsletterFormData = z.infer<typeof newsletterSchema>;
 export function Footer() {
   const { toast } = useToast();
   const firestore = useFirestore();
+  const [currentYear, setCurrentYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
 
   const form = useForm<NewsletterFormData>({
     resolver: zodResolver(newsletterSchema),
@@ -99,7 +105,7 @@ export function Footer() {
         </div>
 
         <p className="text-[10px] font-bold tracking-[0.5em] text-white/20 uppercase mt-4">
-          © {new Date().getFullYear()} FAN EVENTI • FANO
+          © {currentYear || '...'} FAN EVENTI • FANO
         </p>
       </div>
     </footer>

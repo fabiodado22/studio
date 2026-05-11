@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { EventCard } from "./event-card";
@@ -10,12 +10,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { parse, parseISO, addWeeks, isPast, addDays, isBefore, startOfDay, format } from 'date-fns';
 
 interface EventListProps {
-  onBookNow: (event: Event) => void;
+  onBookNow?: (event: Event) => void;
   onOpenChat: (event: Event) => void;
 }
 
 export function EventList({ onOpenChat }: EventListProps) {
   const firestore = useFirestore();
+  const [upcomingEvents, setUpcomingEvents] = useState<any[]>([]);
+  const [pastEvents, setPastEvents] = useState<any[]>([]);
 
   const eventsCollection = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -24,8 +26,8 @@ export function EventList({ onOpenChat }: EventListProps) {
   
   const { data: events, isLoading } = useCollection<Omit<Event, 'id'>>(eventsCollection);
 
-  const { upcomingEvents, pastEvents } = useMemo(() => {
-    if (!events) return { upcomingEvents: [], pastEvents: [] };
+  useEffect(() => {
+    if (!events) return;
 
     const now = new Date();
     const today = startOfDay(now);
@@ -43,8 +45,11 @@ export function EventList({ onOpenChat }: EventListProps) {
         let eventDate = parseISO(event.date);
         
         if (event.recurrence === 'weekly') {
-          while (isPast(getEndDateTime(event, eventDate)) && eventDate < addWeeks(today, 52)) {
+          // Limita la ricerca a 52 settimane per evitare loop eccessivi
+          let safetyCounter = 0;
+          while (isPast(getEndDateTime(event, eventDate)) && eventDate < addWeeks(today, 52) && safetyCounter < 52) {
             eventDate = addWeeks(eventDate, 1);
+            safetyCounter++;
           }
         }
         
@@ -65,7 +70,8 @@ export function EventList({ onOpenChat }: EventListProps) {
       .sort((a, b) => b.dateObj.getTime() - a.dateObj.getTime())
       .slice(0, 3);
 
-    return { upcomingEvents: upcoming, pastEvents: concluded };
+    setUpcomingEvents(upcoming);
+    setPastEvents(concluded);
   }, [events]);
 
 
