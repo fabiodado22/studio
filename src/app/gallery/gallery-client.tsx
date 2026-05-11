@@ -194,14 +194,15 @@ function GalleryContent() {
       </main>
 
       <Dialog open={lightboxIndex !== null} onOpenChange={(open) => !open && setLightboxIndex(null)}>
-        <DialogContent className="p-0 border-none bg-black/95 max-w-none w-full h-full flex flex-col items-center justify-center [&>button]:hidden">
+        <DialogContent className="p-0 border-none bg-black max-w-none w-full h-screen flex flex-col items-center justify-center [&>button]:hidden z-[100]">
           <DialogTitle className="sr-only">Visualizzazione Immagine</DialogTitle>
           <DialogDescription className="sr-only">Galleria fotografica dell'evento {activeEvent?.name}</DialogDescription>
           
           {lightboxIndex !== null && photos && (
-            <div className="relative w-full h-full flex items-center justify-center p-4">
-              <div className="absolute top-6 left-0 w-full px-6 md:px-12 flex items-center justify-between z-[60]">
-                <div className="flex flex-col gap-0.5 px-4 py-2 rounded-2xl bg-black/30 backdrop-blur-md border border-white/10">
+            <div className="relative w-full h-full flex flex-col items-center justify-center">
+              {/* Header Controls */}
+              <div className="absolute top-0 left-0 w-full p-6 flex items-center justify-between z-[110] bg-gradient-to-b from-black/80 to-transparent">
+                <div className="flex flex-col gap-0.5 px-4 py-2 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10">
                   <div className="text-white text-[10px] md:text-xs font-black tracking-[0.2em] uppercase leading-tight">
                     {activeEvent?.name}
                   </div>
@@ -215,7 +216,7 @@ function GalleryContent() {
                     variant="ghost" 
                     size="icon" 
                     onClick={() => handleDownload(photos[lightboxIndex].url, `fan-eventi-${activeEvent?.name}-${lightboxIndex}.jpg`)}
-                    className="text-white bg-black/30 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full h-12 w-12 transition-all"
+                    className="text-white bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full h-12 w-12 transition-all"
                   >
                     <Download className="w-6 h-6" />
                   </Button>
@@ -223,7 +224,7 @@ function GalleryContent() {
                     <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="text-white bg-black/30 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full h-12 w-12 transition-all"
+                        className="text-white bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full h-12 w-12 transition-all"
                     >
                         <X className="w-6 h-6" />
                     </Button>
@@ -231,8 +232,9 @@ function GalleryContent() {
                 </div>
               </div>
 
-              <div className="relative w-full h-full flex items-center justify-center">
-                <div className="relative w-full h-[80vh] md:h-[90vh]">
+              {/* Image Container - Truly occupies the whole remaining space */}
+              <div className="relative w-full flex-1 flex items-center justify-center overflow-hidden">
+                <div className="relative w-full h-full max-h-screen">
                   <Image 
                     src={photos[lightboxIndex].url} 
                     alt="Lightbox view" 
@@ -242,28 +244,29 @@ function GalleryContent() {
                     sizes="100vw"
                   />
                 </div>
-              </div>
 
-              {lightboxIndex > 0 && (
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={(e) => { e.stopPropagation(); prevPhoto(); }}
-                  className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-white bg-black/30 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full w-14 h-14 md:w-16 md:h-16 z-[60] transition-all"
-                >
-                  <ChevronLeft className="w-10 h-10 md:w-12 md:h-12" />
-                </Button>
-              )}
-              {lightboxIndex < photos.length - 1 && (
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={(e) => { e.stopPropagation(); nextPhoto(); }}
-                  className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-white bg-black/30 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full w-14 h-14 md:w-16 md:h-16 z-[60] transition-all"
-                >
-                  <ChevronRight className="w-10 h-10 md:w-12 md:h-12" />
-                </Button>
-              )}
+                {/* Navigation Arrows - Desktop only or large tap areas for mobile */}
+                {lightboxIndex > 0 && (
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    onClick={(e) => { e.stopPropagation(); prevPhoto(); }}
+                    className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-white bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full w-14 h-14 md:w-16 md:h-16 z-[120] transition-all"
+                  >
+                    <ChevronLeft className="w-10 h-10 md:w-12 md:h-12" />
+                  </Button>
+                )}
+                {lightboxIndex < photos.length - 1 && (
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    onClick={(e) => { e.stopPropagation(); nextPhoto(); }}
+                    className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-white bg-white/5 hover:bg-white/10 backdrop-blur-md border border-white/10 rounded-full w-14 h-14 md:w-16 md:h-16 z-[120] transition-all"
+                  >
+                    <ChevronRight className="w-10 h-10 md:w-12 md:h-12" />
+                  </Button>
+                )}
+              </div>
             </div>
           )}
         </DialogContent>
