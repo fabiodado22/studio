@@ -12,7 +12,7 @@ export function Hero() {
   };
 
   return (
-    <section className="relative min-h-[100dvh] w-full flex flex-col overflow-hidden bg-transparent">
+    <section className="relative min-h-screen w-full flex flex-col overflow-hidden bg-transparent">
       <div className="absolute inset-0 flex flex-col items-start justify-center px-6 md:px-16 lg:px-24 z-10 w-full container mx-auto pointer-events-none">
         <div className="pointer-events-auto">
             <h1 className="text-7xl md:text-8xl lg:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-[0.85] mb-6 drop-shadow-2xl">

@@ -75,17 +75,11 @@ export const metadata: Metadata = {
   verification: {
     google: 'G-CCFJL0K527',
   },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'FAN EVENTI',
-  },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  viewportFit: 'cover',
   themeColor: '#000000',
 };
 

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -55,13 +54,13 @@ export default function HomeClient() {
   };
 
   return (
-    <div className="relative min-h-[100dvh] overflow-x-hidden bg-transparent text-white">
+    <div className="relative min-h-screen overflow-x-hidden bg-transparent text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Header />
-      <main className="min-h-[100dvh] flex flex-col">
+      <main className="min-h-screen flex flex-col">
         <Hero />
         <div className="w-full relative z-10 -mt-px">
           <div className="container mx-auto px-4 md:px-6">
