@@ -54,15 +54,15 @@ export default function HomeClient() {
   };
 
   return (
-    <div className="relative min-h-[100dvh] flex flex-col bg-transparent text-white overflow-x-hidden">
+    <div className="ios-page text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Header />
-      <main className="flex-1 flex flex-col bg-transparent">
+      <main className="flex-1 flex flex-col">
         <Hero />
-        <div className="w-full relative z-10 px-4 md:px-6 pb-[env(safe-area-inset-bottom)] bg-transparent">
+        <div className="w-full relative z-10 px-4 md:px-6 ios-bottom-safe">
           <div className="container mx-auto">
               <EventList 
                 onBookNow={() => {}} 
@@ -92,7 +92,7 @@ export default function HomeClient() {
                 <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
               </div>
 
-              <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl ios-edge-to-edge">
+              <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">
                 <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
                   <EventChat 
                     event={selectedChatEvent} 
