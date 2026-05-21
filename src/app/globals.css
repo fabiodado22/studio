@@ -26,13 +26,7 @@
     --radius: 1.25rem;
   }
 
-  html,
-  body {
-    width: 100%;
-    min-height: 100%;
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
+  html {
     background: #000;
   }
 
@@ -40,6 +34,9 @@
     min-height: 100vh;
     min-height: 100svh;
     min-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    background: transparent;
     @apply text-white antialiased selection:bg-primary/30;
   }
 }
@@ -66,9 +63,9 @@
     height: 100vh;
     height: 100svh;
     height: 100dvh;
-    z-index: -1;
+    z-index: 0;
     pointer-events: none;
-    background: inherit;
+    background: #000;
   }
 
   .safe-bottom-content {
