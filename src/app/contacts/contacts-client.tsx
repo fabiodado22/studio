@@ -38,7 +38,7 @@ export default function ContactsClient() {
     await new Promise(resolve => setTimeout(resolve, 1000));
     toast({
       title: "Messaggio inviato!",
-      description: "Ti risponderemo il prima possibile.",
+      description: "Ti risperemo il prima possibile.",
     });
     form.reset();
   };
