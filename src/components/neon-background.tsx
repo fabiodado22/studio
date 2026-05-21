@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -33,7 +32,7 @@ export function NeonBackground() {
   ];
 
   return (
-    <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none bg-black">
+    <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none bg-black ios-background-cover">
       {glows.map((glow) => (
         <div
           key={glow.id}
@@ -50,7 +49,6 @@ export function NeonBackground() {
           }}
         />
       ))}
-      {/* Overlay leggero per uniformare il nero */}
       <div className="absolute inset-0 bg-black/5" />
     </div>
   );

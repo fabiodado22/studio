@@ -44,14 +44,14 @@ export default function ContactsClient() {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-transparent overflow-x-hidden">
+    <div className="relative min-h-[100dvh] flex flex-col bg-transparent overflow-x-hidden">
       <Header>
         <Link href="/" className="text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
            <ArrowLeft className="h-4 w-4" /> Home
         </Link>
       </Header>
 
-      <main className="flex-1 pt-32 pb-20 px-4 md:px-6 relative z-10">
+      <main className="flex-1 pt-32 pb-20 px-4 md:px-6 relative z-10 pb-[env(safe-area-inset-bottom)]">
         <div className="container mx-auto max-w-4xl">
           <h1 className="text-7xl md:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-none text-center mb-16">
             CONTATTI

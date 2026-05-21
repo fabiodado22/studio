@@ -94,10 +94,10 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
       </head>
-      <body className="font-body antialiased relative bg-black min-h-screen overflow-x-hidden">
+      <body className="font-body antialiased relative bg-black overflow-x-hidden min-h-screen">
         <GoogleAnalytics GA_MEASUREMENT_ID="G-CCFJL0K527" />
         <NeonBackground />
-        <div className="relative z-[1] min-h-[100dvh] flex flex-col">
+        <div className="relative z-[1] flex flex-col min-h-screen">
           <FirebaseClientProvider>
             {children}
           </FirebaseClientProvider>
