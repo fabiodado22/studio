@@ -97,11 +97,11 @@ export default function RootLayout({
       <body className="font-body antialiased relative overflow-x-hidden min-h-[100dvh]">
         <GoogleAnalytics GA_MEASUREMENT_ID="G-CCFJL0K527" />
         
-        {/* Sfondo Globale Edge-to-Edge */}
-        <div className="ios-bg-layer">
+        {/* Layer dello Sfondo Globale: garantisce la visibilità e la copertura edge-to-edge */}
+        <div className="ios-bg-layer" aria-hidden="true">
           <Image
             src="/sfondo.webp"
-            alt="Sfondo FAN EVENTI"
+            alt=""
             fill
             className="object-cover"
             priority
