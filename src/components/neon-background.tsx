@@ -13,25 +13,25 @@ export function NeonBackground() {
       id: 1,
       top: '15%',
       left: '85%',
-      size: 'w-[400px] h-[400px] md:w-[600px] md:h-[600px]',
-      blur: 'blur-[100px] md:blur-[150px]',
-      opacity: 'opacity-[0.15]',
+      size: 'w-[300px] h-[300px] md:w-[450px] md:h-[450px]',
+      blur: 'blur-[80px] md:blur-[120px]',
+      opacity: 'opacity-[0.25]', // Intensità aumentata
     },
     {
       id: 2,
       top: '65%',
       left: '15%',
-      size: 'w-[450px] h-[450px] md:w-[700px] md:h-[700px]',
-      blur: 'blur-[110px] md:blur-[180px]',
-      opacity: 'opacity-[0.15]',
+      size: 'w-[350px] h-[350px] md:w-[500px] md:h-[500px]',
+      blur: 'blur-[90px] md:blur-[140px]',
+      opacity: 'opacity-[0.2]', // Intensità aumentata
     },
     {
       id: 3,
       top: '90%',
       left: '80%',
-      size: 'w-[300px] h-[300px] md:w-[500px] md:h-[500px]',
-      blur: 'blur-[90px] md:blur-[140px]',
-      opacity: 'opacity-[0.1]',
+      size: 'w-[250px] h-[250px] md:w-[350px] md:h-[350px]',
+      blur: 'blur-[70px] md:blur-[100px]',
+      opacity: 'opacity-[0.15]', // Intensità aumentata
     },
   ];
 
@@ -54,7 +54,7 @@ export function NeonBackground() {
         />
       ))}
       {/* Overlay scuro per uniformare i gradienti e migliorare la leggibilità del testo */}
-      <div className="absolute inset-0 bg-black/20" />
+      <div className="absolute inset-0 bg-black/10" />
     </div>
   );
 }
