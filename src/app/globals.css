@@ -43,9 +43,13 @@
     @apply text-white antialiased selection:bg-primary/30;
   }
 
-  /* Rende i container di NextJS trasparenti */
-  body > div:first-child {
+  /* Rende i container di NextJS trasparenti per permettere al background globale di essere visibile */
+  body > div:first-child,
+  #__next,
+  #root {
     background: transparent;
+    min-height: 100vh;
+    min-height: 100svh;
     min-height: 100dvh;
   }
 }
