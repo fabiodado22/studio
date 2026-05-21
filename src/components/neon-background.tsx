@@ -7,32 +7,32 @@ export function NeonBackground() {
   const glows = [
     {
       id: 1,
-      top: '20%',
-      left: '80%',
-      size: 'w-[180px] h-[180px] md:w-[300px] md:h-[300px]',
-      blur: 'blur-[70px] md:blur-[100px]',
-      opacity: 'opacity-[0.6]',
+      top: '15%',
+      left: '85%',
+      size: 'w-[250px] h-[250px] md:w-[450px] md:h-[450px]',
+      blur: 'blur-[90px] md:blur-[140px]',
+      opacity: 'opacity-[0.7]',
     },
     {
       id: 2,
-      top: '60%',
-      left: '20%',
-      size: 'w-[220px] h-[220px] md:w-[350px] md:h-[350px]',
-      blur: 'blur-[80px] md:blur-[120px]',
-      opacity: 'opacity-[0.6]',
+      top: '65%',
+      left: '15%',
+      size: 'w-[300px] h-[300px] md:w-[500px] md:h-[500px]',
+      blur: 'blur-[100px] md:blur-[160px]',
+      opacity: 'opacity-[0.7]',
     },
     {
       id: 3,
-      top: '90%',
-      left: '70%',
-      size: 'w-[150px] h-[150px] md:w-[250px] md:h-[250px]',
-      blur: 'blur-[60px] md:blur-[90px]',
-      opacity: 'opacity-[0.5]',
+      top: '85%',
+      left: '75%',
+      size: 'w-[200px] h-[200px] md:w-[350px] md:h-[350px]',
+      blur: 'blur-[80px] md:blur-[120px]',
+      opacity: 'opacity-[0.6]',
     },
   ];
 
   return (
-    <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none bg-black ios-background-cover">
+    <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none bg-black ios-background-cover">
       {glows.map((glow) => (
         <div
           key={glow.id}
@@ -49,7 +49,8 @@ export function NeonBackground() {
           }}
         />
       ))}
-      <div className="absolute inset-0 bg-black/5" />
+      {/* Overlay leggero per ammorbidire ulteriormente i gradienti */}
+      <div className="absolute inset-0 bg-black/10" />
     </div>
   );
 }
