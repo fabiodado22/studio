@@ -94,10 +94,10 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
       </head>
-      <body className="font-body antialiased relative overflow-x-hidden min-h-[100dvh]">
+      <body className="font-body antialiased relative overflow-x-hidden min-h-screen">
         <GoogleAnalytics GA_MEASUREMENT_ID="G-CCFJL0K527" />
         
-        {/* Layer dello Sfondo Globale: garantisce la visibilità e la copertura edge-to-edge */}
+        {/* Layer dello Sfondo Globale: garantisce la copertura edge-to-edge reale su iOS */}
         <div className="ios-bg-layer" aria-hidden="true">
           <Image
             src="/sfondo.webp"
@@ -110,7 +110,7 @@ export default function RootLayout({
           <div className="absolute inset-0 bg-black/40" />
         </div>
 
-        <div className="relative z-[1] flex flex-col min-h-[100dvh]">
+        <div className="relative z-[1] flex flex-col min-h-screen">
           <FirebaseClientProvider>
             {children}
           </FirebaseClientProvider>
