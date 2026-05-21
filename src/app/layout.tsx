@@ -4,7 +4,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 import GoogleAnalytics from '@/components/analytics';
-import { NeonBackground } from '@/components/neon-background';
+import Image from 'next/image';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -96,7 +96,20 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased relative overflow-x-hidden min-h-screen">
         <GoogleAnalytics GA_MEASUREMENT_ID="G-CCFJL0K527" />
-        <NeonBackground />
+        
+        {/* Sfondo Globale Edge-to-Edge */}
+        <div className="ios-bg-layer">
+          <Image
+            src="/sfondo.webp"
+            alt="Sfondo FAN EVENTI"
+            fill
+            className="object-cover"
+            priority
+            quality={100}
+          />
+          <div className="absolute inset-0 bg-black/40" />
+        </div>
+
         <div className="relative z-[1] flex flex-col min-h-screen">
           <FirebaseClientProvider>
             {children}
