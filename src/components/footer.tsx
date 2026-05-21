@@ -29,9 +29,11 @@ type NewsletterFormData = z.infer<typeof newsletterSchema>;
 export function Footer() {
   const { toast } = useToast();
   const firestore = useFirestore();
-  const [currentYear, setCurrentYear] = useState<number | null>(null);
+  const [mounted, setMounted] = useState(false);
+  const [currentYear, setCurrentYear] = useState<number>(new Date().getFullYear());
 
   useEffect(() => {
+    setMounted(true);
     setCurrentYear(new Date().getFullYear());
   }, []);
 
@@ -63,35 +65,39 @@ export function Footer() {
           <p className="text-[10px] font-bold tracking-[0.4em] text-white/40 uppercase">Resta aggiornato sui prossimi eventi</p>
         </div>
         
-        <div className="flex w-full max-w-sm flex-col">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="flex w-full items-start gap-3">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem className="flex-1">
-                    <FormControl>
-                      <Input 
-                        type="email" 
-                        placeholder="LA TUA EMAIL" 
-                        {...field} 
-                        className="h-14 rounded-2xl bg-white/5 border border-white/10 focus:border-white/20 text-white px-6 font-bold tracking-widest text-[10px] backdrop-blur-md"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button 
-                type="submit" 
-                disabled={form.formState.isSubmitting} 
-                className="h-14 px-8 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl transition-all active:scale-95"
-              >
-                {form.formState.isSubmitting ? <LoaderCircle className="animate-spin h-4 w-4" /> : "VAI"}
-              </Button>
-            </form>
-          </Form>
+        <div className="flex w-full max-w-sm flex-col min-h-[80px]">
+          {mounted ? (
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="flex w-full items-start gap-3">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <FormControl>
+                        <Input 
+                          type="email" 
+                          placeholder="LA TUA EMAIL" 
+                          {...field} 
+                          className="h-14 rounded-2xl bg-white/5 border border-white/10 focus:border-white/20 text-white px-6 font-bold tracking-widest text-[10px] backdrop-blur-md"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button 
+                  type="submit" 
+                  disabled={form.formState.isSubmitting} 
+                  className="h-14 px-8 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.2em] uppercase backdrop-blur-xl transition-all active:scale-95"
+                >
+                  {form.formState.isSubmitting ? <LoaderCircle className="animate-spin h-4 w-4" /> : "VAI"}
+                </Button>
+              </form>
+            </Form>
+          ) : (
+            <div className="h-14 w-full bg-white/5 rounded-2xl animate-pulse" />
+          )}
         </div>
 
         <div className="flex items-center gap-8 mt-4">
@@ -104,7 +110,7 @@ export function Footer() {
         </div>
 
         <p className="text-[10px] font-bold tracking-[0.5em] text-white/20 uppercase mt-4">
-          © {currentYear || '...'} FAN EVENTI • FANO
+          © {currentYear} FAN EVENTI • FANO
         </p>
       </div>
     </footer>
