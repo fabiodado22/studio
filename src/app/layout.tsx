@@ -81,6 +81,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: '#000000',
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
@@ -93,10 +94,10 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
       </head>
-      <body className="font-body antialiased relative bg-black">
+      <body className="font-body antialiased relative bg-black min-h-screen overflow-x-hidden">
         <GoogleAnalytics GA_MEASUREMENT_ID="G-CCFJL0K527" />
         <NeonBackground />
-        <div className="relative z-[1]">
+        <div className="relative z-[1] min-h-[100dvh] flex flex-col">
           <FirebaseClientProvider>
             {children}
           </FirebaseClientProvider>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -104,7 +103,7 @@ export function EventChat({ event, onClose }: EventChatProps) {
   
   if (!displayName) {
     return (
-        <div className="flex flex-col h-full">
+        <div className="flex flex-col h-full safe-pt safe-pb">
             <div className="mb-6 flex items-center gap-4 border-b border-white/5 pb-6">
                 <Button variant="ghost" size="icon" onClick={onClose} className="h-10 w-10 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 text-white backdrop-blur-xl"><ArrowLeft className="h-5 w-5" /></Button>
                 <div>
@@ -123,7 +122,7 @@ export function EventChat({ event, onClose }: EventChatProps) {
   }
 
   return (
-    <div className="flex flex-col h-full relative">
+    <div className="flex flex-col h-full relative safe-pt safe-pb">
       <div className="mb-6 flex items-center gap-4 border-b border-white/5 pb-6 shrink-0">
         <Button variant="ghost" size="icon" onClick={onClose} className="h-10 w-10 rounded-full bg-transparent border border-white/10 hover:bg-white/10 text-white transition-all"><ArrowLeft className="h-5 w-5" /></Button>
         <div>
@@ -149,7 +148,7 @@ export function EventChat({ event, onClose }: EventChatProps) {
         </div>
       </ScrollArea>
 
-      <form onSubmit={handleSendMessage} className="flex w-full items-center gap-3 pt-6 border-t border-white/5 mt-4 shrink-0">
+      <form onSubmit={handleSendMessage} className="flex w-full items-center gap-3 pt-6 border-t border-white/5 mt-4 shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <Input value={newMessage} onChange={(e) => setNewMessage(e.target.value)} placeholder="Scrivi..." disabled={isSending} className="h-14 rounded-2xl bg-white/5 border-white/10 text-white px-6 text-sm font-medium focus:bg-white/10 backdrop-blur-md" />
         <Button type="submit" size="icon" disabled={isSending || !newMessage.trim()} className="h-14 w-14 rounded-2xl bg-white/10 border border-white/10 hover:bg-white/20 text-white shrink-0">
             {isSending ? <LoaderCircle className="animate-spin h-5 w-5" /> : <Send className="h-5 w-5" />}
