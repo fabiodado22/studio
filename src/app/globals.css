@@ -26,7 +26,13 @@
     --radius: 1.25rem;
   }
 
-  html {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
     background: #000;
   }
 
@@ -34,10 +40,13 @@
     min-height: 100vh;
     min-height: 100svh;
     min-height: 100dvh;
-    margin: 0;
-    padding: 0;
-    background: transparent;
     @apply text-white antialiased selection:bg-primary/30;
+  }
+
+  /* Rende i container di NextJS trasparenti per vedere il background fixed */
+  body > div:first-child {
+    background: transparent;
+    min-height: 100dvh;
   }
 }
 

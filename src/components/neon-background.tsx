@@ -4,8 +4,8 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Componente per lo sfondo neon animato.
- * Posizionato in modo fisso per coprire l'intero viewport, inclusi i bordi di Safari iOS.
+ * Componente per lo sfondo neon globale.
+ * Utilizza posizionamento fisso per coprire l'intero viewport dinamico di Safari.
  */
 export function NeonBackground() {
   const glows = [
@@ -13,30 +13,30 @@ export function NeonBackground() {
       id: 1,
       top: '15%',
       left: '85%',
-      size: 'w-[300px] h-[300px] md:w-[450px] md:h-[450px]',
-      blur: 'blur-[80px] md:blur-[120px]',
-      opacity: 'opacity-[0.25]', // Intensità aumentata
+      size: 'w-[180px] h-[180px] md:w-[250px] md:h-[250px]',
+      blur: 'blur-[60px] md:blur-[80px]',
+      opacity: 'opacity-[0.4]',
     },
     {
       id: 2,
       top: '65%',
       left: '15%',
-      size: 'w-[350px] h-[350px] md:w-[500px] md:h-[500px]',
-      blur: 'blur-[90px] md:blur-[140px]',
-      opacity: 'opacity-[0.2]', // Intensità aumentata
+      size: 'w-[220px] h-[220px] md:w-[300px] md:h-[300px]',
+      blur: 'blur-[70px] md:blur-[100px]',
+      opacity: 'opacity-[0.35]',
     },
     {
       id: 3,
       top: '90%',
       left: '80%',
-      size: 'w-[250px] h-[250px] md:w-[350px] md:h-[350px]',
-      blur: 'blur-[70px] md:blur-[100px]',
-      opacity: 'opacity-[0.15]', // Intensità aumentata
+      size: 'w-[150px] h-[150px] md:w-[200px] md:h-[200px]',
+      blur: 'blur-[50px] md:blur-[70px]',
+      opacity: 'opacity-[0.3]',
     },
   ];
 
   return (
-    <div className="ios-background-cover overflow-hidden bg-black">
+    <div className="ios-background-cover overflow-hidden bg-black -z-10">
       {glows.map((glow) => (
         <div
           key={glow.id}
@@ -53,8 +53,7 @@ export function NeonBackground() {
           }}
         />
       ))}
-      {/* Overlay scuro per uniformare i gradienti e migliorare la leggibilità del testo */}
-      <div className="absolute inset-0 bg-black/10" />
+      <div className="absolute inset-0 bg-black/5" />
     </div>
   );
 }

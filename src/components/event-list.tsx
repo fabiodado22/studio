@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -45,7 +44,6 @@ export function EventList({ onOpenChat }: EventListProps) {
         let eventDate = parseISO(event.date);
         
         if (event.recurrence === 'weekly') {
-          // Limita la ricerca a 52 settimane per evitare loop eccessivi
           let safetyCounter = 0;
           while (isPast(getEndDateTime(event, eventDate)) && eventDate < addWeeks(today, 52) && safetyCounter < 52) {
             eventDate = addWeeks(eventDate, 1);
@@ -77,7 +75,7 @@ export function EventList({ onOpenChat }: EventListProps) {
 
   if (isLoading) {
     return (
-      <section className="w-full pt-10 pb-20">
+      <section className="w-full pt-10 pb-20 bg-transparent">
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {[1,2,3].map(i => <Skeleton key={i} className="aspect-[9/16] w-full rounded-3xl bg-white/5 border-none" />)}
         </div>
@@ -87,7 +85,7 @@ export function EventList({ onOpenChat }: EventListProps) {
 
   return (
     <div className="space-y-24 pb-20 border-none bg-transparent">
-      <section id="events" className="w-full pt-10">
+      <section id="events" className="w-full pt-10 bg-transparent">
         <div className="flex flex-col items-start mb-16">
             <h2 className="text-5xl md:text-6xl font-black font-headline text-white tracking-tighter uppercase leading-none">
               PROSSIMI EVENTI
@@ -113,7 +111,7 @@ export function EventList({ onOpenChat }: EventListProps) {
       </section>
 
       {pastEvents.length > 0 && (
-        <section className="w-full opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-700">
+        <section className="w-full opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-700 bg-transparent">
           <div className="flex flex-col items-start mb-16">
               <h2 className="text-4xl md:text-5xl font-black font-headline text-white/40 tracking-tighter uppercase leading-none">
                 EVENTI CONCLUSI
@@ -122,7 +120,7 @@ export function EventList({ onOpenChat }: EventListProps) {
           
           <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-3 xl:gap-16">
             {pastEvents.map((event) => (
-              <div key={`${event.id}-${event.date}`} className="relative">
+              <div key={`${event.id}-${event.date}`} className="relative bg-transparent">
                 <div className="absolute top-8 left-8 z-20 bg-black/80 text-white text-[9px] font-black uppercase tracking-[0.2em] px-4 py-1.5 rounded-full border border-white/10 backdrop-blur-md">
                    PASSATO
                 </div>

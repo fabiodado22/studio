@@ -60,9 +60,9 @@ export default function HomeClient() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Header />
-      <main className="flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col bg-transparent">
         <Hero />
-        <div className="w-full relative z-10 px-4 md:px-6 pb-[env(safe-area-inset-bottom)]">
+        <div className="w-full relative z-10 px-4 md:px-6 pb-[env(safe-area-inset-bottom)] bg-transparent">
           <div className="container mx-auto">
               <EventList 
                 onBookNow={() => {}} 
