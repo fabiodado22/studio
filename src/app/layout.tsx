@@ -94,7 +94,7 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
       </head>
-      <body className="font-body antialiased relative overflow-x-hidden min-h-screen">
+      <body className="font-body antialiased relative overflow-x-hidden min-h-[100dvh]">
         <GoogleAnalytics GA_MEASUREMENT_ID="G-CCFJL0K527" />
         
         {/* Sfondo Globale Edge-to-Edge */}
@@ -110,7 +110,7 @@ export default function RootLayout({
           <div className="absolute inset-0 bg-black/40" />
         </div>
 
-        <div className="relative z-[1] flex flex-col min-h-screen">
+        <div className="relative z-[1] flex flex-col min-h-[100dvh]">
           <FirebaseClientProvider>
             {children}
           </FirebaseClientProvider>

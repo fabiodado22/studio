@@ -33,7 +33,7 @@
     width: 100%;
     min-height: 100%;
     overflow-x: hidden;
-    background: transparent;
+    background: #000;
   }
 
   body {
@@ -43,11 +43,11 @@
     @apply text-white antialiased selection:bg-primary/30;
   }
 
-  /* Rende i container di NextJS trasparenti per permettere al background globale di essere visibile */
+  /* Rende i container di NextJS trasparenti */
   body > div:first-child,
   #__next,
   #root {
-    background: transparent;
+    background: transparent !important;
     min-height: 100vh;
     min-height: 100svh;
     min-height: 100dvh;
@@ -67,13 +67,11 @@
   .ios-bg-layer {
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100vh;
-    height: 100svh;
-    height: 100dvh;
     z-index: -1;
     pointer-events: none;
-    background: #000;
+    /* Forziamo la copertura totale anche dietro le barre di sistema */
+    height: 100%;
+    width: 100%;
   }
 
   .ios-bottom-safe {
