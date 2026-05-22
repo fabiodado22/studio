@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { ArrowRight, MessageCircle, Images } from "lucide-react";
 import type { Event } from "@/lib/types";
-import { format, parseISO } from 'date-fns';
+import { format, parse } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { slugify } from "@/lib/utils";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { getDefaultEventImage } from "@/lib/placeholder-images";
 
 interface EventCardProps {
@@ -19,13 +19,18 @@ interface EventCardProps {
 
 export const EventCard = React.memo(({ event, onOpenChat }: EventCardProps) => {
     const router = useRouter();
+    const [displayDate, setDisplayDate] = useState("");
     
-    let displayDate = "DATA DA DEFINIRE";
-    try {
-      displayDate = format(parseISO(event.date), "dd MMM yyyy", { locale: it }).toUpperCase();
-    } catch {
-      displayDate = "DATA DA DEFINIRE";
-    }
+    useEffect(() => {
+      if (event.date) {
+        try {
+          const dateObj = parse(event.date, 'yyyy-MM-dd', new Date());
+          setDisplayDate(format(dateObj, "dd MMM yyyy", { locale: it }).toUpperCase());
+        } catch {
+          setDisplayDate("DA DEFINIRE");
+        }
+      }
+    }, [event.date]);
 
     const location = event.location ? event.location.split(',')[0].toUpperCase() : "LUOGO DA DEFINIRE";
     const eventSlug = `${slugify(event.name)}-${event.id}`;
@@ -66,7 +71,7 @@ export const EventCard = React.memo(({ event, onOpenChat }: EventCardProps) => {
         </div>
 
         <div className="absolute bottom-0 left-0 w-full p-8 pt-12 flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-[10px] md:text-[11px] font-bold tracking-[0.25em] text-white/90">
+          <div className="flex items-center gap-2 text-[10px] md:text-[11px] font-bold tracking-[0.25em] text-white/90 min-h-[1.25rem]">
             <span>{displayDate}</span>
             <span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
             <span>{location}</span>

@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { Suspense, useState, useMemo } from 'react';
+import React, { Suspense, useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -13,7 +13,7 @@ import { Event } from '@/lib/types';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Calendar, MapPin, Clock, LoaderCircle, MessageSquare, Images, Info } from 'lucide-react';
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, parse } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { getDefaultEventImage } from "@/lib/placeholder-images";
 
@@ -36,6 +36,7 @@ export default function EventClientPage({ params, initialEvent }: EventClientPag
   const firestore = useFirestore();
   
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [displayDate, setDisplayDate] = useState("");
 
   const eventRef = useMemoFirebase(() => {
     if (!firestore || !id) return null;
@@ -45,6 +46,18 @@ export default function EventClientPage({ params, initialEvent }: EventClientPag
   const { data: fetchedEvent, isLoading } = useDoc<Omit<Event, 'id'>>(initialEvent ? null : eventRef);
   
   const event = useMemo(() => initialEvent || fetchedEvent, [initialEvent, fetchedEvent]);
+
+  useEffect(() => {
+    if (event?.date) {
+      try {
+        // Parse the date string as local time to avoid timezone shifts during hydration
+        const dateObj = parse(event.date, 'yyyy-MM-dd', new Date());
+        setDisplayDate(format(dateObj, "EEEE d MMMM yyyy", { locale: it }).toUpperCase());
+      } catch {
+        setDisplayDate("DATA DA DEFINIRE");
+      }
+    }
+  }, [event?.date]);
 
   if (isLoading && !initialEvent) {
     return (
@@ -66,13 +79,6 @@ export default function EventClientPage({ params, initialEvent }: EventClientPag
   }
 
   const eventImage = event.image || getDefaultEventImage().imageUrl;
-  
-  let displayDate = "DATA DA DEFINIRE";
-  try {
-    displayDate = format(parseISO(event.date), "EEEE d MMMM yyyy", { locale: it }).toUpperCase();
-  } catch {
-    displayDate = "DATA DA DEFINIRE";
-  }
 
   return (
     <div className="relative min-h-[100dvh] flex flex-col bg-transparent overflow-x-hidden">
@@ -115,7 +121,7 @@ export default function EventClientPage({ params, initialEvent }: EventClientPag
                       </div>
                       <div>
                         <p className="text-[10px] font-bold tracking-widest text-white/40 uppercase">DATA</p>
-                        <p className="text-sm font-bold tracking-wide">{displayDate}</p>
+                        <p className="text-sm font-bold tracking-wide min-h-[1.25rem]">{displayDate}</p>
                       </div>
                     </div>
 
