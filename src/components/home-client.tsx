@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -23,7 +22,7 @@ export default function HomeClient() {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "name": "FAN EVENTI",
-    "image": "https://faneventi.it/logo.png",
+    "image": "https://faneventi.it/logo.webp",
     "@id": "https://faneventi.it",
     "url": "https://faneventi.it",
     "address": {

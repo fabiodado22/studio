@@ -1,4 +1,3 @@
-
 import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
@@ -49,7 +48,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/logo.png',
+        url: '/logo.webp',
         width: 512,
         height: 512,
         alt: 'FAN EVENTI Logo',
@@ -60,11 +59,11 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'FAN EVENTI | Il Meglio della Movida a Fano',
     description: 'Tutti gli eventi di Fano in un unico posto. Scopri e prenota la tua serata.',
-    images: ['/logo.png'],
+    images: ['/logo.webp'],
   },
   icons: {
     icon: '/favicon.ico',
-    apple: '/logo.png',
+    apple: '/logo.webp',
   },
 };
 

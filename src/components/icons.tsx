@@ -1,8 +1,7 @@
-
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-const logoUrl = "/logo.png";
+const logoUrl = "/logo.webp";
 
 /**
  * Componente Logo ottimizzato per Next.js.
