@@ -2,7 +2,7 @@
 import { Metadata } from 'next';
 import EventClientPage from './event-client';
 import { slugify } from '@/lib/utils';
-import { parse, addDays, isBefore } from 'date-fns';
+import { parse, addDays, isBefore, isValid } from 'date-fns';
 import { FirebaseClientProvider } from '@/firebase';
 import { Event } from '@/lib/types';
 
@@ -86,10 +86,17 @@ export default async function EventPage({ params }: Props) {
     );
   }
 
-  // Logic to calculate endDate correctly for JSON-LD
-  const startDateObj = parse(`${event.date} ${event.startTime}`, 'yyyy-MM-dd HH:mm', new Date());
-  let endDateObj = parse(`${event.date} ${event.endTime}`, 'yyyy-MM-dd HH:mm', new Date());
-  if (isBefore(endDateObj, startDateObj)) {
+  // Logic to calculate endDate correctly for JSON-LD with safety checks
+  const startDateStr = `${event.date} ${event.startTime}`;
+  const endDateStr = `${event.date} ${event.endTime}`;
+  
+  const startDateObj = parse(startDateStr, 'yyyy-MM-dd HH:mm', new Date());
+  let endDateObj = parse(endDateStr, 'yyyy-MM-dd HH:mm', new Date());
+
+  const hasValidStart = isValid(startDateObj);
+  const hasValidEnd = isValid(endDateObj);
+
+  if (hasValidStart && hasValidEnd && isBefore(endDateObj, startDateObj)) {
     endDateObj = addDays(endDateObj, 1);
   }
 
@@ -100,8 +107,8 @@ export default async function EventPage({ params }: Props) {
     "@type": "Event",
     "name": event.name,
     "description": event.description,
-    "startDate": startDateObj.toISOString(),
-    "endDate": endDateObj.toISOString(),
+    "startDate": hasValidStart ? startDateObj.toISOString() : undefined,
+    "endDate": hasValidEnd ? endDateObj.toISOString() : undefined,
     "image": event.image,
     "url": `https://faneventi.it/events/${eventSlug}`,
     "location": {
