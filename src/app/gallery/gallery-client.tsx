@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
@@ -8,7 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { useFirestore } from '@/firebase';
-import { collection, query, orderBy, getDocs, limit } from 'firebase/firestore';
+import { collection, query, orderBy, getDocs } from 'firebase/firestore';
 import { Event, EventPhoto } from '@/lib/types';
 import { ArrowLeft, LoaderCircle, ImageIcon, Download, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -53,10 +52,11 @@ function GalleryContent() {
       if (!firestore || !selectedEventId) return;
       setIsLoadingPhotos(true);
       try {
+        // Carichiamo tutte le foto dell'album per permettere lo scrolling completo
+        // La logica di "caricamento lento" viene gestita a livello di rendering delle immagini (next/image lazy loading)
         const q = query(
           collection(firestore, 'events', selectedEventId, 'photos'), 
-          orderBy('createdAt', 'desc'),
-          limit(20) // Limit initial load
+          orderBy('createdAt', 'desc')
         );
         const snapshot = await getDocs(q);
         const data = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })) as EventPhoto[];
@@ -199,6 +199,7 @@ function GalleryContent() {
                                     fill 
                                     className="object-cover group-hover:scale-105 transition-transform duration-700"
                                     sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+                                    loading="lazy" // Logica di caricamento lento nativa
                                 />
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                   <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 transform scale-90 group-hover:scale-100 transition-transform">
@@ -265,6 +266,7 @@ function GalleryContent() {
                     fill
                     className="object-contain"
                     sizes="100vw"
+                    priority={true} // Carica subito l'immagine selezionata nella lightbox
                   />
                 </div>
 
