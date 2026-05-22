@@ -1,21 +1,22 @@
-
 import { Metadata } from 'next';
 import EventClientPage from './event-client';
 import { slugify } from '@/lib/utils';
+import { parse, addDays, isBefore } from 'date-fns';
 
 interface Props {
   params: Promise<{ id: string }>;
 }
 
+/**
+ * Generates SEO metadata for a specific event page.
+ */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id: slugId } = await params;
   const id = slugId.includes('-') ? slugId.split('-').pop()! : slugId;
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
 
   if (!projectId) {
-    return {
-      title: 'Dettagli Evento',
-    };
+    return { title: 'Dettagli Evento' };
   }
 
   try {
@@ -42,12 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         url: `https://faneventi.it/events/${eventSlug}`,
         title: eventName,
         description: eventDescription,
-        images: eventImage ? [
-          {
-            url: eventImage,
-            alt: eventName,
-          }
-        ] : [],
+        images: eventImage ? [{ url: eventImage, alt: eventName }] : [],
         type: 'article',
       },
       twitter: {
@@ -58,9 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       }
     };
   } catch (error) {
-    return {
-      title: 'Dettagli Evento',
-    };
+    return { title: 'Dettagli Evento' };
   }
 }
 
@@ -87,16 +81,27 @@ export default async function EventPage({ params }: Props) {
   const eventDesc = eventData?.fields?.description?.stringValue || '';
   const eventImage = eventData?.fields?.image?.stringValue || '';
   const eventDate = eventData?.fields?.date?.stringValue || '';
-  const eventLocation = eventData?.fields?.location?.stringValue || '';
+  const eventStartTime = eventData?.fields?.startTime?.stringValue || '21:00';
+  const eventEndTime = eventData?.fields?.endTime?.stringValue || '03:00';
+  const eventLocation = eventData?.fields?.location?.stringValue || 'Fano, PU';
   const eventSlug = `${slugify(eventName)}-${id}`;
+
+  // Calculate endDate logic
+  const startDateObj = parse(`${eventDate} ${eventStartTime}`, 'yyyy-MM-dd HH:mm', new Date());
+  let endDateObj = parse(`${eventDate} ${eventEndTime}`, 'yyyy-MM-dd HH:mm', new Date());
+  if (isBefore(endDateObj, startDateObj)) {
+    endDateObj = addDays(endDateObj, 1);
+  }
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Event",
     "name": eventName,
     "description": eventDesc,
-    "startDate": eventDate,
+    "startDate": startDateObj.toISOString(),
+    "endDate": endDateObj.toISOString(),
     "image": eventImage,
+    "url": `https://faneventi.it/events/${eventSlug}`,
     "location": {
       "@type": "Place",
       "name": eventLocation,

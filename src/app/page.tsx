@@ -1,4 +1,3 @@
-
 import { Metadata } from 'next';
 import HomeClient from '@/components/home-client';
 
@@ -10,7 +9,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     url: 'https://faneventi.it',
-    title: 'FAN EVENTI | Il Punto di Riferimento per gli Eventi a Fano',
+    title: 'FAN EVENTI | Eventi a Fano e Dintorni',
     description: 'Scopri i migliori eventi a Fano: serate, aperitivi, concerti e discoteche.',
   }
 };

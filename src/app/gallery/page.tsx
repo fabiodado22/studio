@@ -1,4 +1,3 @@
-
 import { Metadata } from 'next';
 import GalleryClient from './gallery-client';
 

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -25,6 +24,7 @@ export default function HomeClient() {
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Fano",
+      "addressRegion": "PU",
       "postalCode": "61032",
       "addressCountry": "IT"
     },

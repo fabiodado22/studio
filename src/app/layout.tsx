@@ -1,4 +1,3 @@
-
 import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
@@ -58,8 +57,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: '/logo.png',
-        width: 800,
-        height: 800,
+        width: 512,
+        height: 512,
         alt: 'FAN EVENTI Logo',
       },
     ],

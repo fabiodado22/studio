@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
@@ -20,6 +19,18 @@ import Script from 'next/script';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Logo } from '@/components/icons';
 import Link from 'next/link';
+
+/**
+ * Metadata for the admin page.
+ * Strictly set to noindex to prevent search engines from indexing management areas.
+ */
+const metadata = {
+  title: 'Gestione Eventi',
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 const EventForm = dynamic(() => import('@/components/admin/event-form').then(mod => mod.EventForm), {
   loading: () => <div className="flex justify-center p-8"><LoaderCircle className="animate-spin text-primary" /></div>,
