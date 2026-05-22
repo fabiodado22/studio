@@ -6,7 +6,7 @@ import { collection, Query } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Event, Booking } from '@/lib/types';
-import { CalendarIcon, User, Instagram, Phone, LoaderCircle } from 'lucide-react';
+import { CalendarIcon, User, Instagram, Phone, Clock, LoaderCircle } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { format, parseISO } from 'date-fns';
@@ -44,10 +44,26 @@ export function BookingsModal({ event, onClose }: { event: Event, onClose: () =>
                                 <AccordionTrigger>{format(parseISO(date), 'PPP', { locale: it })} ({dateBookings.length})</AccordionTrigger>
                                 <AccordionContent>
                                     <Table>
-                                        <TableHeader><TableRow><TableHead><Instagram className="h-4 w-4" /></TableHead><TableHead><Phone className="h-4 w-4" /></TableHead><TableHead>Ospiti</TableHead></TableRow></TableHeader>
-                                        <TableBody>{dateBookings.map(b => (
-                                            <TableRow key={b.id}><TableCell>@{b.instagramUsername}</TableCell><TableCell>{b.phoneNumber}</TableCell><TableCell>{b.numberOfGuests || '-'}</TableCell></TableRow>
-                                        ))}</TableBody>
+                                        <TableHeader><TableRow><TableHead><Instagram className="h-4 w-4" /></TableHead><TableHead><Phone className="h-4 w-4" /></TableHead><TableHead><CalendarIcon className="h-4 w-4" /></TableHead><TableHead><Clock className="h-4 w-4" /></TableHead><TableHead>Ospiti</TableHead></TableRow></TableHeader>
+                                        <TableBody>{dateBookings.map(b => {
+                                            let dobDisplay = '-';
+                                            if (b.dateOfBirth) {
+                                                try {
+                                                    dobDisplay = format(parseISO(b.dateOfBirth), 'dd/MM/yyyy');
+                                                } catch {
+                                                    dobDisplay = b.dateOfBirth;
+                                                }
+                                            }
+                                            return (
+                                                <TableRow key={b.id}>
+                                                    <TableCell>@{b.instagramUsername}</TableCell>
+                                                    <TableCell>{b.phoneNumber}</TableCell>
+                                                    <TableCell>{dobDisplay}</TableCell>
+                                                    <TableCell>{b.desiredTime || '-'}</TableCell>
+                                                    <TableCell>{b.numberOfGuests || '-'}</TableCell>
+                                                </TableRow>
+                                            );
+                                        })}</TableBody>
                                     </Table>
                                 </AccordionContent>
                             </AccordionItem>

@@ -37,7 +37,7 @@ const eventSchema = z.object({
   description: z.string().min(1, "La descrizione è obbligatoria"),
   image: z.any()
     .refine((files) => files?.length === 1 || typeof files === 'string', "L'immagine è obbligatoria.")
-    .refine((files) => typeof files === 'string' || files?.[0]?.size <= MAX_FILE_SIZE, `Max 5MB.`)
+    .refine((files) => typeof files === 'string' || files?.[0]?.size <= MAX_FILE_SIZE, `Max 4.5MB.`)
     .refine((files) => typeof files === 'string' || ACCEPTED_IMAGE_TYPES.includes(files?.[0]?.type), "Formati validi: .jpg, .png, .webp."),
   requiresGuests: z.boolean().default(false),
   requiresTime: z.boolean().default(false),

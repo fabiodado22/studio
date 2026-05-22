@@ -5,10 +5,13 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, Suspense } from 'react';
 import Script from 'next/script';
 
-/**
- * Component that explicitly tracks page views on route changes in Next.js.
- * This ensures that SPA navigation is captured perfectly by GA4.
- */
+declare global {
+  interface Window {
+    gtag?: (...args: any[]) => void;
+    dataLayer?: any[];
+  }
+}
+
 function AnalyticsTracker({ GA_MEASUREMENT_ID }: { GA_MEASUREMENT_ID: string }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();

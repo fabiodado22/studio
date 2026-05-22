@@ -64,9 +64,8 @@ export default function HomeClient() {
         <Hero />
         <div className="w-full relative z-10 px-4 md:px-6 ios-bottom-safe">
           <div className="container mx-auto">
-              <EventList 
-                onBookNow={() => {}} 
-                onOpenChat={(event) => setSelectedChatEvent(event)} 
+              <EventList
+                onOpenChat={(event) => setSelectedChatEvent(event)}
               />
           </div>
         </div>

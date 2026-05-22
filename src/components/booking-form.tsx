@@ -165,6 +165,13 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
         title: "Prenotazione ricevuta!",
         description: "Ti contatteremo a breve su WhatsApp o Instagram.",
     });
+    form.reset({
+      instagram: "",
+      phone: "",
+      time: event.startTime,
+      dob: undefined,
+      guests: undefined,
+    });
     setIsSubmitting(false);
     onClose();
   }

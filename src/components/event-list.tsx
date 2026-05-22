@@ -9,7 +9,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { parse, parseISO, addWeeks, isPast, addDays, isBefore, startOfDay, format } from 'date-fns';
 
 interface EventListProps {
-  onBookNow?: (event: Event) => void;
   onOpenChat: (event: Event) => void;
 }
 

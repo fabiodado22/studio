@@ -6,6 +6,7 @@ import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc, deleteDoc, serverTimestamp, addDoc, Query } from 'firebase/firestore';
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Event, EventPhoto } from '@/lib/types';
 import { LoaderCircle, Trash2, Upload, ImageIcon } from 'lucide-react';
@@ -141,5 +142,3 @@ export function AlbumManagementModal({ event, onClose }: { event: Event, onClose
         </Dialog>
     );
 }
-
-import { Input } from '@/components/ui/input';

@@ -13,6 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
 const contactSchema = z.object({
   name: z.string().min(2, "Il nome è troppo corto"),
@@ -24,6 +26,7 @@ type ContactFormData = z.infer<typeof contactSchema>;
 
 export default function ContactsClient() {
   const { toast } = useToast();
+  const firestore = useFirestore();
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
@@ -34,24 +37,36 @@ export default function ContactsClient() {
   });
 
   const onSubmit = async (data: ContactFormData) => {
-    console.log("Contact form data:", data);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    toast({
-      title: "Messaggio inviato!",
-      description: "Ti risperemo il prima possibile.",
-    });
-    form.reset();
+    if (!firestore) return;
+    try {
+      const messagesCol = collection(firestore, 'contactMessages');
+      await addDocumentNonBlocking(messagesCol, {
+        ...data,
+        createdAt: serverTimestamp(),
+      });
+      toast({
+        title: "Messaggio inviato!",
+        description: "Ti risponderemo il prima possibile.",
+      });
+      form.reset();
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Errore",
+        description: "Riprova più tardi.",
+      });
+    }
   };
 
   return (
     <div className="relative min-h-[100dvh] flex flex-col bg-transparent overflow-x-hidden">
       <Header>
-        <Link href="/" className="text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
+        <Link href="/" aria-label="Torna alla home" className="inline-flex items-center gap-2 h-11 px-4 -ml-3 rounded-full text-white/60 hover:text-white hover:bg-white/5 transition-colors text-sm font-bold uppercase tracking-widest">
            <ArrowLeft className="h-4 w-4" /> Home
         </Link>
       </Header>
 
-      <main className="flex-1 pt-32 pb-20 px-4 md:px-6 relative z-10 pb-[env(safe-area-inset-bottom)]">
+      <main className="flex-1 pt-32 px-4 md:px-6 relative z-10 pb-[max(5rem,env(safe-area-inset-bottom))]">
         <div className="container mx-auto max-w-4xl">
           <h1 className="text-7xl md:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-none text-center mb-16">
             CONTATTI
@@ -84,10 +99,10 @@ export default function ContactsClient() {
                             NOME
                           </FormLabel>
                           <FormControl>
-                            <Input 
-                              placeholder="" 
-                              {...field} 
-                              className="h-14 rounded-2xl bg-black/40 border-transparent focus:border-white/20 text-white px-6"
+                            <Input
+                              placeholder="Mario Rossi"
+                              {...field}
+                              className="h-14 rounded-2xl bg-white/5 border border-white/10 focus:border-white/30 text-white px-6 placeholder:text-white/30 backdrop-blur-md"
                             />
                           </FormControl>
                           <FormMessage />
@@ -104,11 +119,11 @@ export default function ContactsClient() {
                             EMAIL
                           </FormLabel>
                           <FormControl>
-                            <Input 
-                              type="email" 
-                              placeholder="" 
-                              {...field} 
-                              className="h-14 rounded-2xl bg-black/40 border-transparent focus:border-white/20 text-white px-6"
+                            <Input
+                              type="email"
+                              placeholder="mario@esempio.it"
+                              {...field}
+                              className="h-14 rounded-2xl bg-white/5 border border-white/10 focus:border-white/30 text-white px-6 placeholder:text-white/30 backdrop-blur-md"
                             />
                           </FormControl>
                           <FormMessage />
@@ -126,10 +141,10 @@ export default function ContactsClient() {
                           MESSAGGIO
                         </FormLabel>
                         <FormControl>
-                          <Textarea 
-                            placeholder="" 
-                            {...field} 
-                            className="min-h-[150px] rounded-3xl bg-black/40 border-transparent focus:border-white/20 text-white p-6 resize-none"
+                          <Textarea
+                            placeholder="Raccontaci della tua idea o evento..."
+                            {...field}
+                            className="min-h-[150px] rounded-3xl bg-white/5 border border-white/10 focus:border-white/30 text-white p-6 resize-none placeholder:text-white/30 backdrop-blur-md"
                           />
                         </FormControl>
                         <FormMessage />

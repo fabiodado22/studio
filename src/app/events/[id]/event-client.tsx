@@ -44,11 +44,20 @@ export default function EventClientPage({ params }: EventClientPageProps) {
 
   if (!event) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center text-white">
-        <h1 className="text-4xl font-black mb-4 uppercase">EVENTO NON TROVATO</h1>
-        <Link href="/" className="text-primary hover:underline flex items-center gap-2 font-bold uppercase tracking-widest text-sm">
-          <ArrowLeft size={16} /> Torna alla home
-        </Link>
+      <div className="relative min-h-screen flex flex-col bg-transparent overflow-x-hidden">
+        <Header>
+          <Link href="/" className="text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
+            <ArrowLeft className="h-4 w-4" /> Home
+          </Link>
+        </Header>
+        <main className="flex-1 flex flex-col items-center justify-center text-white px-6">
+          <h1 className="text-4xl md:text-5xl font-black mb-4 uppercase tracking-tighter font-headline text-center">EVENTO NON TROVATO</h1>
+          <p className="text-[10px] font-bold tracking-[0.3em] text-white/40 uppercase mb-8 text-center">L&apos;evento richiesto non esiste o è stato rimosso</p>
+          <Link href="/" className="h-14 px-8 inline-flex items-center justify-center gap-2 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.3em] uppercase backdrop-blur-xl transition-all shadow-xl">
+            <ArrowLeft className="h-4 w-4" /> Torna alla home
+          </Link>
+        </main>
+        <Footer />
       </div>
     );
   }
@@ -70,7 +79,7 @@ export default function EventClientPage({ params }: EventClientPageProps) {
 
       <div className="relative z-10 flex flex-col flex-1">
         <Header>
-          <Link href="/" className="text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
+          <Link href="/" aria-label="Torna alla home" className="inline-flex items-center gap-2 h-11 px-4 -ml-3 rounded-full text-white/60 hover:text-white hover:bg-white/5 transition-colors text-sm font-bold uppercase tracking-widest">
              <ArrowLeft className="h-4 w-4" /> Home
           </Link>
         </Header>

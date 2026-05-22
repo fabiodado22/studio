@@ -57,25 +57,27 @@ export const EventCard = React.memo(({ event, priority, onOpenChat }: EventCardP
               </span>
               
               <div className="flex items-center gap-2 shrink-0">
-                  <button 
+                  <button
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
                       router.push(`/gallery?eventId=${event.id}`);
                     }}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold tracking-[0.1em] text-white uppercase hover:bg-white/20 transition-all active:scale-95"
+                    aria-label="Vedi le foto dell'evento"
+                    className="inline-flex items-center gap-2 h-11 px-4 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold tracking-[0.1em] text-white uppercase hover:bg-white/20 transition-all active:scale-95"
                   >
                       <Images className="h-3 w-3" aria-hidden="true" /> Foto
                   </button>
 
                   {event.chatMode && event.chatMode !== 'none' && (
-                      <button 
+                      <button
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
                           onOpenChat?.(event);
                         }}
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold tracking-[0.1em] text-white uppercase hover:bg-white/20 transition-all active:scale-95"
+                        aria-label="Apri la chat dell'evento"
+                        className="inline-flex items-center gap-2 h-11 px-4 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold tracking-[0.1em] text-white uppercase hover:bg-white/20 transition-all active:scale-95"
                       >
                           <MessageCircle className="h-3 w-3" aria-hidden="true" /> Chat
                       </button>

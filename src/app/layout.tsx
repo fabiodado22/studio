@@ -105,7 +105,7 @@ export default function RootLayout({
             fill
             className="object-cover"
             priority
-            quality={100}
+            quality={85}
           />
           <div className="absolute inset-0 bg-black/40" />
         </div>

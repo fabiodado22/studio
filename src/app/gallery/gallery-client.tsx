@@ -92,7 +92,7 @@ function GalleryContent() {
   return (
     <div className="relative min-h-screen flex flex-col bg-transparent overflow-x-hidden">
       <Header>
-        <Link href="/" className="text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
+        <Link href="/" aria-label="Torna alla home" className="inline-flex items-center gap-2 h-11 px-4 -ml-3 rounded-full text-white/60 hover:text-white hover:bg-white/5 transition-colors text-sm font-bold uppercase tracking-widest">
            <ArrowLeft className="h-4 w-4" /> Home
         </Link>
       </Header>

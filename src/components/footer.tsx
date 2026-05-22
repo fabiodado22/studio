@@ -100,12 +100,12 @@ export function Footer() {
           )}
         </div>
 
-        <div className="flex items-center gap-8 mt-4">
-            <Link href="https://www.instagram.com/faneventi/" target="_blank" className="text-white/40 hover:text-white transition-all transform hover:scale-110">
-                <Instagram className="h-7 w-7" />
+        <div className="flex items-center gap-4 mt-4">
+            <Link href="https://www.instagram.com/faneventi/" target="_blank" aria-label="Instagram" className="inline-flex items-center justify-center w-12 h-12 rounded-full text-white/40 hover:text-white hover:bg-white/5 transition-all">
+                <Instagram className="h-6 w-6" />
             </Link>
-            <Link href="https://chat.whatsapp.com/EMjCAX7PZ3FIAnqMrXhuvx" target="_blank" className="text-white/40 hover:text-white transition-all transform hover:scale-110">
-                <WhatsAppIcon className="h-7 w-7" />
+            <Link href="https://chat.whatsapp.com/EMjCAX7PZ3FIAnqMrXhuvx" target="_blank" aria-label="WhatsApp" className="inline-flex items-center justify-center w-12 h-12 rounded-full text-white/40 hover:text-white hover:bg-white/5 transition-all">
+                <WhatsAppIcon className="h-6 w-6" />
             </Link>
         </div>
 
