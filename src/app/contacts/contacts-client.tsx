@@ -51,7 +51,7 @@ export default function ContactsClient() {
         </Link>
       </Header>
 
-      <main className="flex-1 pt-32 pb-20 px-4 md:px-6 relative z-10 pb-[env(safe-area-inset-bottom)]">
+      <main className="flex-1 pt-32 px-4 md:px-6 relative z-10 pb-[calc(env(safe-area-inset-bottom)+5rem)]">
         <div className="container mx-auto max-w-4xl">
           <h1 className="text-7xl md:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-none text-center mb-16">
             CONTATTI

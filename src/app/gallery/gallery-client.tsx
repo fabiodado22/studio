@@ -90,7 +90,7 @@ function GalleryContent() {
   }, [lightboxIndex, photos]);
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-transparent overflow-x-hidden">
+    <div className="relative min-h-[100dvh] flex flex-col bg-transparent overflow-x-hidden">
       <Header>
         <Link href="/" className="text-white/60 hover:text-white transition-colors flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
            <ArrowLeft className="h-4 w-4" /> Home
@@ -194,7 +194,7 @@ function GalleryContent() {
       </main>
 
       <Dialog open={lightboxIndex !== null} onOpenChange={(open) => !open && setLightboxIndex(null)}>
-        <DialogContent className="p-0 border-none bg-black max-w-none w-full h-screen flex flex-col items-center justify-center [&>button]:hidden z-[100]">
+        <DialogContent className="p-0 border-none bg-black max-w-none w-full h-[100dvh] flex flex-col items-center justify-center [&>button]:hidden z-[100]">
           <DialogTitle className="sr-only">Visualizzazione Immagine</DialogTitle>
           <DialogDescription className="sr-only">Galleria fotografica dell'evento {activeEvent?.name}</DialogDescription>
           
@@ -279,7 +279,7 @@ function GalleryContent() {
 
 export default function GalleryClient() {
   return (
-    <Suspense fallback={<div className="flex h-screen items-center justify-center"><LoaderCircle className="animate-spin text-primary" /></div>}>
+    <Suspense fallback={<div className="flex h-[100dvh] items-center justify-center"><LoaderCircle className="animate-spin text-primary" /></div>}>
       <GalleryContent />
     </Suspense>
   );

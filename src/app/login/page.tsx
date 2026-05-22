@@ -36,7 +36,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-transparent overflow-x-hidden">
+    <div className="flex items-center justify-center min-h-[100dvh] bg-transparent overflow-x-hidden">
       <Card className="w-full max-sm glass-card border-white/5 rounded-[2rem] bg-zinc-900/40">
         <CardHeader>
           <CardTitle className="text-xl font-black uppercase tracking-tighter">Admin Login</CardTitle>

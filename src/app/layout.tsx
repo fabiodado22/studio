@@ -103,7 +103,7 @@ export default function RootLayout({
             src="/sfondo.webp"
             alt=""
             fill
-            className="object-cover"
+            className="object-cover object-bottom"
             priority
             quality={100}
           />

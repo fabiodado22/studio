@@ -36,7 +36,7 @@ export default function EventClientPage({ params }: EventClientPageProps) {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center">
+      <div className="flex h-[100dvh] w-full items-center justify-center">
         <LoaderCircle className="animate-spin text-primary" size={48} />
       </div>
     );
@@ -44,7 +44,7 @@ export default function EventClientPage({ params }: EventClientPageProps) {
 
   if (!event) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center text-white">
+      <div className="flex h-[100dvh] flex-col items-center justify-center text-white">
         <h1 className="text-4xl font-black mb-4 uppercase">EVENTO NON TROVATO</h1>
         <Link href="/" className="text-primary hover:underline flex items-center gap-2 font-bold uppercase tracking-widest text-sm">
           <ArrowLeft size={16} /> Torna alla home
@@ -56,7 +56,7 @@ export default function EventClientPage({ params }: EventClientPageProps) {
   const displayDate = format(parseISO(event.date), "EEEE d MMMM yyyy", { locale: it }).toUpperCase();
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-transparent overflow-x-hidden">
+    <div className="relative min-h-[100dvh] flex flex-col bg-transparent overflow-x-hidden">
       <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
         <Image 
           src={event.image} 
