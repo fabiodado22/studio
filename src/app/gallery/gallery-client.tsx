@@ -97,7 +97,7 @@ function GalleryContent() {
         </Link>
       </Header>
 
-      <main className="flex-1 pt-32 pb-20 px-4 md:px-6 relative z-10">
+      <main className="flex-1 pt-32 pb-[calc(env(safe-area-inset-bottom)+5rem)] px-4 md:px-6 relative z-10">
         <div className="container mx-auto max-w-7xl">
           <h1 className="text-7xl md:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-none text-center mb-12">
             FOTO
@@ -234,7 +234,7 @@ function GalleryContent() {
 
               {/* Image Container - Truly occupies the whole remaining space */}
               <div className="relative w-full flex-1 flex items-center justify-center overflow-hidden">
-                <div className="relative w-full h-full max-h-screen">
+                <div className="relative w-full h-full max-h-[100dvh]">
                   <Image 
                     src={photos[lightboxIndex].url} 
                     alt="Lightbox view" 

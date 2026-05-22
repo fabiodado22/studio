@@ -24,7 +24,7 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="mt-auto w-full max-w-2xl mx-auto px-6 pb-12 md:pb-16 z-20 pb-[calc(env(safe-area-inset-bottom)+2rem)]">
+      <div className="mt-auto w-full max-w-2xl mx-auto px-6 z-20 pb-[calc(env(safe-area-inset-bottom)+4rem)]">
         <div className="space-y-4">
           <button 
             onClick={scrollToEvents}

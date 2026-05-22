@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { ArrowRight, MessageCircle, Images } from "lucide-react";
@@ -24,9 +23,16 @@ export const EventCard = React.memo(({ event, priority, onOpenChat }: EventCardP
     const eventSlug = `${slugify(event.name)}-${event.id}`;
 
   return (
-    <Link href={`/events/${eventSlug}`} className="block outline-none" aria-label={`Dettagli per l'evento ${event.name}`}>
+    <div 
+      onClick={() => router.push(`/events/${eventSlug}`)}
+      onKeyDown={(e) => e.key === 'Enter' && router.push(`/events/${eventSlug}`)}
+      className="block outline-none cursor-pointer group" 
+      role="button"
+      tabIndex={0}
+      aria-label={`Dettagli per l'evento ${event.name}`}
+    >
       <Card 
-        className="group relative flex flex-col h-full overflow-hidden transition-all duration-500 hover:-translate-y-2 glass-card rounded-[2rem] border-white/5 cursor-pointer bg-transparent"
+        className="relative flex flex-col h-full overflow-hidden transition-all duration-500 group-hover:-translate-y-2 glass-card rounded-[2rem] border-white/5 bg-transparent"
       >
         <div className="relative w-full aspect-[9/16] overflow-hidden">
           <Image
@@ -84,7 +90,7 @@ export const EventCard = React.memo(({ event, priority, onOpenChat }: EventCardP
           </div>
         </div>
       </Card>
-    </Link>
+    </div>
   );
 });
 
