@@ -13,7 +13,7 @@ import { Event } from '@/lib/types';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Calendar, MapPin, Clock, LoaderCircle, MessageSquare, Images, Info } from 'lucide-react';
-import { format, parseISO, parse } from 'date-fns';
+import { format, parseISO, isValid } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { getDefaultEventImage } from "@/lib/placeholder-images";
 
@@ -50,9 +50,19 @@ export default function EventClientPage({ params, initialEvent }: EventClientPag
   useEffect(() => {
     if (event?.date) {
       try {
-        // Parse the date string as local time to avoid timezone shifts during hydration
-        const dateObj = parse(event.date, 'yyyy-MM-dd', new Date());
-        setDisplayDate(format(dateObj, "EEEE d MMMM yyyy", { locale: it }).toUpperCase());
+        let dateObj: Date;
+        if (event.date.includes('-') && event.date.length === 10) {
+          const [year, month, day] = event.date.split('-').map(Number);
+          dateObj = new Date(year, month - 1, day);
+        } else {
+          dateObj = parseISO(event.date);
+        }
+
+        if (isValid(dateObj)) {
+          setDisplayDate(format(dateObj, "EEEE d MMMM yyyy", { locale: it }).toUpperCase());
+        } else {
+          setDisplayDate("DATA DA DEFINIRE");
+        }
       } catch {
         setDisplayDate("DATA DA DEFINIRE");
       }

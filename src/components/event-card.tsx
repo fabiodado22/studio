@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { ArrowRight, MessageCircle, Images } from "lucide-react";
 import type { Event } from "@/lib/types";
-import { format, parse } from 'date-fns';
+import { format, parseISO, isValid } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { slugify } from "@/lib/utils";
 import React, { useState, useEffect } from "react";
@@ -24,8 +24,19 @@ export const EventCard = React.memo(({ event, onOpenChat }: EventCardProps) => {
     useEffect(() => {
       if (event.date) {
         try {
-          const dateObj = parse(event.date, 'yyyy-MM-dd', new Date());
-          setDisplayDate(format(dateObj, "dd MMM yyyy", { locale: it }).toUpperCase());
+          let dateObj: Date;
+          if (event.date.includes('-') && event.date.length === 10) {
+            const [year, month, day] = event.date.split('-').map(Number);
+            dateObj = new Date(year, month - 1, day);
+          } else {
+            dateObj = parseISO(event.date);
+          }
+
+          if (isValid(dateObj)) {
+            setDisplayDate(format(dateObj, "dd MMM yyyy", { locale: it }).toUpperCase());
+          } else {
+            setDisplayDate("DA DEFINIRE");
+          }
         } catch {
           setDisplayDate("DA DEFINIRE");
         }
