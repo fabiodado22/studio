@@ -86,9 +86,12 @@ export default async function EventPage({ params }: Props) {
   const eventLocation = eventData?.fields?.location?.stringValue || 'Fano, PU';
   const eventSlug = `${slugify(eventName)}-${id}`;
 
-  // Calculate endDate logic
+  // Logic to calculate endDate correctly for JSON-LD
+  // We assume the event is on the given eventDate. 
+  // If endTime is earlier than startTime, it means it ends the next day.
   const startDateObj = parse(`${eventDate} ${eventStartTime}`, 'yyyy-MM-dd HH:mm', new Date());
   let endDateObj = parse(`${eventDate} ${eventEndTime}`, 'yyyy-MM-dd HH:mm', new Date());
+  
   if (isBefore(endDateObj, startDateObj)) {
     endDateObj = addDays(endDateObj, 1);
   }
