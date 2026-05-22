@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -22,10 +23,21 @@ export const EventCard = React.memo(({ event, priority, onOpenChat }: EventCardP
     const location = event.location.split(',')[0].toUpperCase();
     const eventSlug = `${slugify(event.name)}-${event.id}`;
 
+    const handleNavigate = () => {
+      router.push(`/events/${eventSlug}`);
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleNavigate();
+      }
+    };
+
   return (
     <div 
-      onClick={() => router.push(`/events/${eventSlug}`)}
-      onKeyDown={(e) => e.key === 'Enter' && router.push(`/events/${eventSlug}`)}
+      onClick={handleNavigate}
+      onKeyDown={handleKeyDown}
       className="block outline-none cursor-pointer group" 
       role="button"
       tabIndex={0}

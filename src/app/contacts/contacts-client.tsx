@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -13,6 +14,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
 const contactSchema = z.object({
   name: z.string().min(2, "Il nome è troppo corto"),
@@ -24,6 +27,8 @@ type ContactFormData = z.infer<typeof contactSchema>;
 
 export default function ContactsClient() {
   const { toast } = useToast();
+  const firestore = useFirestore();
+
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
@@ -34,13 +39,28 @@ export default function ContactsClient() {
   });
 
   const onSubmit = async (data: ContactFormData) => {
-    console.log("Contact form data:", data);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    toast({
-      title: "Messaggio inviato!",
-      description: "Ti risperemo il prima possibile.",
-    });
-    form.reset();
+    if (!firestore) return;
+    
+    try {
+      const contactCol = collection(firestore, 'contactMessages');
+      await addDocumentNonBlocking(contactCol, {
+        ...data,
+        createdAt: serverTimestamp(),
+      });
+      
+      toast({
+        title: "Messaggio inviato!",
+        description: "Ti risponderemo il prima possibile.",
+      });
+      form.reset();
+    } catch (error) {
+      console.error("Error sending contact message:", error);
+      toast({
+        variant: "destructive",
+        title: "Errore nell'invio",
+        description: "Riprova più tardi.",
+      });
+    }
   };
 
   return (

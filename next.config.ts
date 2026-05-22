@@ -4,10 +4,12 @@ import type {NextConfig} from 'next';
 const nextConfig: NextConfig = {
   /* config options here */
   typescript: {
-    ignoreBuildErrors: true,
+    // Rimosso ignore durante l'audit per garantire qualità in produzione
+    ignoreBuildErrors: false,
   },
   eslint: {
-    ignoreDuringBuilds: true,
+    // Rimosso ignore durante l'audit per garantire qualità in produzione
+    ignoreDuringBuilds: false,
   },
   images: {
     remotePatterns: [

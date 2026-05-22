@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
@@ -13,6 +14,7 @@ import { ArrowLeft, LoaderCircle, ImageIcon, Download, ChevronLeft, ChevronRight
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { getDefaultEventImage } from '@/lib/placeholder-images';
 
 function GalleryContent() {
   const firestore = useFirestore();
@@ -126,7 +128,7 @@ function GalleryContent() {
                     >
                     <div className="relative h-20 w-32 rounded-xl overflow-hidden shadow-xl">
                         <Image 
-                          src={event.image || ''} 
+                          src={event.image || getDefaultEventImage().imageUrl} 
                           alt={event.name} 
                           fill 
                           className="object-cover"

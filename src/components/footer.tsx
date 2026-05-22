@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -9,8 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { useFirestore, addDocumentNonBlocking } from "@/firebase";
-import { collection, serverTimestamp } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { LoaderCircle, Instagram } from "lucide-react";
 
 const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -46,13 +47,15 @@ export function Footer() {
     if (!firestore) return;
     try {
       const subscriptionsCol = collection(firestore, "newsletterSubscriptions");
-      await addDocumentNonBlocking(subscriptionsCol, {
+      // Utilizziamo await reale per feedback bloccante più sicuro su iscrizione newsletter
+      await addDoc(subscriptionsCol, {
         email: data.email,
         createdAt: serverTimestamp(),
       });
       toast({ title: "Iscrizione confermata!" });
       form.reset();
     } catch (error) {
+      console.error("Newsletter error:", error);
       toast({ variant: "destructive", title: "Errore", description: "Riprova più tardi." });
     }
   };
