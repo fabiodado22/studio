@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, Suspense } from "react";
@@ -81,15 +82,15 @@ export default function HomeClient() {
           
           {selectedChatEvent && (
             <>
-              <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+              <div className="fixed inset-0 z-0 pointer-events-none bg-black" aria-hidden="true">
                 <Image 
                   src={selectedChatEvent.image} 
                   alt="" 
                   fill 
-                  className="object-cover opacity-30 blur-md scale-110"
+                  className="object-cover opacity-40 blur-md scale-110"
                   priority
                 />
-                <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/95" />
               </div>
 
               <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">

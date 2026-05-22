@@ -66,15 +66,15 @@ export default function EventClientPage({ params }: EventClientPageProps) {
 
   return (
     <div className="relative min-h-[100dvh] flex flex-col bg-transparent overflow-x-hidden">
-      <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+      <div className="fixed inset-0 z-0 pointer-events-none bg-black" aria-hidden="true">
         <Image 
           src={eventImage} 
           alt={`Sfondo per l'evento ${event.name}`} 
           fill 
-          className="object-cover opacity-60 blur-md scale-110"
+          className="object-cover opacity-80 blur-md scale-110"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/95" />
       </div>
 
       <div className="relative z-10 flex flex-col flex-1">
@@ -179,9 +179,9 @@ export default function EventClientPage({ params }: EventClientPageProps) {
         <DialogContent className="flex flex-col h-full w-full max-w-none rounded-none border-none bg-zinc-950 p-0 overflow-hidden [&>button]:hidden">
           <DialogTitle className="sr-only">Chat dell'evento {event.name}</DialogTitle>
           <DialogDescription className="sr-only">Partecipa alla conversazione in tempo reale.</DialogDescription>
-          <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
-            <Image src={eventImage} alt="" fill className="object-cover opacity-30 blur-md scale-110" priority />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
+          <div className="fixed inset-0 z-0 pointer-events-none bg-black" aria-hidden="true">
+            <Image src={eventImage} alt="" fill className="object-cover opacity-40 blur-md scale-110" priority />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/95" />
           </div>
           <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">
             <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
