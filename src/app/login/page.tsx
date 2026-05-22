@@ -3,8 +3,10 @@ import LoginClient from './login-client';
 import { FirebaseFullProvider } from '@/firebase/client-provider';
 
 /**
- * Metadata for the login page.
+ * Forza il rendering dinamico per la pagina di login.
  */
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'Admin Login',
   robots: {

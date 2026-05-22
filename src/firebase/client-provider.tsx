@@ -8,7 +8,6 @@ import { getFirestore } from 'firebase/firestore';
 
 /**
  * FirebaseLiteProvider: Solo Firestore. 
- * NON importa firebase/auth o firebase/storage.
  * Ideale per Homepage, Gallery, Contatti.
  */
 export function FirebaseLiteProvider({ children }: { children: ReactNode }) {
@@ -30,33 +29,44 @@ export function FirebaseLiteProvider({ children }: { children: ReactNode }) {
 
 /**
  * FirebaseFullProvider: Auth, Firestore e Storage.
- * Usato in Admin, Login e pagine Evento (per chat/prenotazioni).
+ * Gestisce in modo sicuro l'inizializzazione per evitare errori durante il prerendering di Next.js.
  */
 export function FirebaseFullProvider({ children }: { children: ReactNode }) {
   const services = useMemo(() => {
-    const { getAuth } = require('firebase/auth');
-    const { getStorage } = require('firebase/storage');
-    
     const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const firestore = getFirestore(app);
-    const auth = getAuth(app);
-    const storage = getStorage(app);
-    
-    return { app, firestore, auth, storage };
+
+    // Durante il prerendering sul server, evitiamo di inizializzare Auth e Storage
+    // che dipendono da API del browser.
+    if (typeof window === 'undefined') {
+      return { app, firestore, auth: null, storage: null };
+    }
+
+    try {
+      const { getAuth } = require('firebase/auth');
+      const { getStorage } = require('firebase/storage');
+      
+      const auth = getAuth(app);
+      const storage = getStorage(app);
+      
+      return { app, firestore, auth, storage };
+    } catch (error) {
+      console.error("FirebaseFullProvider: Error initializing Auth/Storage", error);
+      return { app, firestore, auth: null, storage: null };
+    }
   }, []);
 
   return (
     <FirebaseProvider
       firebaseApp={services.app}
-      auth={services.auth}
+      auth={services.auth ?? undefined}
       firestore={services.firestore}
-      storage={services.storage}
+      storage={services.storage ?? undefined}
     >
       {children}
     </FirebaseProvider>
   );
 }
 
-// Deprecated: mantengo per compatibilità se qualche file lo importa ancora, 
-// ma punta alla versione Full per sicurezza.
+// Deprecated: mantengo per compatibilità
 export const FirebaseClientProvider = FirebaseFullProvider;
