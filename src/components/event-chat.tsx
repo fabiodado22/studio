@@ -125,7 +125,7 @@ export function EventChat({ event, onClose }: EventChatProps) {
             </div>
             <div className="flex-1 flex flex-col items-center justify-center p-4">
                 <form onSubmit={handleJoinChat} className="w-full max-w-sm flex flex-col gap-4">
-                    <Input name="displayName" placeholder={event.chatMode === 'table' ? "Nome Tavolo" : "Il tuo nome"} required className="h-14 rounded-2xl bg-white/5 border-white/10 text-white text-center text-sm font-bold tracking-widest uppercase backdrop-blur-md" />
+                    <Input name="displayName" placeholder={event.chatMode === 'table' ? "Nome Tavolo" : "Il tuo nome"} required className="h-14 rounded-2xl bg-white/5 border-white/10 text-white text-center text-base font-bold tracking-widest uppercase backdrop-blur-md" />
                     <Button type="submit" disabled={isJoining} className="h-14 rounded-full bg-white/10 border border-white/10 hover:bg-white/20 text-white font-black text-[10px] tracking-[0.3em] uppercase backdrop-blur-xl">ENTRA</Button>
                 </form>
             </div>
@@ -162,7 +162,7 @@ export function EventChat({ event, onClose }: EventChatProps) {
       </ScrollArea>
 
       <form onSubmit={handleSendMessage} className="flex w-full items-center gap-3 pt-6 border-t border-white/5 mt-4 shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        <Input value={newMessage} onChange={(e) => setNewMessage(e.target.value)} placeholder="Scrivi..." disabled={isSending} className="h-14 rounded-2xl bg-white/5 border-white/10 text-white px-6 text-sm font-medium focus:bg-white/10 backdrop-blur-md" />
+        <Input value={newMessage} onChange={(e) => setNewMessage(e.target.value)} placeholder="Scrivi..." disabled={isSending} className="h-14 rounded-2xl bg-white/5 border-white/10 text-white px-6 text-base font-medium focus:bg-white/10 backdrop-blur-md" />
         <Button type="submit" size="icon" disabled={isSending || !newMessage.trim()} className="h-14 w-14 rounded-2xl bg-white/10 border border-white/10 hover:bg-white/20 text-white shrink-0">
             {isSending ? <LoaderCircle className="animate-spin h-5 w-5" /> : <Send className="h-5 w-5" />}
         </Button>
