@@ -1,9 +1,19 @@
-
 'use client';
 
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, Suspense } from 'react';
 import Script from 'next/script';
+
+/**
+ * Dichiarazione globale per TypeScript per riconoscere le funzioni di Google Analytics
+ * aggiunte all'oggetto window dai tag script.
+ */
+declare global {
+  interface Window {
+    gtag: (command: string, id: string, config?: any) => void;
+    dataLayer: any[];
+  }
+}
 
 /**
  * Component that explicitly tracks page views on route changes in Next.js.
