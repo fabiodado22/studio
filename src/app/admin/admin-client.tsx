@@ -1,9 +1,10 @@
+
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { useAuth, useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useAuth, useUser, useFirestore } from '@/firebase';
 import { collection, doc, updateDoc, deleteDoc, serverTimestamp, writeBatch, getDocs } from 'firebase/firestore';
 import { getStorage, ref, deleteObject } from "firebase/storage";
 import { Button } from '@/components/ui/button';
@@ -43,22 +44,33 @@ export default function AdminClient() {
   const { toast } = useToast();
   const storage = getStorage();
   
+  const [events, setEvents] = useState<Event[]>([]);
+  const [isLoadingEvents, setIsLoadingEvents] = useState(true);
   const [isFormOpen, setFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | undefined>(undefined);
   const [viewingBookingsEvent, setViewingBookingsEvent] = useState<Event | undefined>(undefined);
   const [viewingAlbumEvent, setViewingAlbumEvent] = useState<Event | undefined>(undefined);
   const [isMapsScriptLoaded, setMapsScriptLoaded] = useState(false);
 
-  const eventsCollection = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return collection(firestore, 'events');
-  }, [firestore]);
-
-  const { data: events, isLoading: isLoadingEvents } = useCollection<Omit<Event, 'id'>>(eventsCollection);
+  const fetchEvents = async () => {
+    if (!firestore) return;
+    setIsLoadingEvents(true);
+    try {
+      const q = collection(firestore, 'events');
+      const snapshot = await getDocs(q);
+      setEvents(snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })) as Event[]);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setIsLoadingEvents(false);
+    }
+  };
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/login');
+    } else if (user) {
+      fetchEvents();
     }
   }, [user, isUserLoading, router]);
 
@@ -72,11 +84,12 @@ export default function AdminClient() {
   const handleSaveSuccess = () => {
     setFormOpen(false);
     setEditingEvent(undefined);
+    fetchEvents();
   };
 
   const handleDeleteEvent = async (id: string) => {
     if (!firestore) return;
-    const eventToDelete = events?.find(e => e.id === id);
+    const eventToDelete = events.find(e => e.id === id);
     try {
       const eventRef = doc(firestore, 'events', id);
       
@@ -96,6 +109,7 @@ export default function AdminClient() {
 
       await deleteDoc(eventRef);
       toast({ title: "Evento eliminato" });
+      fetchEvents();
     } catch (error) {
       console.error("Error deleting event:", error);
       toast({ title: "Errore nell'eliminazione", variant: "destructive" });
@@ -141,7 +155,6 @@ export default function AdminClient() {
   };
 
   const formattedEvents = useMemo(() => {
-    if (!events) return [];
     return events.map(event => ({
       ...event,
       displayDate: `${format(parseISO(event.date), "d MMMM yyyy", { locale: it })}, ${event.startTime} - ${event.endTime}`
@@ -196,7 +209,7 @@ export default function AdminClient() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {formattedEvents?.map(event => (
+                {formattedEvents.map(event => (
                 <Card key={event.id} className="glass-card rounded-[2.5rem] border-white/5 flex flex-col overflow-hidden bg-zinc-900/40 shadow-xl h-full">
                     <CardHeader className="pt-8 px-6 pb-4">
                         <CardTitle className="text-xl font-black font-headline uppercase tracking-tighter leading-none min-h-[2.5rem]">{event.name}</CardTitle>

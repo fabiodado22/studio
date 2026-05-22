@@ -1,16 +1,15 @@
 
 "use client";
 
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useState, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { useDoc, useMemoFirebase, useFirestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Event } from '@/lib/types';
-import { BookingForm } from '@/components/booking-form';
-import { EventChat } from '@/components/event-chat';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Calendar, MapPin, Clock, LoaderCircle, MessageSquare, Images, Info } from 'lucide-react';
@@ -18,11 +17,20 @@ import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { getDefaultEventImage } from "@/lib/placeholder-images";
 
+const BookingForm = dynamic(() => import('@/components/booking-form').then(mod => mod.BookingForm), {
+  loading: () => <div className="space-y-4 animate-pulse"><div className="h-10 bg-white/5 rounded-xl"/><div className="h-10 bg-white/5 rounded-xl"/></div>
+});
+
+const EventChat = dynamic(() => import('@/components/event-chat').then(mod => mod.EventChat), {
+  loading: () => <div className="flex h-full items-center justify-center"><LoaderCircle className="animate-spin" /></div>
+});
+
 interface EventClientPageProps {
   params: { id: string };
+  initialEvent?: Event;
 }
 
-export default function EventClientPage({ params }: EventClientPageProps) {
+export default function EventClientPage({ params, initialEvent }: EventClientPageProps) {
   const { id: slugId } = params;
   const id = slugId.includes('-') ? slugId.split('-').pop()! : slugId;
   const firestore = useFirestore();
@@ -34,9 +42,11 @@ export default function EventClientPage({ params }: EventClientPageProps) {
     return doc(firestore, 'events', id);
   }, [firestore, id]);
 
-  const { data: event, isLoading } = useDoc<Omit<Event, 'id'>>(eventRef);
+  const { data: fetchedEvent, isLoading } = useDoc<Omit<Event, 'id'>>(initialEvent ? null : eventRef);
+  
+  const event = useMemo(() => initialEvent || fetchedEvent, [initialEvent, fetchedEvent]);
 
-  if (isLoading) {
+  if (isLoading && !initialEvent) {
     return (
       <div className="flex h-[100dvh] w-full items-center justify-center">
         <LoaderCircle className="animate-spin text-primary" size={48} />
@@ -69,7 +79,7 @@ export default function EventClientPage({ params }: EventClientPageProps) {
       <div className="fixed inset-0 z-0 pointer-events-none bg-black" aria-hidden="true">
         <Image 
           src={eventImage} 
-          alt={`Sfondo per l'evento ${event.name}`} 
+          alt="" 
           fill 
           className="object-cover opacity-80 blur-md scale-110"
           priority
@@ -180,7 +190,7 @@ export default function EventClientPage({ params }: EventClientPageProps) {
           <DialogTitle className="sr-only">Chat dell'evento {event.name}</DialogTitle>
           <DialogDescription className="sr-only">Partecipa alla conversazione in tempo reale.</DialogDescription>
           <div className="fixed inset-0 z-0 pointer-events-none bg-black" aria-hidden="true">
-            <Image src={eventImage} alt="" fill className="object-cover opacity-40 blur-md scale-110" priority />
+            <Image src={eventImage} alt="" fill className="object-cover opacity-40 blur-md scale-110" />
             <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/95" />
           </div>
           <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">

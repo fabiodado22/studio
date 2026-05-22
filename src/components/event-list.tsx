@@ -1,8 +1,9 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { collection, query, orderBy } from 'firebase/firestore';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, getDocs } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 import { EventCard } from "./event-card";
 import type { Event } from "@/lib/types";
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,60 +18,68 @@ export function EventList({ onOpenChat }: EventListProps) {
   const firestore = useFirestore();
   const [upcomingEvents, setUpcomingEvents] = useState<any[]>([]);
   const [pastEvents, setPastEvents] = useState<any[]>([]);
-
-  const eventsCollection = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'events'), orderBy('date', 'asc'));
-  }, [firestore]);
-  
-  const { data: events, isLoading } = useCollection<Omit<Event, 'id'>>(eventsCollection);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!events) return;
+    async function fetchEvents() {
+      if (!firestore) return;
+      setIsLoading(true);
+      try {
+        const eventsQuery = query(collection(firestore, 'events'), orderBy('date', 'asc'));
+        const snapshot = await getDocs(eventsQuery);
+        const eventsData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })) as Event[];
 
-    const now = new Date();
-    const today = startOfDay(now);
+        const now = new Date();
+        const today = startOfDay(now);
 
-    const getEndDateTime = (eventData: Omit<Event, 'id'>, date: Date): Date => {
-        const startTime = parse(eventData.startTime, 'HH:mm', date);
-        let endTime = parse(eventData.endTime, 'HH:mm', date);
-        if (isBefore(endTime, startTime)) {
-            endTime = addDays(endTime, 1);
-        }
-        return endTime;
-    };
-
-    const processedEvents = [...events].map(event => {
-        let eventDate = parseISO(event.date);
-        
-        if (event.recurrence === 'weekly') {
-          let safetyCounter = 0;
-          while (isPast(getEndDateTime(event, eventDate)) && eventDate < addWeeks(today, 52) && safetyCounter < 52) {
-            eventDate = addWeeks(eventDate, 1);
-            safetyCounter++;
-          }
-        }
-        
-        return { 
-          ...event, 
-          date: format(eventDate, 'yyyy-MM-dd'),
-          dateObj: eventDate,
-          endDateTime: getEndDateTime(event, eventDate)
+        const getEndDateTime = (eventData: Event, date: Date): Date => {
+            const startTime = parse(eventData.startTime, 'HH:mm', date);
+            let endTime = parse(eventData.endTime, 'HH:mm', date);
+            if (isBefore(endTime, startTime)) {
+                endTime = addDays(endTime, 1);
+            }
+            return endTime;
         };
-    });
 
-    const upcoming = processedEvents
-      .filter(event => event.endDateTime >= now)
-      .sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime());
+        const processedEvents = eventsData.map(event => {
+            let eventDate = parseISO(event.date);
+            
+            if (event.recurrence === 'weekly') {
+              let safetyCounter = 0;
+              while (isPast(getEndDateTime(event, eventDate)) && eventDate < addWeeks(today, 52) && safetyCounter < 52) {
+                eventDate = addWeeks(eventDate, 1);
+                safetyCounter++;
+              }
+            }
+            
+            return { 
+              ...event, 
+              date: format(eventDate, 'yyyy-MM-dd'),
+              dateObj: eventDate,
+              endDateTime: getEndDateTime(event, eventDate)
+            };
+        });
 
-    const concluded = processedEvents
-      .filter(event => event.endDateTime < now)
-      .sort((a, b) => b.dateObj.getTime() - a.dateObj.getTime())
-      .slice(0, 3);
+        const upcoming = processedEvents
+          .filter(event => event.endDateTime >= now)
+          .sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime());
 
-    setUpcomingEvents(upcoming);
-    setPastEvents(concluded);
-  }, [events]);
+        const concluded = processedEvents
+          .filter(event => event.endDateTime < now)
+          .sort((a, b) => b.dateObj.getTime() - a.dateObj.getTime())
+          .slice(0, 3);
+
+        setUpcomingEvents(upcoming);
+        setPastEvents(concluded);
+      } catch (e) {
+        console.error("Error fetching events:", e);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    
+    fetchEvents();
+  }, [firestore]);
 
 
   if (isLoading) {
@@ -99,7 +108,6 @@ export function EventList({ onOpenChat }: EventListProps) {
                 key={`${event.id}-${event.date}`} 
                 event={event as Event} 
                 onOpenChat={onOpenChat} 
-                priority={index === 0}
               />
             ))}
           </div>

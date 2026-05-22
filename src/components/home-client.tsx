@@ -1,15 +1,20 @@
+
 "use client";
 
 import { useState, Suspense } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Header } from "@/components/header";
 import { Hero } from "@/components/hero";
 import { EventList } from "@/components/event-list";
 import { Footer } from "@/components/footer";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { EventChat } from "@/components/event-chat";
 import { LoaderCircle } from "lucide-react";
 import type { Event } from "@/lib/types";
+
+const EventChat = dynamic(() => import('@/components/event-chat').then(mod => mod.EventChat), {
+  loading: () => <div className="flex h-full items-center justify-center"><LoaderCircle className="animate-spin text-primary" /></div>
+});
 
 export default function HomeClient() {
   const [selectedChatEvent, setSelectedChatEvent] = useState<Event | null>(null);
@@ -80,7 +85,6 @@ export default function HomeClient() {
                   alt="" 
                   fill 
                   className="object-cover opacity-40 blur-md scale-110"
-                  priority
                 />
                 <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/95" />
               </div>

@@ -1,9 +1,10 @@
+
 import { Metadata } from 'next';
 import LoginClient from './login-client';
+import { FirebaseClientProvider } from '@/firebase';
 
 /**
  * Metadata for the login page.
- * Explicitly set to noindex to prevent crawlers from indexing the login area.
  */
 export const metadata: Metadata = {
   title: 'Admin Login',
@@ -14,5 +15,9 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  return <LoginClient />;
+  return (
+    <FirebaseClientProvider>
+      <LoginClient />
+    </FirebaseClientProvider>
+  );
 }

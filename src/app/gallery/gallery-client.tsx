@@ -7,8 +7,8 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, Query } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { collection, query, orderBy, getDocs, limit } from 'firebase/firestore';
 import { Event, EventPhoto } from '@/lib/types';
 import { ArrowLeft, LoaderCircle, ImageIcon, Download, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -21,34 +21,59 @@ function GalleryContent() {
   const searchParams = useSearchParams();
   const initialEventId = searchParams.get('eventId');
   
+  const [events, setEvents] = useState<Event[]>([]);
+  const [photos, setPhotos] = useState<EventPhoto[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(initialEventId);
+  const [isLoadingEvents, setIsLoadingEvents] = useState(true);
+  const [isLoadingPhotos, setIsLoadingPhotos] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const eventsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'events'), orderBy('date', 'desc'));
-  }, [firestore]);
-
-  const { data: events, isLoading: isLoadingEvents } = useCollection<Omit<Event, 'id'>>(eventsQuery);
+  useEffect(() => {
+    async function fetchEvents() {
+      if (!firestore) return;
+      try {
+        const q = query(collection(firestore, 'events'), orderBy('date', 'desc'));
+        const snapshot = await getDocs(q);
+        const data = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })) as Event[];
+        setEvents(data);
+        if (!selectedEventId && data.length > 0) {
+          setSelectedEventId(data[0].id);
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setIsLoadingEvents(false);
+      }
+    }
+    fetchEvents();
+  }, [firestore, selectedEventId]);
 
   useEffect(() => {
-    if (initialEventId) {
-      setSelectedEventId(initialEventId);
+    async function fetchPhotos() {
+      if (!firestore || !selectedEventId) return;
+      setIsLoadingPhotos(true);
+      try {
+        const q = query(
+          collection(firestore, 'events', selectedEventId, 'photos'), 
+          orderBy('createdAt', 'desc'),
+          limit(20) // Limit initial load
+        );
+        const snapshot = await getDocs(q);
+        const data = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id })) as EventPhoto[];
+        setPhotos(data);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setIsLoadingPhotos(false);
+      }
     }
-  }, [initialEventId]);
+    fetchPhotos();
+  }, [firestore, selectedEventId]);
 
   const activeEvent = useMemo(() => {
-    if (!events || events.length === 0) return null;
-    if (selectedEventId) return events.find(e => e.id === selectedEventId) || events[0];
-    return events[0];
+    if (events.length === 0) return null;
+    return events.find(e => e.id === selectedEventId) || events[0];
   }, [events, selectedEventId]);
-
-  const photosQuery = useMemoFirebase(() => {
-    if (!firestore || !activeEvent) return null;
-    return query(collection(firestore, 'events', activeEvent.id, 'photos'), orderBy('createdAt', 'desc'));
-  }, [firestore, activeEvent]);
-
-  const { data: photos, isLoading: isLoadingPhotos } = useCollection<Omit<EventPhoto, 'id'>>(photosQuery as Query<Omit<EventPhoto, 'id'>> | null);
 
   const handleDownload = async (url: string, filename: string) => {
     try {
@@ -112,7 +137,7 @@ function GalleryContent() {
 
             {isLoadingEvents ? (
                 <div className="flex justify-center py-4"><LoaderCircle className="animate-spin" /></div>
-            ) : events && events.length > 0 ? (
+            ) : events.length > 0 ? (
                 <div className="flex gap-4 overflow-x-auto pb-4 no-scrollbar">
                 {events.map((event) => (
                     <div 
@@ -154,13 +179,13 @@ function GalleryContent() {
                       <h3 className="text-3xl md:text-4xl font-black font-headline text-white tracking-widest uppercase">{activeEvent.name}</h3>
                     </div>
                     <span className="text-xs font-bold text-white/40 tracking-widest uppercase mb-1">
-                        {isLoadingPhotos ? "..." : `${photos?.length || 0} IMMAGINI`}
+                        {isLoadingPhotos ? "..." : `${photos.length} IMMAGINI`}
                     </span>
                 </div>
 
                 {isLoadingPhotos ? (
                     <div className="flex justify-center py-20"><LoaderCircle className="animate-spin text-white/20" size={40} /></div>
-                ) : photos && photos.length > 0 ? (
+                ) : photos.length > 0 ? (
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
                         {photos.map((photo, i) => (
                             <div 
@@ -170,11 +195,10 @@ function GalleryContent() {
                             >
                                 <Image 
                                     src={photo.url} 
-                                    alt={`Foto gallery ${i}`} 
+                                    alt="" 
                                     fill 
                                     className="object-cover group-hover:scale-105 transition-transform duration-700"
                                     sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-                                    loading="lazy"
                                 />
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                   <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 transform scale-90 group-hover:scale-100 transition-transform">
@@ -202,7 +226,6 @@ function GalleryContent() {
           
           {lightboxIndex !== null && photos && (
             <div className="relative w-full h-full flex flex-col items-center justify-center">
-              {/* Header Controls */}
               <div className="absolute top-0 left-0 w-full p-6 flex items-center justify-between z-[110] bg-gradient-to-b from-black/80 to-transparent">
                 <div className="flex flex-col gap-0.5 px-4 py-2 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10">
                   <div className="text-white text-[10px] md:text-xs font-black tracking-[0.2em] uppercase leading-tight">
@@ -234,20 +257,17 @@ function GalleryContent() {
                 </div>
               </div>
 
-              {/* Image Container - Truly occupies the whole remaining space */}
               <div className="relative w-full flex-1 flex items-center justify-center overflow-hidden">
                 <div className="relative w-full h-full max-h-[100dvh]">
                   <Image 
                     src={photos[lightboxIndex].url} 
-                    alt="Lightbox view" 
+                    alt="" 
                     fill
                     className="object-contain"
-                    priority
                     sizes="100vw"
                   />
                 </div>
 
-                {/* Navigation Arrows - Desktop only or large tap areas for mobile */}
                 {lightboxIndex > 0 && (
                   <Button 
                     variant="ghost" 

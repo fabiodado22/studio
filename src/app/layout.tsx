@@ -1,8 +1,8 @@
+
 import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import { FirebaseClientProvider } from '@/firebase';
 import GoogleAnalytics from '@/components/analytics';
 import Image from 'next/image';
 
@@ -39,13 +39,6 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
   },
   openGraph: {
     title: 'FAN EVENTI | Eventi a Fano e Dintorni',
@@ -108,9 +101,7 @@ export default function RootLayout({
         </div>
 
         <div className="relative z-[1] flex flex-col min-h-[100dvh]">
-          <FirebaseClientProvider>
-            {children}
-          </FirebaseClientProvider>
+          {children}
         </div>
         <Toaster />
       </body>

@@ -14,11 +14,10 @@ import { getDefaultEventImage } from "@/lib/placeholder-images";
 
 interface EventCardProps {
   event: Event;
-  priority?: boolean;
   onOpenChat?: (event: Event) => void;
 }
 
-export const EventCard = React.memo(({ event, priority, onOpenChat }: EventCardProps) => {
+export const EventCard = React.memo(({ event, onOpenChat }: EventCardProps) => {
     const router = useRouter();
     
     let displayDate = "DATA DA DEFINIRE";
@@ -58,10 +57,9 @@ export const EventCard = React.memo(({ event, priority, onOpenChat }: EventCardP
         <div className="relative w-full aspect-[9/16] overflow-hidden">
           <Image
             src={eventImage}
-            alt={`Locandina evento ${event.name}`}
+            alt=""
             fill
             className="object-cover transition-transform duration-700 group-hover:scale-105"
-            priority={priority}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/10 to-transparent" />

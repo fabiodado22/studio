@@ -1,9 +1,10 @@
+
 import { Metadata } from 'next';
 import AdminClient from './admin-client';
+import { FirebaseClientProvider } from '@/firebase';
 
 /**
  * Metadata for the admin page.
- * Strictly set to noindex to prevent search engines from indexing management areas.
  */
 export const metadata: Metadata = {
   title: 'Gestione Eventi',
@@ -14,5 +15,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminPage() {
-  return <AdminClient />;
+  return (
+    <FirebaseClientProvider>
+      <AdminClient />
+    </FirebaseClientProvider>
+  );
 }
