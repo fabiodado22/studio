@@ -10,6 +10,7 @@ import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { slugify } from "@/lib/utils";
 import React from "react";
+import { getDefaultEventImage } from "@/lib/placeholder-images";
 
 interface EventCardProps {
   event: Event;
@@ -19,9 +20,17 @@ interface EventCardProps {
 
 export const EventCard = React.memo(({ event, priority, onOpenChat }: EventCardProps) => {
     const router = useRouter();
-    const displayDate = format(parseISO(event.date), "dd MMM yyyy", { locale: it }).toUpperCase();
-    const location = event.location.split(',')[0].toUpperCase();
+    
+    let displayDate = "DATA DA DEFINIRE";
+    try {
+      displayDate = format(parseISO(event.date), "dd MMM yyyy", { locale: it }).toUpperCase();
+    } catch {
+      displayDate = "DATA DA DEFINIRE";
+    }
+
+    const location = event.location ? event.location.split(',')[0].toUpperCase() : "LUOGO DA DEFINIRE";
     const eventSlug = `${slugify(event.name)}-${event.id}`;
+    const eventImage = event.image || getDefaultEventImage().imageUrl;
 
     const handleNavigate = () => {
       router.push(`/events/${eventSlug}`);
@@ -48,7 +57,7 @@ export const EventCard = React.memo(({ event, priority, onOpenChat }: EventCardP
       >
         <div className="relative w-full aspect-[9/16] overflow-hidden">
           <Image
-            src={event.image}
+            src={eventImage}
             alt={`Locandina evento ${event.name}`}
             fill
             className="object-cover transition-transform duration-700 group-hover:scale-105"

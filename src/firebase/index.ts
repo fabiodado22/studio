@@ -1,3 +1,4 @@
+
 'use client';
 
 import { firebaseConfig } from '@/firebase/config';
@@ -26,11 +27,7 @@ export function initializeFirebase(): FirebaseServices {
   let app: FirebaseApp;
 
   if (!getApps().length) {
-    try {
-      app = initializeApp();
-    } catch (e) {
-      app = initializeApp(firebaseConfig);
-    }
+    app = initializeApp(firebaseConfig);
   } else {
     app = getApp();
   }

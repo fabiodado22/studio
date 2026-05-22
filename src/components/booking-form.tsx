@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { format, parse, addMinutes, isBefore, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
-import { collection, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { signInAnonymously } from "firebase/auth";
 
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import type { Event } from "@/lib/types";
 import { CalendarIcon, Instagram, Phone, Users, Clock, LoaderCircle } from "lucide-react";
-import { useFirebase, addDocumentNonBlocking, useUser } from "@/firebase";
+import { useFirebase, useUser } from "@/firebase";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface BookingFormProps {
@@ -141,32 +141,42 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
       return;
     }
 
-    const bookingData: any = {
-        eventId: event.id,
-        userId: user.uid,
-        instagramUsername: data.instagram.startsWith('@') ? data.instagram.substring(1) : data.instagram,
-        phoneNumber: data.phone,
-        dateOfBirth: format(data.dob, "yyyy-MM-dd"),
-        eventDate: format(parseISO(event.date), "yyyy-MM-dd"),
-        createdAt: serverTimestamp(),
-    };
+    try {
+      const bookingData: any = {
+          eventId: event.id,
+          userId: user.uid,
+          instagramUsername: data.instagram.startsWith('@') ? data.instagram.substring(1) : data.instagram,
+          phoneNumber: data.phone,
+          dateOfBirth: format(data.dob, "yyyy-MM-dd"),
+          eventDate: format(parseISO(event.date), "yyyy-MM-dd"),
+          createdAt: serverTimestamp(),
+      };
 
-    if (requiresGuests) {
-        bookingData.numberOfGuests = data.guests;
-    }
-    if (requiresTime) {
-        bookingData.desiredTime = data.time;
-    }
-    
-    const bookingsColRef = collection(firestore, `events/${event.id}/bookings`);
-    addDocumentNonBlocking(bookingsColRef, bookingData);
+      if (requiresGuests) {
+          bookingData.numberOfGuests = data.guests;
+      }
+      if (requiresTime) {
+          bookingData.desiredTime = data.time;
+      }
+      
+      const bookingsColRef = collection(firestore, `events/${event.id}/bookings`);
+      await addDoc(bookingsColRef, bookingData);
 
-    toast({
-        title: "Prenotazione ricevuta!",
-        description: "Ti contatteremo a breve su WhatsApp o Instagram.",
-    });
-    setIsSubmitting(false);
-    onClose();
+      toast({
+          title: "Prenotazione ricevuta!",
+          description: "Ti contatteremo a breve su WhatsApp o Instagram.",
+      });
+      onClose();
+    } catch (error) {
+      console.error("Error saving booking:", error);
+      toast({
+        variant: "destructive",
+        title: "Errore",
+        description: "Impossibile completare la prenotazione. Riprova.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
   
   if (isUserLoading || !sixteenYearsAgo) {

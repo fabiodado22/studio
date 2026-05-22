@@ -14,8 +14,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const contactSchema = z.object({
   name: z.string().min(2, "Il nome è troppo corto"),
@@ -43,7 +43,7 @@ export default function ContactsClient() {
     
     try {
       const contactCol = collection(firestore, 'contactMessages');
-      await addDocumentNonBlocking(contactCol, {
+      await addDoc(contactCol, {
         ...data,
         createdAt: serverTimestamp(),
       });

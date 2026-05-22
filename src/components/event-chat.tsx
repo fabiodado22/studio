@@ -1,8 +1,9 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useUser, useFirebase, useCollection, useMemoFirebase, addDocumentNonBlocking } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, Timestamp } from "firebase/firestore";
+import { useUser, useFirebase, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, orderBy, serverTimestamp, Timestamp, addDoc } from "firebase/firestore";
 import { signInAnonymously } from "firebase/auth";
 import type { Event, ChatMessage } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -40,14 +41,14 @@ export function EventChat({ event, onClose }: EventChatProps) {
   const [isJoining, setIsJoining] = useState(false);
   const [newMessage, setNewMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const messagesCollection = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'events', event.id, 'messages'), orderBy('createdAt', 'asc'));
   }, [firestore, event.id]);
 
-  const { data: messages, isLoading: isLoadingMessages } = useCollection<Omit<ChatMessage, 'id'>>(messagesCollection);
+  const { data: messages, isLoading: isLoadingMessages } = useCollection<Omit<ChatMessage, 'id'>>(messagesCollection, "event_chat");
 
   useEffect(() => {
     if (!isUserLoading && !user) signInAnonymously(auth).catch(console.error);
@@ -73,7 +74,9 @@ export function EventChat({ event, onClose }: EventChatProps) {
   }, [user, event]);
 
   useEffect(() => {
-    if (scrollAreaRef.current) setTimeout(() => scrollAreaRef.current?.scrollTo({ top: scrollAreaRef.current.scrollHeight, behavior: 'smooth' }), 100);
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
   }, [messages]);
 
   const handleJoinChat = (e: React.FormEvent) => {
@@ -92,11 +95,20 @@ export function EventChat({ event, onClose }: EventChatProps) {
     e.preventDefault();
     if (!firestore || !user || !displayName || !newMessage.trim()) return;
     setIsSending(true);
-    addDocumentNonBlocking(collection(firestore, `events/${event.id}/messages`), {
-        eventId: event.id, userId: user.uid, displayName, text: newMessage.trim(), createdAt: serverTimestamp(),
-    });
-    setNewMessage("");
-    setIsSending(false);
+    try {
+      await addDoc(collection(firestore, `events/${event.id}/messages`), {
+          eventId: event.id, 
+          userId: user.uid, 
+          displayName, 
+          text: newMessage.trim(), 
+          createdAt: serverTimestamp(),
+      });
+      setNewMessage("");
+    } catch (error) {
+      console.error("Error sending message:", error);
+    } finally {
+      setIsSending(false);
+    }
   };
 
   if (isUserLoading || !user) return <div className="flex items-center justify-center h-full"><LoaderCircle className="animate-spin text-primary" /></div>;
@@ -131,7 +143,7 @@ export function EventChat({ event, onClose }: EventChatProps) {
         </div>
       </div>
       
-      <ScrollArea className="flex-1 pr-4" ref={scrollAreaRef}>
+      <ScrollArea className="flex-1 pr-4">
          <div className="flex flex-col gap-6 p-1">
           {messages?.map((msg) => {
                 const isMe = msg.userId === user.uid;
@@ -145,6 +157,7 @@ export function EventChat({ event, onClose }: EventChatProps) {
                   </div>
                 );
             })}
+            <div ref={messagesEndRef} />
         </div>
       </ScrollArea>
 

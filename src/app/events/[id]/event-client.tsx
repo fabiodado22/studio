@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { Suspense, useState } from 'react';
@@ -15,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Calendar, MapPin, Clock, LoaderCircle, MessageSquare, Images, Info } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
+import { getDefaultEventImage } from "@/lib/placeholder-images";
 
 interface EventClientPageProps {
   params: { id: string };
@@ -53,13 +55,20 @@ export default function EventClientPage({ params }: EventClientPageProps) {
     );
   }
 
-  const displayDate = format(parseISO(event.date), "EEEE d MMMM yyyy", { locale: it }).toUpperCase();
+  const eventImage = event.image || getDefaultEventImage().imageUrl;
+  
+  let displayDate = "DATA DA DEFINIRE";
+  try {
+    displayDate = format(parseISO(event.date), "EEEE d MMMM yyyy", { locale: it }).toUpperCase();
+  } catch {
+    displayDate = "DATA DA DEFINIRE";
+  }
 
   return (
     <div className="relative min-h-[100dvh] flex flex-col bg-transparent overflow-x-hidden">
       <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
         <Image 
-          src={event.image} 
+          src={eventImage} 
           alt={`Sfondo per l'evento ${event.name}`} 
           fill 
           className="object-cover opacity-60 blur-md scale-110"
@@ -171,7 +180,7 @@ export default function EventClientPage({ params }: EventClientPageProps) {
           <DialogTitle className="sr-only">Chat dell'evento {event.name}</DialogTitle>
           <DialogDescription className="sr-only">Partecipa alla conversazione in tempo reale.</DialogDescription>
           <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
-            <Image src={event.image} alt="" fill className="object-cover opacity-30 blur-md scale-110" priority />
+            <Image src={eventImage} alt="" fill className="object-cover opacity-30 blur-md scale-110" priority />
             <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/90" />
           </div>
           <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">

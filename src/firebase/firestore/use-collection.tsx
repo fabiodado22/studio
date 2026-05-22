@@ -35,10 +35,12 @@ export interface UseCollectionResult<T> {
  * @template T Optional type for document data. Defaults to any.
  * @param {CollectionReference<DocumentData> | Query<DocumentData> | null | undefined} targetRefOrQuery -
  * The Firestore CollectionReference or Query. Waits if null/undefined.
+ * @param {string} debugPath - A descriptive string for debugging permission errors.
  * @returns {UseCollectionResult<T>} Object with data, isLoading, error.
  */
 export function useCollection<T = any>(
     targetRefOrQuery: CollectionReference<DocumentData> | Query<DocumentData> | null | undefined,
+    debugPath: string = "collection_query"
 ): UseCollectionResult<T> {
   type ResultItemType = WithId<T>;
   type StateDataType = ResultItemType[] | null;
@@ -70,10 +72,9 @@ export function useCollection<T = any>(
         setIsLoading(false);
       },
       (err: FirestoreError) => {
-        // Gestione errore senza accedere a proprietà interne del SDK
         const contextualError = new FirestorePermissionError({
           operation: 'list',
-          path: 'collection_query',
+          path: debugPath,
         });
 
         setError(contextualError);
@@ -85,7 +86,7 @@ export function useCollection<T = any>(
     );
 
     return () => unsubscribe();
-  }, [targetRefOrQuery]);
+  }, [targetRefOrQuery, debugPath]);
 
   return { data, isLoading, error };
 }
