@@ -1,7 +1,6 @@
-
 import { Metadata } from 'next';
 import HomeClient from '@/components/home-client';
-import { FirebaseClientProvider } from '@/firebase';
+import { FirebaseLiteProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
   title: 'Il Punto di Riferimento per gli Eventi a Fano',
@@ -18,8 +17,8 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <FirebaseClientProvider>
+    <FirebaseLiteProvider>
       <HomeClient />
-    </FirebaseClientProvider>
+    </FirebaseLiteProvider>
   );
 }

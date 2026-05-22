@@ -1,9 +1,8 @@
-
 import { Metadata } from 'next';
 import EventClientPage from './event-client';
 import { slugify } from '@/lib/utils';
 import { parse, addDays, isBefore, isValid } from 'date-fns';
-import { FirebaseClientProvider } from '@/firebase';
+import { FirebaseFullProvider } from '@/firebase/client-provider';
 import { Event } from '@/lib/types';
 
 interface Props {
@@ -86,7 +85,6 @@ export default async function EventPage({ params }: Props) {
     );
   }
 
-  // Logic to calculate endDate correctly for JSON-LD with safety checks
   const startDateStr = `${event.date} ${event.startTime}`;
   const endDateStr = `${event.date} ${event.endTime}`;
   
@@ -134,9 +132,9 @@ export default async function EventPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <FirebaseClientProvider>
+      <FirebaseFullProvider>
         <EventClientPage params={resolvedParams} initialEvent={event} />
-      </FirebaseClientProvider>
+      </FirebaseFullProvider>
     </>
   );
 }

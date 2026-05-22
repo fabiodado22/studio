@@ -1,7 +1,6 @@
-
 import { Metadata } from 'next';
 import GalleryClient from './gallery-client';
-import { FirebaseClientProvider } from '@/firebase';
+import { FirebaseLiteProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
   title: 'Gallery Foto',
@@ -42,9 +41,9 @@ export default function GalleryPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <FirebaseClientProvider>
+      <FirebaseLiteProvider>
         <GalleryClient />
-      </FirebaseClientProvider>
+      </FirebaseLiteProvider>
     </>
   );
 }

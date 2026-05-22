@@ -1,7 +1,6 @@
-
 import { Metadata } from 'next';
 import ContactsClient from './contacts-client';
-import { FirebaseClientProvider } from '@/firebase';
+import { FirebaseLiteProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
   title: 'Contatti',
@@ -42,9 +41,9 @@ export default function ContactsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <FirebaseClientProvider>
+      <FirebaseLiteProvider>
         <ContactsClient />
-      </FirebaseClientProvider>
+      </FirebaseLiteProvider>
     </>
   );
 }

@@ -1,7 +1,6 @@
-
 import { Metadata } from 'next';
 import LoginClient from './login-client';
-import { FirebaseClientProvider } from '@/firebase';
+import { FirebaseFullProvider } from '@/firebase/client-provider';
 
 /**
  * Metadata for the login page.
@@ -16,8 +15,8 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <FirebaseClientProvider>
+    <FirebaseFullProvider>
       <LoginClient />
-    </FirebaseClientProvider>
+    </FirebaseFullProvider>
   );
 }

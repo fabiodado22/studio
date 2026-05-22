@@ -1,7 +1,6 @@
-
 import { Metadata } from 'next';
 import AdminClient from './admin-client';
-import { FirebaseClientProvider } from '@/firebase';
+import { FirebaseFullProvider } from '@/firebase/client-provider';
 
 /**
  * Metadata for the admin page.
@@ -16,8 +15,8 @@ export const metadata: Metadata = {
 
 export default function AdminPage() {
   return (
-    <FirebaseClientProvider>
+    <FirebaseFullProvider>
       <AdminClient />
-    </FirebaseClientProvider>
+    </FirebaseFullProvider>
   );
 }
