@@ -1,4 +1,3 @@
-
 import { MetadataRoute } from 'next'
 import { slugify } from '@/lib/utils'
 
@@ -8,7 +7,7 @@ import { slugify } from '@/lib/utils'
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://faneventi.it'
-  const projectId = 'studio-5337272166-17622'
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -30,6 +29,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     },
   ]
+
+  if (!projectId) {
+    console.warn('Sitemap: NEXT_PUBLIC_FIREBASE_PROJECT_ID non configurato.');
+    return staticRoutes;
+  }
 
   try {
     // Recupero dinamico degli eventi via REST API per l'indicizzazione

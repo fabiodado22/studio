@@ -1,6 +1,6 @@
-
 import { Metadata } from 'next';
 import EventClientPage from './event-client';
+import { slugify } from '@/lib/utils';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -14,7 +14,14 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id: slugId } = await params;
   const id = slugId.includes('-') ? slugId.split('-').pop()! : slugId;
-  const projectId = 'studio-5337272166-17622';
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+
+  if (!projectId) {
+    return {
+      title: 'Dettagli Evento | FAN EVENTI',
+      description: 'Scopri i dettagli dell\'evento e prenota il tuo posto.',
+    };
+  }
 
   try {
     const response = await fetch(
