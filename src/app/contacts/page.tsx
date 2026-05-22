@@ -1,3 +1,4 @@
+
 import { Metadata } from 'next';
 import ContactsClient from './contacts-client';
 

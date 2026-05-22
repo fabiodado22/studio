@@ -1,3 +1,4 @@
+
 import { Metadata } from 'next';
 import EventClientPage from './event-client';
 import { slugify } from '@/lib/utils';
@@ -39,13 +40,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
       openGraph: {
         url: `https://faneventi.it/events/${eventSlug}`,
-        title: `${eventName} | FAN EVENTI`,
+        title: eventName,
         description: eventDescription,
         images: eventImage ? [
           {
             url: eventImage,
-            width: 800,
-            height: 1200,
             alt: eventName,
           }
         ] : [],

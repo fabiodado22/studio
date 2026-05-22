@@ -1,3 +1,4 @@
+
 import { Metadata } from 'next';
 import HomeClient from '@/components/home-client';
 
