@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useEffect, useState } from "react";
@@ -103,7 +102,7 @@ export function BookingForm({ event, onClose }: BookingFormProps) {
   }, []);
 
   useEffect(() => {
-      if (!isUserLoading && !user) {
+      if (!isUserLoading && !user && auth) {
           signInAnonymously(auth).catch((error) => {
               console.error("Anonymous sign-in failed:", error);
           });

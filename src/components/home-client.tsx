@@ -10,6 +10,7 @@ import { Footer } from "@/components/footer";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { LoaderCircle } from "lucide-react";
 import type { Event } from "@/lib/types";
+import { FirebaseFullProvider } from "@/firebase/client-provider";
 
 const EventChat = dynamic(() => import('@/components/event-chat').then(mod => mod.EventChat), {
   loading: () => <div className="flex h-full items-center justify-center"><LoaderCircle className="animate-spin text-primary" /></div>
@@ -90,10 +91,12 @@ export default function HomeClient() {
 
               <div className="relative z-10 flex flex-col h-full p-6 pt-10 backdrop-blur-xl">
                 <Suspense fallback={<LoaderCircle className="animate-spin mx-auto text-primary" />}>
-                  <EventChat 
-                    event={selectedChatEvent} 
-                    onClose={() => setSelectedChatEvent(null)}
-                  />
+                  <FirebaseFullProvider>
+                    <EventChat 
+                      event={selectedChatEvent} 
+                      onClose={() => setSelectedChatEvent(null)}
+                    />
+                  </FirebaseFullProvider>
                 </Suspense>
               </div>
             </>

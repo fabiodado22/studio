@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -51,7 +50,7 @@ export function EventChat({ event, onClose }: EventChatProps) {
   const { data: messages, isLoading: isLoadingMessages } = useCollection<Omit<ChatMessage, 'id'>>(messagesCollection, "event_chat");
 
   useEffect(() => {
-    if (!isUserLoading && !user) signInAnonymously(auth).catch(console.error);
+    if (!isUserLoading && !user && auth) signInAnonymously(auth).catch(console.error);
   }, [user, isUserLoading, auth]);
 
   useEffect(() => {
