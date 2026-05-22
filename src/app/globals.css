@@ -48,7 +48,6 @@
   }
 
   /* Rende i container di NextJS trasparenti per vedere lo sfondo */
-  body > div:first-child,
   #__next,
   #root {
     background: transparent !important;
