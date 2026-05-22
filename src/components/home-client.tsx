@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, Suspense } from "react";
@@ -22,10 +21,8 @@ export default function HomeClient() {
     "image": "https://faneventi.it/logo.png",
     "@id": "https://faneventi.it",
     "url": "https://faneventi.it",
-    "telephone": "",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "",
       "addressLocality": "Fano",
       "postalCode": "61032",
       "addressCountry": "IT"
@@ -38,13 +35,7 @@ export default function HomeClient() {
     "openingHoursSpecification": {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday"
+        "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
       ],
       "opens": "00:00",
       "closes": "23:59"

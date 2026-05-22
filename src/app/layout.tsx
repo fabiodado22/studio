@@ -19,6 +19,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://faneventi.it'),
   title: {
     default: 'FAN EVENTI | Il Punto di Riferimento per gli Eventi a Fano',
     template: '%s | FAN EVENTI'
@@ -35,10 +36,6 @@ export const metadata: Metadata = {
     'eventi Marche',
     'serate Fano'
   ],
-  metadataBase: new URL('https://faneventi.it'),
-  alternates: {
-    canonical: '/',
-  },
   robots: {
     index: true,
     follow: true,
@@ -59,9 +56,9 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/logo.png',
-        width: 800,
-        height: 600,
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
         alt: 'FAN EVENTI Logo',
       },
     ],
@@ -70,10 +67,16 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'FAN EVENTI | Il Meglio della Movida a Fano',
     description: 'Tutti gli eventi di Fano in un unico posto. Scopri e prenota la tua serata.',
-    images: ['/logo.png'],
+    images: ['/og-image.png'],
   },
-  verification: {
-    google: 'G-CCFJL0K527',
+  icons: {
+    icon: [
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
   },
 };
 
@@ -97,7 +100,6 @@ export default function RootLayout({
       <body className="font-body antialiased relative overflow-x-hidden min-h-[100dvh] bg-transparent">
         <GoogleAnalytics GA_MEASUREMENT_ID="G-CCFJL0K527" />
         
-        {/* Layer dello Sfondo Globale con Image per performance */}
         <div className="ios-bg-layer" aria-hidden="true">
           <Image
             src="/sfondo.webp"
@@ -105,7 +107,7 @@ export default function RootLayout({
             fill
             className="object-cover object-bottom"
             priority
-            quality={100}
+            quality={85}
           />
           <div className="absolute inset-0 bg-black/40" />
         </div>

@@ -6,11 +6,6 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
-/**
- * Genera metadati dinamici per la pagina dell'evento.
- * Recupera i dati dell'evento tramite REST API di Firestore per garantire 
- * che i motori di ricerca vedano il titolo e la descrizione corretti.
- */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id: slugId } = await params;
   const id = slugId.includes('-') ? slugId.split('-').pop()! : slugId;
@@ -18,8 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!projectId) {
     return {
-      title: 'Dettagli Evento | FAN EVENTI',
-      description: 'Scopri i dettagli dell\'evento e prenota il tuo posto.',
+      title: 'Dettagli Evento',
     };
   }
 
@@ -35,25 +29,122 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const eventName = data.fields?.name?.stringValue || 'Evento';
     const eventDescription = data.fields?.description?.stringValue || 'Scopri i dettagli di questo evento a Fano.';
     const eventImage = data.fields?.image?.stringValue;
+    const eventSlug = `${slugify(eventName)}-${id}`;
 
     return {
-      title: `${eventName} | FAN EVENTI`,
+      title: eventName,
       description: eventDescription,
+      alternates: {
+        canonical: `/events/${eventSlug}`,
+      },
       openGraph: {
+        url: `https://faneventi.it/events/${eventSlug}`,
         title: `${eventName} | FAN EVENTI`,
         description: eventDescription,
-        images: eventImage ? [eventImage] : [],
+        images: eventImage ? [
+          {
+            url: eventImage,
+            width: 800,
+            height: 1200,
+            alt: eventName,
+          }
+        ] : [],
+        type: 'article',
       },
+      twitter: {
+        card: 'summary_large_image',
+        title: eventName,
+        description: eventDescription,
+        images: eventImage ? [eventImage] : [],
+      }
     };
   } catch (error) {
     return {
-      title: 'Dettagli Evento | FAN EVENTI',
-      description: 'Scopri i dettagli dell\'evento e prenota il tuo posto.',
+      title: 'Dettagli Evento',
     };
   }
 }
 
 export default async function EventPage({ params }: Props) {
   const resolvedParams = await params;
-  return <EventClientPage params={resolvedParams} />;
+  const { id: slugId } = resolvedParams;
+  const id = slugId.includes('-') ? slugId.split('-').pop()! : slugId;
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+
+  let eventData = null;
+  if (projectId) {
+    try {
+      const response = await fetch(
+        `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/events/${id}`,
+        { next: { revalidate: 3600 } }
+      );
+      if (response.ok) {
+        eventData = await response.json();
+      }
+    } catch (e) {}
+  }
+
+  const eventName = eventData?.fields?.name?.stringValue || 'Evento';
+  const eventDesc = eventData?.fields?.description?.stringValue || '';
+  const eventImage = eventData?.fields?.image?.stringValue || '';
+  const eventDate = eventData?.fields?.date?.stringValue || '';
+  const eventLocation = eventData?.fields?.location?.stringValue || '';
+  const eventSlug = `${slugify(eventName)}-${id}`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    "name": eventName,
+    "description": eventDesc,
+    "startDate": eventDate,
+    "image": eventImage,
+    "location": {
+      "@type": "Place",
+      "name": eventLocation,
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Fano",
+        "addressRegion": "PU",
+        "addressCountry": "IT"
+      }
+    },
+    "organizer": {
+      "@type": "Organization",
+      "name": "FAN EVENTI",
+      "url": "https://faneventi.it"
+    }
+  };
+
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://faneventi.it"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": eventName,
+        "item": `https://faneventi.it/events/${eventSlug}`
+      }
+    ]
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+      />
+      <EventClientPage params={resolvedParams} />
+    </>
+  );
 }
