@@ -73,7 +73,7 @@ export default function ContactsClient() {
 
       <main className="flex-1 pt-32 px-4 md:px-6 relative z-10 pb-[calc(env(safe-area-inset-bottom)+5rem)]">
         <div className="container mx-auto max-w-4xl">
-          <h1 className="text-7xl md:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-none text-center mb-16">
+          <h1 className="text-6xl md:text-9xl font-black font-headline text-white tracking-tighter uppercase leading-none text-center mb-16">
             CONTATTI
           </h1>
 
@@ -91,7 +91,7 @@ export default function ContactsClient() {
               </div>
             </div>
 
-            <div className="glass-card rounded-[3rem] p-8 md:p-12 border-white/5 shadow-2xl">
+            <div className="glass-card rounded-[2.5rem] p-8 md:p-12 border border-white/10 bg-black/40 backdrop-blur-2xl shadow-2xl">
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -100,14 +100,14 @@ export default function ContactsClient() {
                       name="name"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-[10px] font-bold tracking-[0.3em] text-white/50 uppercase ml-1">
+                          <FormLabel className="text-[10px] font-black tracking-[0.2em] text-white/70 uppercase ml-1">
                             NOME
                           </FormLabel>
                           <FormControl>
                             <Input 
                               placeholder="" 
                               {...field} 
-                              className="h-14 rounded-2xl bg-black/40 border-transparent focus:border-white/20 text-white px-6"
+                              className="h-14 rounded-2xl bg-white/5 border border-white/10 focus:border-primary/50 text-white px-6 transition-all"
                             />
                           </FormControl>
                           <FormMessage />
@@ -120,7 +120,7 @@ export default function ContactsClient() {
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-[10px] font-bold tracking-[0.3em] text-white/50 uppercase ml-1">
+                          <FormLabel className="text-[10px] font-black tracking-[0.2em] text-white/70 uppercase ml-1">
                             EMAIL
                           </FormLabel>
                           <FormControl>
@@ -128,7 +128,7 @@ export default function ContactsClient() {
                               type="email" 
                               placeholder="" 
                               {...field} 
-                              className="h-14 rounded-2xl bg-black/40 border-transparent focus:border-white/20 text-white px-6"
+                              className="h-14 rounded-2xl bg-white/5 border border-white/10 focus:border-primary/50 text-white px-6 transition-all"
                             />
                           </FormControl>
                           <FormMessage />
@@ -142,14 +142,14 @@ export default function ContactsClient() {
                     name="message"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-[10px] font-bold tracking-[0.3em] text-white/50 uppercase ml-1">
+                        <FormLabel className="text-[10px] font-black tracking-[0.2em] text-white/70 uppercase ml-1">
                           MESSAGGIO
                         </FormLabel>
                         <FormControl>
                           <Textarea 
                             placeholder="" 
                             {...field} 
-                            className="min-h-[150px] rounded-3xl bg-black/40 border-transparent focus:border-white/20 text-white p-6 resize-none"
+                            className="min-h-[150px] rounded-3xl bg-white/5 border border-white/10 focus:border-primary/50 text-white p-6 resize-none transition-all"
                           />
                         </FormControl>
                         <FormMessage />
